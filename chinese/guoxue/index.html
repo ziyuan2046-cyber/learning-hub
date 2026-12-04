@@ -1,13 +1,7 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-<script data-course-recovery="20261119-guoxue-home-semester-counts">
-(function(){'use strict';window.__studyRelease="20261119-guoxue-home-semester-counts";
-if(!('serviceWorker'in navigator)||!/^https?:$/.test(location.protocol))return;
-var hadController=!!navigator.serviceWorker.controller,reloaded=false;
-navigator.serviceWorker.addEventListener('controllerchange',function(){if(!hadController||reloaded)return;var k='study-reloaded-'+window.__studyRelease;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');}catch(e){}reloaded=true;location.reload();});
-navigator.serviceWorker.register("/learning-hub/chinese/guoxue/sw.js",{updateViaCache:'none'}).then(function(r){r.update().catch(function(){});}).catch(function(){});
-})();</script>
+<script data-study-worker>if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register("/learning-hub/chinese/guoxue/sw.js",{updateViaCache:'none'}).catch(function(){});</script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f3f5ef">
@@ -530,10 +524,20 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 700; }
 </style>
 
 <link rel="manifest" href="./manifest.webmanifest">
-<link rel="icon" type="image/png" href="/learning-hub/assets/app-icons/v20261105/guoxue-192.png">
+
 <link rel="apple-touch-icon" href="/learning-hub/assets/app-icons/v20261105/guoxue-180.png">
 <meta name="apple-mobile-web-app-title" content="课本国学">
-<meta name="study-release" content="20261119-guoxue-home-semester-counts">
+
+<meta name="study-release" content="20261204-study-v3"><link rel="icon" type="image/svg+xml" href="/learning-hub/assets/study-v3/guoxue.svg"><style data-study-theme>/* Study Space: common transparent logo and course header treatments. */
+:root{--study-ink:#132e28;--study-green:#126556;--study-pale:#e9f4ee;--study-line:#dce9e0;--study-radius:14px}
+.study-glyph{display:inline-block;width:2rem;height:2rem;object-fit:contain;vertical-align:middle;background:transparent;border:0;flex:none}
+body .study-brand-mark{width:36px;height:36px;flex:0 0 36px;background:none!important;border:none!important;box-shadow:none!important;padding:2px!important;border-radius:0!important;display:inline-grid!important;place-items:center;color:var(--study-green)}
+body .study-brand-mark img{display:block;width:100%;height:100%;object-fit:contain}
+body .study-return{min-height:44px;padding:6px 10px;gap:6px;border:1px solid var(--study-line);border-radius:var(--study-radius);background:transparent;color:var(--study-green);display:inline-flex;align-items:center;justify-content:center;text-decoration:none;font-size:13px;font-weight:700;white-space:nowrap;min-width:44px}
+.study-return:hover{background:var(--study-pale)}.study-return:focus-visible,.study-brand-mark:focus-visible{outline:2px solid var(--study-green);outline-offset:3px}
+body .study-heading-logo{display:inline-flex;align-items:center;gap:.55em}
+@media(max-width:375px){body .study-brand-mark{width:30px;height:30px;flex-basis:30px}body .study-return{padding-inline:7px;font-size:12px}}
+</style>
 </head>
 <body>
   <div id="app"><div class="loading-screen"><span class="loading-mark">学</span><span>正在打开书房…</span></div></div>
@@ -17798,8 +17802,8 @@ m\xE8ng zi yu\u0113 :" sh\xEC y\u0101n d\xE9 w\xE8i d\xE0 zh\xE0ng f\u016B h\u01
     }
   }
   function topbar() {
-    const action = state.view === "home" ? `<a class="back-home" href="https://ziyuan2046-cyber.github.io/learning-hub/">${icon("book", 16)}<span>\u5B66\u4E60\u7A7A\u95F4</span></a>` : `<a class="back-home" href="#/" data-go="home">${icon("back", 16)}<span>\u8FD4\u56DE\u9996\u9875</span></a>`;
-    return `<header class="topbar"><a class="brand" href="#/"><span class="brand-seal">\u5B66</span><span class="brand-name">\u8BFE\u672C\u56FD\u5B66</span></a>${action}</header>`;
+    const action = state.view === "home" ? `<a class="back-home study-return" href="/learning-hub/">${icon("book", 16)}<span>\u5B66\u4E60\u7A7A\u95F4</span></a>` : `<a class="back-home" href="#/" data-go="home">${icon("back", 16)}<span>\u8FD4\u56DE\u9996\u9875</span></a>`;
+    return `<header class="topbar"><a class="brand" href="#/"><span class="brand-seal study-brand-mark"><img class="glyph study-glyph" src="/learning-hub/assets/study-v3/guoxue-ink.svg" width="32" height="32" alt="" aria-hidden="true"></span><span class="brand-name">\u8BFE\u672C\u56FD\u5B66</span></a>${action}</header>`;
   }
   function topSearch() {
     return `<section class="top-search-section"><form class="top-search" id="top-search-form">${icon("search", 21)}<input id="top-search-input" autocomplete="off" value="${esc(state.topQuery)}" placeholder="\u641C\u7D22\u53E4\u8BD7\u3001\u6210\u8BED\u3001\u6587\u8A00\u6587" aria-label="\u5168\u7AD9\u641C\u7D22"><button type="submit" class="top-search-button">\u67E5\u8BE2</button></form><div id="top-search-matches">${topSearchMatches()}</div></section>`;

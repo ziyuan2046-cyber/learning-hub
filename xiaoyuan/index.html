@@ -1,13 +1,7 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-<script data-course-recovery="20261124-hls-v23">
-(function(){'use strict';window.__studyRelease="20261124-hls-v23";
-if(!('serviceWorker'in navigator)||!/^https?:$/.test(location.protocol))return;
-var hadController=!!navigator.serviceWorker.controller,reloaded=false;
-navigator.serviceWorker.addEventListener('controllerchange',function(){if(!hadController||reloaded)return;var k='study-reloaded-'+window.__studyRelease;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');}catch(e){}reloaded=true;location.reload();});
-navigator.serviceWorker.register("/learning-hub/xiaoyuan/sw.js",{updateViaCache:'none'}).then(function(r){r.update().catch(function(){});}).catch(function(){});
-})();</script>
+<script data-study-worker>if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register("/learning-hub/xiaoyuan/sw.js",{updateViaCache:'none'}).catch(function(){});</script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5,viewport-fit=cover">
   <meta name="theme-color" content="#f5faff">
@@ -317,10 +311,10 @@ button, a { touch-action: manipulation; }
 </style>
 
 <link rel="manifest" href="./manifest.webmanifest">
-<link rel="icon" type="image/png" href="./assets/img/xiaoyuan-192.png">
+
 <link rel="apple-touch-icon" href="./assets/img/xiaoyuan-192.png">
 <meta name="apple-mobile-web-app-title" content="小猿英语">
-<meta name="study-release" content="20261124-hls-v23">
+
 <style data-inlined-source="xiaoyuan/media.css">
 /* New media modules only; existing lesson styles are unchanged. */
 .catalog-switch { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
@@ -422,7 +416,18 @@ body.media-theatre-open { overflow: hidden; }
 /* HLS adaptive streams: keep only a short network buffer in memory. */
 
 </style>
-<script defer src="./assets/vendor/hls.light.min.js"></script>
+
+<meta name="study-release" content="20261204-study-v3"><link rel="icon" type="image/svg+xml" href="/learning-hub/assets/study-v3/xiaoyuan.svg"><style data-study-theme>/* Study Space: common transparent logo and course header treatments. */
+:root{--study-ink:#132e28;--study-green:#126556;--study-pale:#e9f4ee;--study-line:#dce9e0;--study-radius:14px}
+.study-glyph{display:inline-block;width:2rem;height:2rem;object-fit:contain;vertical-align:middle;background:transparent;border:0;flex:none}
+body .study-brand-mark{width:36px;height:36px;flex:0 0 36px;background:none!important;border:none!important;box-shadow:none!important;padding:2px!important;border-radius:0!important;display:inline-grid!important;place-items:center;color:var(--study-green)}
+body .study-brand-mark img{display:block;width:100%;height:100%;object-fit:contain}
+body .study-return{min-height:44px;padding:6px 10px;gap:6px;border:1px solid var(--study-line);border-radius:var(--study-radius);background:transparent;color:var(--study-green);display:inline-flex;align-items:center;justify-content:center;text-decoration:none;font-size:13px;font-weight:700;white-space:nowrap;min-width:44px}
+.study-return:hover{background:var(--study-pale)}.study-return:focus-visible,.study-brand-mark:focus-visible{outline:2px solid var(--study-green);outline-offset:3px}
+body .study-heading-logo{display:inline-flex;align-items:center;gap:.55em}
+@media(max-width:375px){body .study-brand-mark{width:30px;height:30px;flex-basis:30px}body .study-return{padding-inline:7px;font-size:12px}}
+</style>
+<style>.media-retry:not([hidden]){display:inline-flex;min-height:44px;margin:8px 0;padding:5px 12px;border:1px solid #6f9e85;border-radius:10px;background:#eaf8f0;color:#126556;font-weight:700}</style>
 </head>
 <body>
   <a class="skip-link" href="#mainContent">跳到主要内容</a>
@@ -430,8 +435,8 @@ body.media-theatre-open { overflow: hidden; }
 
   <header class="site-header" id="siteHeader">
     <div class="header-primary">
-      <a class="hub-back" href="https://ziyuan2046-cyber.github.io/learning-hub/" aria-label="返回学习主页"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg>返回</a>
-      <a class="brand" href="#catalog" data-view-link="catalog" aria-label="小猿英语课程目录"><span class="brand-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 6.5C9 4.5 5 4 3 5v14c3-1 6-.5 9 1 3-1.5 6-2 9-1V5c-2-1-6-.5-9 1.5Z"/><path d="M12 6.5V20"/></svg></span><span class="brand-text">小猿英语</span></a>
+      <a class="hub-back study-return" href="https://ziyuan2046-cyber.github.io/learning-hub/" aria-label="返回学习主页"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg>返回</a>
+      <a class="brand" href="#catalog" data-view-link="catalog" aria-label="小猿英语课程目录"><span class="brand-symbol study-brand-mark" aria-hidden="true"><img class="glyph study-glyph" src="/learning-hub/assets/study-v3/xiaoyuan-ink.svg" width="32" height="32" alt="" aria-hidden="true"></span><span class="brand-text">小猿英语</span></a>
       <nav class="header-nav"><a href="#catalog" data-view-link="catalog" id="currentLessonLink">课程目录</a></nav>
       <button class="header-catalog-button" type="button" id="headerCatalogButton">课程 <em id="headerCourseCount">12 本</em></button>
     </div>
@@ -20278,6 +20283,18 @@ window.XIAOYUAN_MEDIA = [
   let current = null;
   let video = null;
   let hls = null;
+  let hlsLoading = false, hlsLibrary = null;
+  function loadHls() {
+    if (window.Hls) return Promise.resolve(window.Hls);
+    if (hlsLibrary) return hlsLibrary;
+    hlsLibrary = new Promise((resolve,reject) => {
+      const script=document.createElement('script');script.src='./assets/vendor/hls.light.min.js';script.async=true;
+      const timer=setTimeout(() => {script.remove();reject(Error('timeout'));},12000);
+      script.onload=()=>{clearTimeout(timer);window.Hls?resolve(window.Hls):reject(Error('missing HLS'));};
+      script.onerror=()=>{clearTimeout(timer);script.remove();reject(Error('load error'));};document.head.append(script);
+    }).catch(error => {hlsLibrary=null;throw error;});
+    return hlsLibrary;
+  }
   let hlsReady = false;
   let hlsPlayPending = false;
   let repeat = false;
@@ -20326,6 +20343,7 @@ window.XIAOYUAN_MEDIA = [
             <span id="mediaDuration" class="media-clock">${fmt(current.duration)}</span>
             <button type="button" data-media-fullscreen aria-label="全屏播放">${svg("fullscreen")}</button>
           </div>
+          <button type="button" class="media-retry" data-media-retry hidden>重试视频</button>
           <p id="mediaPlayerError" class="media-error" role="status" hidden></p>
         </div>
         <div class="media-options">
@@ -20344,25 +20362,32 @@ window.XIAOYUAN_MEDIA = [
         <nav class="media-lesson-nav" aria-label="课程翻页"><button type="button" data-media-open="${esc(siblings[index-1]?.id || "")}" ${index === 0 ? "disabled" : ""}>← 上一节</button><span>${index+1} / ${siblings.length}</span><button type="button" data-media-open="${esc(siblings[index+1]?.id || "")}" ${index === siblings.length-1 ? "disabled" : ""}>下一节 →</button></nav>
       </div>`;
     video = $m("#lessonMediaVideo");
-    video.controls = false;
+    video.controls = Boolean(video.canPlayType("application/vnd.apple.mpegurl"));
     if (video.canPlayType("application/vnd.apple.mpegurl")) {
       video.src = current.stream;
-    } else if (window.Hls?.isSupported()) {
-      hlsReady = false; hlsPlayPending = false;
+    } else {
+      const player = video, stream = current.stream;
+      hlsReady = false; hlsPlayPending = false; hlsLoading = true;
+      loadHls().then(Hls => {
+      if (video !== player) return;
+      hlsLoading = false;
+      if (!Hls.isSupported()) throw Error("no MSE");
       hls = new window.Hls({ enableWorker: true, lowLatencyMode: false, maxBufferLength: 14, maxMaxBufferLength: 28, maxBufferSize: 18 * 1024 * 1024, startLevel: 0 });
       hls.attachMedia(video);
-      hls.on(window.Hls.Events.MEDIA_ATTACHED, () => hls.loadSource(current.stream));
+      hls.on(window.Hls.Events.MEDIA_ATTACHED, () => hls.loadSource(stream));
       hls.on(window.Hls.Events.MANIFEST_PARSED, () => { hlsReady = true; if (hlsPlayPending) { hlsPlayPending = false; play(); } });
       let recoveryAttempts = 0;
       hls.on(window.Hls.Events.ERROR, (_event, data) => {
-        if (!data.fatal) { return; } if (data.details?.response?.code === 404 || data.response?.code === 404) { const message = $("#mediaPlayerError"); if (message) { message.hidden=false; message.textContent="????????????????????????????????"; } hlsPlayPending=false; video.pause(); return; }
+        if (!data.fatal) { return; } if (data.details?.response?.code === 404 || data.response?.code === 404) { const message = $m("#mediaPlayerError"); if (message) { message.hidden=false; $m("[data-media-retry]").hidden=false; message.textContent="本节视频资源暂不可用，请重试；下方文字仍可阅读。"; } hlsPlayPending=false; video.pause(); return; }
         if (data.type === window.Hls.ErrorTypes.NETWORK_ERROR && recoveryAttempts++ < 2) { hls.startLoad(); return; }
         if (data.type === window.Hls.ErrorTypes.MEDIA_ERROR && recoveryAttempts++ < 2) { hls.recoverMediaError(); return; }
-        const message = $("#mediaPlayerError"); if (message) { message.hidden = false; message.textContent = "视频暂未加载，请检查网络后重试；下方文字仍可阅读。"; }
+        const message = $m("#mediaPlayerError"); if (message) { message.hidden = false; $m("[data-media-retry]").hidden=false; message.textContent = "视频暂未加载，请检查网络后重试；下方文字仍可阅读。"; }
       });
-    } else {
-      video.controls = true;
-      const message = $("#mediaPlayerError"); if (message) { message.hidden = false; message.textContent = "此浏览器暂不支持 HLS 视频，请更新浏览器或使用 Safari / Chrome；下方文字仍可阅读。"; }
+      }).catch(() => {
+       if (video !== player) return;
+       hlsLoading = false; hlsPlayPending = false;
+       const message = $m("#mediaPlayerError"); if (message) { message.hidden = false; $m("[data-media-retry]").hidden = false; message.textContent = "视频暂未连接，请重试；下方文字仍可阅读。"; }
+      });
     }
     video.addEventListener("play", () => { audio?.pause(); window.speechSynthesis?.cancel(); updatePlayback(); });
     video.addEventListener("pause", () => { savePosition(); updatePlayback(); });
@@ -20380,7 +20405,7 @@ window.XIAOYUAN_MEDIA = [
     video.addEventListener("ended", onEnded);
     video.addEventListener("error", () => {
       const message = $m("#mediaPlayerError");
-      if (message) { message.hidden = false; message.textContent = "视频暂未加载，请检查网络后重试；下方文字仍可阅读。"; }
+      if (message) { message.hidden = false; $m("[data-media-retry]").hidden=false; message.textContent = "视频暂未加载，请检查网络后重试；下方文字仍可阅读。"; }
     });
     video.addEventListener("webkitbeginfullscreen", syncFullscreen);
     video.addEventListener("webkitendfullscreen", syncFullscreen);
@@ -20402,7 +20427,7 @@ window.XIAOYUAN_MEDIA = [
   function stop() {
     savePosition();
     video?.pause();
-    hls?.destroy(); hls = null; hlsReady = false; hlsPlayPending = false;
+    hls?.destroy(); hls = null; hlsLoading = false; hlsReady = false; hlsPlayPending = false;
     rowLimit = null;
     if (theatre) { exitTheatre(); }
     if (document.fullscreenElement === $m("#mediaPlayerShell")) { document.exitFullscreen?.().catch(()=>{}); }
@@ -20471,6 +20496,7 @@ window.XIAOYUAN_MEDIA = [
     if(target.closest("[data-media-back]")){stop();showView("catalog");return;}
     if(target.closest("[data-media-toggle]")){if(video?.paused)play();else{hlsPlayPending=false;video?.pause();}return;}
     if(target.closest("[data-media-fullscreen]")){fullscreen();return;}
+    if(target.closest("[data-media-retry]")){if(current) open(current.id,{play:true,start:Number.isFinite(video?.currentTime)?video.currentTime:0});return;}
     if(target.closest("[data-media-restart]")){rowLimit=null;seek(0,true);return;}
     const loop=target.closest("[data-media-repeat]");if(loop){repeat=!repeat;loop.setAttribute("aria-pressed",String(repeat));return;}
     const auto=target.closest("[data-media-autonext]");if(auto){autoNext=!autoNext;auto.setAttribute("aria-pressed",String(autoNext));return;}

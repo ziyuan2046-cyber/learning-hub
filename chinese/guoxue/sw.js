@@ -1,28 +1,63 @@
 'use strict';
-const VERSION="20261119-guoxue-home-semester-counts",CACHE="study-guoxue-20261119-guoxue-home-semester-counts",OWN=["guoxue-", "study-guoxue-"],SHELL=["./", "./index.html", "./manifest.webmanifest"];
-function canonical(url){const u=new URL(url);if(u.pathname.endsWith('/'))u.pathname+='index.html';u.search='';u.hash='';return u.href;}
-self.addEventListener('install',event=>event.waitUntil((async()=>{
- const cache=await caches.open(CACHE);
- await Promise.all(SHELL.map(async file=>{try{const u=new URL(file,self.registration.scope);u.searchParams.set('release',VERSION);const r=await fetch(u.href,{cache:'no-store'});if(r.ok)await cache.put(canonical(u.href),r);}catch(e){}}));
- await self.skipWaiting();
-})()));
-self.addEventListener('activate',event=>event.waitUntil((async()=>{
- const keys=await caches.keys();await Promise.all(keys.filter(k=>k!==CACHE&&OWN.some(p=>k.startsWith(p))).map(k=>caches.delete(k)));await self.clients.claim();
-})()));
-self.addEventListener('fetch',event=>{
- const req=event.request,u=new URL(req.url),scope=new URL(self.registration.scope);
- if(req.method!=='GET'||u.origin!==self.location.origin||!u.pathname.startsWith(scope.pathname)||req.headers.has('range')||/\.(?:mp3|mp4|m4a|ogg|wav|aac)$/i.test(u.pathname))return;
- 
- const nav=req.mode==='navigate',fresh=nav||/\.(?:html|webmanifest|json)$/.test(u.pathname),key=fresh?canonical(u.href):req;
- const work=(async()=>{
-  const cache=await caches.open(CACHE),hit=await cache.match(key);
-  async function network(){const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),hit?6500:45000);try{const res=await fetch(req,{cache:fresh?'no-store':'no-cache',signal:ctl.signal});if(!res.ok)throw new Error('HTTP '+res.status);if(res.type!=='opaque'){try{await cache.put(key,res.clone());}catch(e){}}return res;}finally{clearTimeout(timer);}}
-  if(!fresh&&hit){event.waitUntil(network().catch(()=>{}));return hit;}
-  try{return await network();}catch(e){
-   if(hit)return hit;
-   if(nav)return new Response('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>课程暂未加载</title><main style="max-width:500px;margin:60px auto;padding:24px;font:18px/1.9 sans-serif"><h1>课程暂未加载</h1><p>此课程还没有可用的离线缓存，请联网重试。收藏与学习记录未清除。</p><a href="/learning-hub/update.html">打开更新修复</a><p><button onclick="location.reload()" style="padding:12px 22px;font:inherit">重新加载本课程</button></p></main>',{status:503,headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'}});
-   return new Response('课程资源未缓存，请联网加载。',{status:503,headers:{'Content-Type':'text/plain; charset=utf-8'}});
+const repoPath = new URL(self.registration.scope).pathname;
+const REV = '20261204-study-v3';
+const CACHE = 'study-guoxue-' + REV;
+const prefixes = ["study-guoxue-", "guoxue-"];
+const legacy = () => caches.keys().then(keys => keys.reverse().filter(key => key !== CACHE && prefixes.some(prefix => key.startsWith(prefix)) && !key.startsWith('study-english-pronunciations')));
+self.addEventListener('install', event => event.waitUntil(self.skipWaiting()));
+self.addEventListener('activate', event => event.waitUntil(self.clients.claim()));
+
+function keyFor(url) {
+  const result = new URL(url);
+  if (result.pathname.endsWith('/')) result.pathname += 'index.html';
+  ['release', 'repair', 'v', 't', 'update-check'].forEach(k => result.searchParams.delete(k));
+  return result.href;
+}
+async function cached(cache, request, url, key, page) {
+  if (cache) { const hit = await cache.match(key).catch(() => null); if (hit) return hit; }
+  for (const name of await legacy().catch(() => [])) {
+    const old = await caches.open(name).catch(() => null); if (!old) continue;
+    const hit = await old.match(page ? keyFor(url.origin + url.pathname) : request).catch(() => null);
+    if (hit) return hit;
   }
- })();
- event.respondWith(work);event.waitUntil(work.then(()=>{},()=>{}));
+  return null;
+}
+function offline(nav) {
+  const body = '<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>课程暂未加载</title><main style="max-width:520px;margin:40px auto;padding:24px;color:#183d33;font:17px/1.8 sans-serif"><h1>课程暂未加载</h1><p>网络暂未返回这门课，且本机没有它的缓存。联网后请重试，不需要清除学习记录。</p><p><button onclick="location.reload()">重试本页</button></p><a href="/learning-hub/update.html">检查课程连接</a> · <a href="/learning-hub/">返回学习空间</a></main></html>';
+  return new Response(nav ? body : 'Resource temporarily unavailable', {status:503,headers:{'Content-Type':nav?'text/html; charset=utf-8':'text/plain; charset=utf-8','Cache-Control':'no-store'}});
+}
+self.addEventListener('fetch', event => {
+  const req = event.request, url = new URL(req.url);
+  if (req.method !== 'GET' || url.origin !== self.location.origin || !url.pathname.startsWith(repoPath)) return;
+  
+  if (req.headers.has('range') || /\.(mp3|mp4|m4a|ogg|wav|aac|m3u8|ts|m4s|vtt)(\?.*)?$/i.test(url.pathname)) return;
+  
+  // The diagnostics request must see the server, not an offline copy.
+  if (url.searchParams.has('update-check') || url.pathname.endsWith('/release.json')) return;
+  const nav = req.mode === 'navigate';
+  const page = nav || /\.(html|webmanifest|json)$/i.test(url.pathname);
+  const key = page ? keyFor(url.href) : req;
+  event.respondWith((async () => {
+    const cache = await caches.open(CACHE).catch(() => null);
+    const fallback = () => cached(cache, req, url, key, page);
+    // New versioned assets get a new request URL. Previously loaded assets remain usable offline.
+
+    async function network() {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 18000);
+    try {
+      const response = await fetch(req, { cache: page ? 'no-cache' : 'default', signal: controller.signal });
+      if (response.ok && cache && response.type !== 'opaque') {
+        // Do not hold the page (or its response stream) until CacheStorage finishes writing.
+        event.waitUntil(cache.put(key, response.clone()).catch(() => {}));
+      }
+      if (response.status >= 500) return (await fallback()) || response;
+      return response;
+    } catch (e) {
+      return (await fallback()) || offline(nav);
+    } finally { clearTimeout(timer); }
+    }
+    if (!page) { const hit = await fallback(); if (hit) { event.waitUntil(network().catch(() => {})); return hit; } }
+    return network();
+  })());
 });

@@ -1,5 +1,36 @@
 {
-  "version": "20261106-waiyan2",
-  "updated": "2026-11-06",
-  "note": "外研英语更名、六年级上下册分类、课本目录对齐与原始音频补齐；保留原有学习内容和其他课程"
+  "version": "20261204-study-v3",
+  "updated": "2026-12-04",
+  "pages": [
+    {
+      "name": "学习空间",
+      "url": "/learning-hub/",
+      "version": "20261204-study-v3"
+    },
+    {
+      "name": "汉字笔顺",
+      "url": "/learning-hub/chinese/index.html",
+      "version": "20261204-study-v3"
+    },
+    {
+      "name": "课本国学",
+      "url": "/learning-hub/chinese/guoxue/index.html",
+      "version": "20261204-study-v3"
+    },
+    {
+      "name": "外研英语",
+      "url": "/english-grade1/",
+      "version": "20261204-study-v3"
+    },
+    {
+      "name": "小猿英语",
+      "url": "/learning-hub/xiaoyuan/",
+      "version": "20261204-study-v3"
+    },
+    {
+      "name": "小学数学",
+      "url": "/learning-hub/math/",
+      "version": "20261204-study-v3"
+    }
+  ]
 }
