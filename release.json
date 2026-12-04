@@ -1,11 +1,11 @@
 {
-  "version": "20261204-study-v3",
+  "version": "20261204-restore-v1",
   "updated": "2026-12-04",
   "pages": [
     {
       "name": "学习空间",
       "url": "/learning-hub/",
-      "version": "20261204-study-v3"
+      "version": "20261204-restore-v1"
     },
     {
       "name": "汉字笔顺",
@@ -15,12 +15,12 @@
     {
       "name": "课本国学",
       "url": "/learning-hub/chinese/guoxue/index.html",
-      "version": "20261204-study-v3"
+      "version": "20261204-restore-v1"
     },
     {
       "name": "外研英语",
       "url": "/english-grade1/",
-      "version": "20261204-study-v3"
+      "version": "20261204-restore-v1"
     },
     {
       "name": "小猿英语",

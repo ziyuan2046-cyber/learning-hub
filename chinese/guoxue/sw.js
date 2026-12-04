@@ -1,7 +1,9 @@
 'use strict';
 const repoPath = new URL(self.registration.scope).pathname;
-const REV = '20261204-study-v3';
+const REV = '20261204-restore-v1';
 const CACHE = 'study-guoxue-' + REV;
+const start = new URL('index.html', self.registration.scope);
+const bundle = new URL('assets/course-edffabb1b29c.js', self.registration.scope);
 const prefixes = ["study-guoxue-", "guoxue-"];
 const legacy = () => caches.keys().then(keys => keys.reverse().filter(key => key !== CACHE && prefixes.some(prefix => key.startsWith(prefix)) && !key.startsWith('study-english-pronunciations')));
 self.addEventListener('install', event => event.waitUntil(self.skipWaiting()));
@@ -47,17 +49,31 @@ self.addEventListener('fetch', event => {
     const timer = setTimeout(() => controller.abort(), 18000);
     try {
       const response = await fetch(req, { cache: page ? 'no-cache' : 'default', signal: controller.signal });
-      if (response.ok && cache && response.type !== 'opaque') {
+      if (response.ok && cache && response.type !== 'opaque' && (url.pathname !== bundle.pathname || isScript(response))) {
         // Do not hold the page (or its response stream) until CacheStorage finishes writing.
         event.waitUntil(cache.put(key, response.clone()).catch(() => {}));
       }
-      if (response.status >= 500) return (await fallback()) || response;
+      if (response.status >= 500) return (await fallback()) || (nav ? offline(true) : response);
       return response;
     } catch (e) {
       return (await fallback()) || offline(nav);
     } finally { clearTimeout(timer); }
     }
-    if (!page) { const hit = await fallback(); if (hit) { event.waitUntil(network().catch(() => {})); return hit; } }
+    if (!page) { const hit = await fallback(); if (url.pathname === bundle.pathname) { if (hit && isScript(hit)) return hit; } else if (hit) { event.waitUntil(network().catch(() => {})); return hit; } }
     return network();
   })());
+});
+
+function isScript(response) {
+  return /(?:java|ecma)script/i.test(response.headers.get('Content-Type') || '');
+}
+self.addEventListener('message', event => {
+  if (event.data !== 'cache-working-course' || !event.source || !event.source.url || !event.source.url.startsWith(new URL('./', start).href)) return;
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE);
+    if (await cache.match(start.href) && await cache.match(bundle.href)) return;
+    const [page, script] = await Promise.all([fetch(start, {cache:'force-cache'}), fetch(bundle, {cache:'force-cache'})]);
+    if (!page.ok || !script.ok || !isScript(script) || !(await page.clone().text()).includes(bundle.pathname.split('/').pop())) return;
+    await Promise.all([cache.put(bundle.href,script),cache.put(start.href,page)]);
+  })().catch(() => {}));
 });

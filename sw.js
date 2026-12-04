@@ -1,6 +1,6 @@
 'use strict';
 const repoPath = new URL(self.registration.scope).pathname;
-const REV = '20261204-study-v3';
+const REV = '20261204-restore-v1';
 const CACHE = 'study-hub-' + REV;
 const prefixes = ["study-hub-", "learning-hub-"];
 const legacy = () => caches.keys().then(keys => keys.reverse().filter(key => key !== CACHE && prefixes.some(prefix => key.startsWith(prefix)) && !key.startsWith('study-english-pronunciations')));
@@ -31,7 +31,9 @@ self.addEventListener('fetch', event => {
   if (req.method !== 'GET' || url.origin !== self.location.origin || !url.pathname.startsWith(repoPath)) return;
   
   if (req.headers.has('range') || /\.(mp3|mp4|m4a|ogg|wav|aac|m3u8|ts|m4s|vtt)(\?.*)?$/i.test(url.pathname)) return;
-  if (url.pathname.startsWith(repoPath+'chinese/guoxue/') || url.pathname.startsWith(repoPath+'xiaoyuan/')) return;
+  if (url.pathname.startsWith(repoPath+'xiaoyuan/')) return;
+  const guoxuePath = repoPath+'chinese/guoxue/';
+  if (url.pathname.startsWith(guoxuePath) && !(req.mode === 'navigate' && (url.pathname === guoxuePath || url.pathname === guoxuePath+'index.html'))) return;
   // The diagnostics request must see the server, not an offline copy.
   if (url.searchParams.has('update-check') || url.pathname.endsWith('/release.json')) return;
   const nav = req.mode === 'navigate';
@@ -51,7 +53,7 @@ self.addEventListener('fetch', event => {
         // Do not hold the page (or its response stream) until CacheStorage finishes writing.
         event.waitUntil(cache.put(key, response.clone()).catch(() => {}));
       }
-      if (response.status >= 500) return (await fallback()) || response;
+      if (response.status >= 500) return (await fallback()) || (nav && url.pathname.startsWith(guoxuePath) ? offline(true) : response);
       return response;
     } catch (e) {
       return (await fallback()) || offline(nav);
