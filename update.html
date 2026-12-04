@@ -16,7 +16,7 @@
  const expectedPaths=new Set(['/learning-hub/','/learning-hub/chinese/index.html','/learning-hub/chinese/guoxue/index.html','/learning-hub/math/','/learning-hub/xiaoyuan/','/english-grade1/']);
  const workers=['/learning-hub/sw.js','/learning-hub/chinese/guoxue/sw.js','/learning-hub/xiaoyuan/sw.js','/english-grade1/sw.js'];
  async function request(path, timeout=22000) {
-  const url=new URL(path,location.origin);url.searchParams.set('update-check',Date.now());const ctl=new AbortController();const timer=setTimeout(()=>ctl.abort(),timeout);
+  const url=new URL(path,location.href);url.searchParams.set('update-check',Date.now());const ctl=new AbortController();const timer=setTimeout(()=>ctl.abort(),timeout);
   try{const response=await fetch(url,{cache:'no-store',signal:ctl.signal});if(!response.ok)throw new Error('HTTP '+response.status);return await response.text();}
   finally{clearTimeout(timer);}
  }
