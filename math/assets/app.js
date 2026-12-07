@@ -13,8 +13,10 @@
   const saved = (() => { try { return localStorage.getItem("math-book"); } catch (_) { return null; } })();
   const initial = books.find((book) => book.id === `g${params.get("grade")}-${params.get("term")}`)
     || books.find((book) => book.id === saved) || books[0];
-  const views = ["units", "lab", "formulas", "methods", "quiz"];
+  const views = ["units", "lab", "formulas", "methods", "quiz", "singapore"];
   const state = { grade: initial.grade, term: initial.term === "上册" ? "up" : "down", view: views.includes(params.get("view")) ? params.get("view") : "lab" };
+
+  let singaporeLesson = params.get("lesson") || "";
 
   function currentBook() { return books.find((book) => book.id === `g${state.grade}-${state.term}`); }
   function gradeName(grade) { return data.grades.find((item) => item.id === grade).name; }
@@ -23,6 +25,8 @@
     url.searchParams.set("grade", state.grade);
     url.searchParams.set("term", state.term);
     url.searchParams.set("view", state.view);
+    if (state.view === "singapore" && singaporeLesson) url.searchParams.set("lesson", singaporeLesson);
+    else url.searchParams.delete("lesson");
     history.replaceState(null, "", url);
     try { localStorage.setItem("math-book", currentBook().id); } catch (_) { /* Storage may be disabled. */ }
   }
@@ -84,8 +88,10 @@
 
   function render() {
     window.MathLab.stop();
+    window.SingaporeMath.stop();
     const book = currentBook();
     document.body.classList.toggle("view-lab", state.view === "lab");
+    document.body.classList.toggle("view-singapore", state.view === "singapore");
     $$("[data-grade]").forEach((button) => button.setAttribute("aria-pressed", button.dataset.grade === String(state.grade)));
     $$("[data-term]").forEach((button) => button.setAttribute("aria-pressed", button.dataset.term === state.term));
     $$("#studyTabs button").forEach((button) => {
@@ -98,7 +104,11 @@
     $("#bookTitle").textContent = book.theme;
     $("#bookIntro").textContent = book.intro;
     $("#bookLink").href = bookUrl(book);
-    $("#studyContent").innerHTML = ({ units: renderUnits, lab: renderLab, formulas: renderFormulas, methods: renderMethods, quiz: renderQuiz })[state.view](book);
+    $("#studyContent").innerHTML = ({ units: renderUnits, lab: renderLab, formulas: renderFormulas, methods: renderMethods, quiz: renderQuiz, singapore: () => "" })[state.view](book);
+    if (state.view === "singapore") window.SingaporeMath.mount($("#studyContent"), {
+      grade:state.grade, term:state.term, lesson:singaporeLesson,
+      select(id) { singaporeLesson=id; syncUrl(); }
+    });
     if (state.view === "lab") window.MathLab.mount($("#studyContent"), book.id);
     const rail = $("#gradeChoices");
     const selected = $("#gradeChoices [aria-pressed=true]");
@@ -122,6 +132,12 @@
     if (!button || button.dataset.term === state.term) return;
     stopLabPlayback();
     state.term = button.dataset.term; render(); $(`#termChoices [data-term="${state.term}"]`).focus();
+  });
+  $("[data-open-singapore]").addEventListener("click", event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    state.view = "singapore"; render();
+    $("#studyTabs [data-view=singapore]").focus();
   });
   $("#studyTabs").addEventListener("click", (event) => {
     const button = event.target.closest("button[data-view]");
@@ -177,6 +193,10 @@
         if (entry.terms.join(" ").toLowerCase().includes(term)) results.push({ ...entry, prefix, bookId: book.id });
       });
     });
+    window.SingaporeData.lessons.forEach(lesson => {
+      const terms = [lesson.title, lesson.standard, lesson.words, lesson.band, lesson.problem, "新加坡数学"].join(" ").toLowerCase();
+      if (terms.includes(term)) results.push({title:lesson.title, prefix:`P${lesson.grade}`, type:"新加坡对照", view:"singapore", id:"sg-lesson-title", lesson:lesson.id, bookId:lesson.book});
+    });
     return results.sort((a, b) =>
       Number(b.bookId === currentBook().id) - Number(a.bookId === currentBook().id)
       || Number(b.title.includes(term)) - Number(a.title.includes(term))
@@ -191,7 +211,7 @@
     }
     const results = searchResults(term);
     target.innerHTML = results.length ? results.slice(0, 30).map((result) => `
-      <button type="button" data-book="${result.bookId}" data-view="${result.view}" data-target="${result.id}">
+      <button type="button" data-book="${result.bookId}" data-view="${result.view}" data-target="${result.id}" data-lesson="${result.lesson || ""}">
         <span><strong>${escape(result.title)}</strong><small>${escape(result.prefix)} · ${escape(result.type)}</small></span>
         <span class="search-arrow" aria-hidden="true">→</span></button>`).join("") :
       `<div class="search-empty">没有找到「${escape(term)}」。试试缩短关键词，或按年级浏览。</div>`;
@@ -214,7 +234,9 @@
     if (!result) return;
     stopLabPlayback();
     const book = books.find((item) => item.id === result.dataset.book);
-    state.grade = book.grade;
+    const lesson = window.SingaporeData.lessons.find(item=>item.id===result.dataset.lesson);
+    state.grade = lesson?.grade || book.grade;
+    if (lesson) singaporeLesson = lesson.id;
     state.term = book.term === "上册" ? "up" : "down";
     state.view = result.dataset.view;
     searchTrigger = null;
