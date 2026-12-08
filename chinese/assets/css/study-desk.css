@@ -465,3 +465,13 @@ button.mistake-glyph:hover { background: var(--accent-soft); border-color: var(-
   .mistake-mini { font-size: 17px; }
   .mistake-filters select { max-width: 96px; font-size: 14px; }
 }
+
+/* Textbook totals and lookup tables stay readable at tablet and narrow widths. */
+#readCount { white-space: normal; text-align: end; max-inline-size: 49%; }
+#gridAllCount { overflow-wrap: anywhere; line-height: 1.35; }
+#radicalTable .glyph-cell, #refResult .glyph-cell { font-family: var(--hanzi-font), 'KaiTi', serif; }
+#refTabs .main-tab { min-inline-size: 0; }
+@media (min-width: 760px) and (max-width: 920px) {
+  #viewRead > .panel .panel-head { align-items: start; }
+  #viewRead .panel-head h2 { min-inline-size: 0; }
+}

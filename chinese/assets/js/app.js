@@ -109,7 +109,7 @@
     // The published site contains the equivalent .js datasets, not .json.
     // Prefer the shared offline/online format so successful loads do not 404.
     if (!key) return fetchJSON(url);
-    return loadScript('assets/data/' + key + '.js?v=20261023-1').then(function () {
+    return loadScript('assets/data/' + key + '.js?textbook=20261208').then(function () {
       var s = dataStore();
       if (s[key] !== undefined) return s[key];
       var lz = lazyGet(key);
@@ -141,7 +141,7 @@
       return Promise.resolve(strokeNames);
     }
     var url = 'assets/data/strokenames';
-    return loadScript(url + '.js').then(function () {
+    return loadScript(url + '.js?textbook=20261208').then(function () {
       strokeNames = (window.__HANZI_STROKE_NAMES__ || {}).names || null;
       return strokeNames;
     }).catch(function () {
@@ -174,7 +174,7 @@
     var cached = fromStore(prop);
     if (cached) return Promise.resolve(cached);
 
-    return loadScript('assets/data/' + name + '.js?v=20261024-1').then(function () {
+    return loadScript('assets/data/' + name + '.js?textbook=20261208').then(function () {
       var v = fromStore(prop);
       if (v) return v;
       return null;
@@ -201,7 +201,7 @@
     var lazy = lazyGet('shizi_index');
     if (lazy) { shiziIndex = lazy; return Promise.resolve(lazy); }
 
-    return loadScript('assets/data/shizi_index.js?v=20261024-1').then(function () {
+    return loadScript('assets/data/shizi_index.js?textbook=20261208').then(function () {
       var b = (typeof window !== 'undefined') && window.__HANZI_SHIZI_INDEX__;
       if (b) shiziIndex = b.val !== undefined ? b.val : b;
       return shiziIndex;
@@ -218,7 +218,7 @@
       shiziBooksCache[entry.id] = v0;
       return Promise.resolve(v0);
     }
-    return loadScript('assets/data/' + entry.key + '.js?v=20261024-1').then(function () {
+    return loadScript('assets/data/' + entry.key + '.js?textbook=20261208').then(function () {
       var b = (typeof window !== 'undefined') && window['__HANZI_' + entry.key.toUpperCase() + '__'];
       if (!b) return null;
       var v = b.val !== undefined ? b.val : b;
@@ -271,7 +271,7 @@
       return Promise.resolve(HanziCodec.parseBook(lazy));
     }
     // 2) 按需加载该册的 .js（file:// 与 http(s) 都适用，且可被浏览器缓存）
-    return loadScript(url + '.js?v=20261023-1').then(function () {
+    return loadScript(url + '.js?textbook=20261208').then(function () {
       var s = dataStore();
       if (typeof s[id] === 'string') return HanziCodec.parseBook(s[id]);
       var lz = lazyGet(id);
@@ -830,7 +830,8 @@
     var name = gridView.mode === 'read' ? '识字表' : '必会写字表';
     $('gridModalType').textContent = name + ' · 全册浏览';
     $('gridModalTitle').textContent = entry ? entry.title : name;
-    $('gridAllCount').textContent = book ? '共 ' + book.chars.length + ' 字' : '';
+    $('gridAllCount').textContent = !book ? '' : gridView.mode === 'read'
+      ? readBookTally(book, book.chars.length) : '共 ' + book.chars.length + ' 字';
     $('gridLegend').hidden = $('gridOverviewHelp').hidden = gridView.mode !== 'read';
     var grid = $('gridAll');
     if (status) {
@@ -1288,7 +1289,7 @@
         return;
       }
       read.catalog = idx;        // 目录（只有 id/title/count）
-      $('tabReadCount').textContent = countBookEntries(idx) + ' 字';
+      $('tabReadCount').textContent = countBookEntries(idx) + ' 条';
       read.books = [];           // 已加载的册
       var first = idx.filter(function (b) { return b.grade === 1; })[0] || idx[0];
       read.grade = first.grade;
@@ -1336,7 +1337,7 @@
     $('readExpandBtn').disabled = true;
     read.grade = entry.grade;
     $('readTitle').textContent = entry.title + '识字表';
-    $('readCount').textContent = (entry.count || 0) + ' 字';
+    $('readCount').textContent = readBookTally(entry, entry.count || 0);
     if (!read.book || read.book.id !== entry.id) {
       $('readGrid').innerHTML = '<div class="empty">加载中…</div>';
     }
@@ -1354,6 +1355,11 @@
     });
   }
 
+  function readBookTally(book, count) {
+    if (typeof book.newCount !== 'number') return count + ' 条';
+    return book.newCount + ' 生字' + (book.polyCount ? ' · ' + book.polyCount + ' 多音' : '');
+  }
+
   function applyReadBook(book) {
     // 字段名对齐
     (book.chars || []).forEach(function (c) {
@@ -1364,7 +1370,7 @@
     read.book = book;
     read.grade = book.grade || read.grade;
     $('readTitle').textContent = book.title + '识字表';
-    $('readCount').textContent = (book.chars || []).length + ' 字';
+    $('readCount').textContent = readBookTally(book, (book.chars || []).length);
     renderReadGradeTabs();
     renderReadTermTabs();
     renderReadGrid();
@@ -1529,7 +1535,21 @@
     };
   }
 
+  // A character removed from a writing book can still appear in a reading book.
+  var textbookStrokeChars = "棋年参旗影猜组算怀幸选圈喊轮蚂蚁晨铃炮偷浮露迈淘牵表熊舌扔澡棉姑娘熟啦摆脑袋腿鼓滴庄稼灾脚挺雾稻溪铜桐杉猛恨假富镜喂鼻靠颗梯省著抢央整葡萄效卧沿际将盯赛托艰扁伍敬敲碗刘派烈蜜蜂盖茫甚堆柴旺哎栋赞傍俩架呜推拂醉趁脱狐狸籽迹蒙瓣觅磨随娇演峡赏损蘑菇溜腻躺般郊骑枪模型修嘻坊淹蜘蛛辨稠舞罩编栽愣愉玻璃跨滋腾帝帽按败橙绒墙荒臂振掠吟阔途局联恐诱纪聚饶载欣赠扮激旋俗欧洲帘锅倦痕录益犹妇凭煤搏卵县匠智慧择掏墨剩婴跪庙贼旱余豌预亿质跃暮逊斧劈浊惨锁怖奈捶顽掐亏砸骂帅溃豪催租索焉卒砚乾坤恰歇抑淌纯栅魏";
+  var textbookStrokeLoad = null;
   function ensureReadStrokes(c) {
+    if (textbookStrokeChars.includes(c.ch) && !(window.__HANZI_READING_STROKES__ || {})[c.ch]) {
+      if (!textbookStrokeLoad) textbookStrokeLoad = loadScript('assets/data/textbook-strokes-20261208.js').catch(function (error) {
+        textbookStrokeLoad = null;
+        throw error;
+      });
+      return textbookStrokeLoad.then(function () { return ensureSourceReadStrokes(c); });
+    }
+    return ensureSourceReadStrokes(c);
+  }
+
+  function ensureSourceReadStrokes(c) {
     if (toStrokeData(c).strokes.length) return Promise.resolve();
     var bookId = writingBookFor(c.ch);
     if (!bookId) return Promise.reject(new Error('未找到该字的笔顺数据'));
@@ -1571,7 +1591,7 @@
     for (var i = 0; i < names.length; i++) {
       html += '<div class="seq-item" data-s="' + i + '">' +
         '<canvas id="readCv' + i + '"></canvas>' +
-        '<div class="no"><b class="nm">' + names[i] + '</b>第' + (i + 1) + '笔</div></div>';
+        '<div class="no">' + (names[i] ? '<b class="nm">' + names[i] + '</b>' : '') + '第' + (i + 1) + '笔</div></div>';
     }
     box.innerHTML = html;
 
