@@ -545,7 +545,17 @@ body .study-heading-logo{display:inline-flex;align-items:center;gap:.55em}
 .course-boot-links a{display:inline-flex;align-items:center;min-height:44px;padding:0 15px;border:1px solid #58796f;border-radius:10px;color:#173d35}
 .course-boot-links [hidden]{display:none}
 </style>
-<script defer id="courseBundle" src="./assets/course-9218a48c9294.js"></script>
+<script defer id="courseBundle" src="./assets/course-8645b2666887.js"></script>
+<style data-textbook-tablet>
+/* Tablet textbook audit: give the original text more room without enlarging the phone layout. */
+@media (min-width: 768px) and (max-width: 1180px) {
+  .textbook-lesson-page { max-width: 1120px; }
+  .textbook-lesson-page .reader-layout { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
+  .textbook-lesson-page .reader-text, .textbook-lesson-page .reader-companion { min-width: 0; }
+  .textbook-lesson-page .reader-meta, .textbook-lesson-page .reader-article { overflow-wrap: anywhere; }
+  .textbook-lesson-page .reader-section-head, .textbook-lesson-page .recite-toolbar { flex-wrap: wrap; }
+}
+</style>
 </head>
 <body>
   <div id="app"><main class="course-boot" id="courseBoot">

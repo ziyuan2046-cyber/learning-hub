@@ -507,3 +507,12 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 700; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+/* Tablet textbook audit: give the original text more room without enlarging the phone layout. */
+@media (min-width: 768px) and (max-width: 1180px) {
+  .textbook-lesson-page { max-width: 1120px; }
+  .textbook-lesson-page .reader-layout { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
+  .textbook-lesson-page .reader-text, .textbook-lesson-page .reader-companion { min-width: 0; }
+  .textbook-lesson-page .reader-meta, .textbook-lesson-page .reader-article { overflow-wrap: anywhere; }
+  .textbook-lesson-page .reader-section-head, .textbook-lesson-page .recite-toolbar { flex-wrap: wrap; }
+}

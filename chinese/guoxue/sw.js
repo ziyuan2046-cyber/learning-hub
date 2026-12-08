@@ -1,9 +1,9 @@
 'use strict';
 const repoPath = new URL(self.registration.scope).pathname;
-const REV = '20261204-reed-riddle-v1';
+const REV = '20261208-textbook-audit-v1';
 const CACHE = 'study-guoxue-' + REV;
 const start = new URL('index.html', self.registration.scope);
-const bundle = new URL('assets/course-9218a48c9294.js', self.registration.scope);
+const bundle = new URL('assets/course-8645b2666887.js', self.registration.scope);
 const prefixes = ["study-guoxue-", "guoxue-"];
 const legacy = () => caches.keys().then(keys => keys.reverse().filter(key => key !== CACHE && prefixes.some(prefix => key.startsWith(prefix)) && !key.startsWith('study-english-pronunciations')));
 self.addEventListener('install', event => event.waitUntil(self.skipWaiting()));
