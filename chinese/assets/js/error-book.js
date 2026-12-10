@@ -40,6 +40,7 @@
     var panel = byId('viewErrors');
     var list = byId('errorEntries');
     var grade = byId('errorGrade');
+    var getGrade = window.HanziGradeFilter(grade, render);
     var notice = byId('errorNotice');
     var selectedType = 'all';
 
@@ -48,8 +49,14 @@
       catch (error) { notice.textContent = '暂时无法读取本机错字记录。'; }
     }
 
-    function announce(source, message) {
+    function announce(source, message, show) {
       byId(source + 'ErrorStatus').textContent = message;
+      notice.classList.toggle('sr-only', !show);
+      notice.textContent = message;
+    }
+
+    function showError(message) {
+      notice.classList.remove('sr-only');
       notice.textContent = message;
     }
 
@@ -67,25 +74,20 @@
       var item = element('li', 'error-entry');
       var glyph = element('button', 'error-glyph', entry.char);
       glyph.dataset.action = 'open';
-      glyph.setAttribute('aria-label', '练习' + entry.char + (entry.pinyin ? ' ' + entry.pinyin : ''));
       var body = element('div', 'error-entry-info');
       var source = entry.source === 'write' ? '必会写字表' : '识字表';
-      var where = element('div', 'error-entry-source', entry.grade + '年级' + entry.term + ' · ' + source);
-      var heading = element('div', 'error-entry-heading');
-      if (entry.pinyin) heading.append(element('span', 'error-pinyin', entry.pinyin));
-      var writing = entry.source === 'write' || (window.__HANZI_WRITING_BOOKS__ || []).some(function (book) {
-        return book.includes(entry.char);
-      });
-      heading.append(element('span', 'error-badge' + (writing ? ' required' : ''), writing ? '必会写字' : '识字表字'));
-      body.append(heading, where);
+      glyph.setAttribute('aria-label', '练习' + entry.char + ' ' + entry.pinyin + '，' + entry.grade + '年级' + entry.term + source);
+      if (entry.pinyin) body.append(element('span', 'error-pinyin', entry.pinyin));
+      body.append(element('span', 'error-entry-source', entry.term));
       var tags = element('div', 'error-record-tags');
       types.forEach(function (type) {
-        if (!entry.types.includes(type[0])) return;
-        var clear = element('button', 'btn error-clear', type[1] + ' ×');
-        clear.dataset.action = 'remove';
-        clear.dataset.mark = type[0];
-        clear.setAttribute('aria-label', '移除' + entry.char + '的' + type[1] + '标记');
-        tags.append(clear);
+        var marked = entry.types.includes(type[0]);
+        var button = element('button', 'btn error-type-button', type[1]);
+        button.dataset.action = 'toggle';
+        button.dataset.mark = type[0];
+        button.setAttribute('aria-pressed', String(marked));
+        button.setAttribute('aria-label', entry.char + '的' + type[1] + '标记');
+        tags.append(button);
       });
       item.dataset.key = recordKey(entry);
       item.append(glyph, body, tags);
@@ -94,7 +96,8 @@
 
     function render() {
       byId('tabErrorCount').textContent = records.length + ' 条';
-      var scope = grade.value ? records.filter(function (entry) { return entry.grade === Number(grade.value); }) : records;
+      var gradeValue = Number(getGrade());
+      var scope = gradeValue ? records.filter(function (entry) { return entry.grade === gradeValue; }) : records;
       var counts = { all: scope.length, stroke: 0, write: 0, read: 0 };
       scope.forEach(function (entry) { entry.types.forEach(function (type) { counts[type] += 1; }); });
       byId('errorStats').querySelectorAll('button').forEach(function (button) {
@@ -106,7 +109,7 @@
       var rendered = [];
       var lastGrade = 0;
       filtered.slice().sort(function (a, b) { return a.grade - b.grade; }).forEach(function (entry) {
-        if (!grade.value && entry.grade !== lastGrade) {
+        if (!gradeValue && entry.grade !== lastGrade) {
           var divider = element('li', 'error-grade-heading');
           divider.append(element('h2', '', entry.grade + '年级'));
           rendered.push(divider);
@@ -116,17 +119,16 @@
       });
       list.replaceChildren(...rendered);
       byId('errorEmpty').hidden = filtered.length > 0;
-      byId('errorEmpty').textContent = records.length ? '当前筛选没有错字记录。' : '在笔顺练习中标记错字后，可在这里复习。';
+      byId('errorEmpty').textContent = '暂无错字记录。';
     }
 
-    function toggle(entry, type, removeOnly) {
+    function toggle(entry, type) {
       var removing;
       try {
         var rows = load();
         var key = recordKey(entry);
         var target = rows.find(function (row) { return recordKey(row) === key; });
         removing = !!target && target.types.includes(type);
-        if (removeOnly && !removing) return;
         if (removing) {
           target.types = target.types.filter(function (name) { return name !== type; });
           rows = rows.filter(function (row) { return row.types.length; });
@@ -138,7 +140,7 @@
         localStorage.setItem(storageKey, JSON.stringify(rows));
         records = rows;
       } catch (error) {
-        announce(entry.source, '暂时无法保存错字记录，请检查浏览器存储设置。');
+        announce(entry.source, '暂时无法保存错字记录，请检查浏览器存储设置。', true);
         return;
       }
       sync('write');
@@ -151,7 +153,7 @@
       groups[source].addEventListener('click', function (event) {
         var button = event.target.closest('button[data-mark]');
         var entry = getCurrent(source);
-        if (button && entry) toggle(entry, button.dataset.mark, false);
+        if (button && entry) toggle(entry, button.dataset.mark);
       });
     });
     byId('errorStats').addEventListener('click', function (event) {
@@ -160,27 +162,28 @@
       selectedType = button.dataset.type;
       render();
     });
-    grade.addEventListener('change', render);
     list.addEventListener('click', async function (event) {
       var button = event.target.closest('button[data-action]');
       if (!button) return;
       var row = button.closest('.error-entry');
       var entry = records.find(function (record) { return recordKey(record) === row.dataset.key; });
       if (!entry) return;
-      if (button.dataset.action === 'remove') {
+      if (button.dataset.action === 'toggle') {
         var index = Array.from(list.querySelectorAll('.error-entry')).indexOf(row);
-        toggle(entry, button.dataset.mark, true);
+        toggle(entry, button.dataset.mark);
         if (!button.isConnected) {
-          var next = list.querySelectorAll('.error-glyph');
-          (next[Math.min(index, next.length - 1)] || grade).focus({ preventScroll: true });
+          var next = Array.from(list.querySelectorAll('.error-entry'));
+          var same = next.find(function (item) { return item.dataset.key === row.dataset.key; });
+          var focus = same && same.querySelector('[data-mark="' + button.dataset.mark + '"]');
+          (focus || next[Math.min(index, next.length - 1)]?.querySelector('.error-glyph') || grade).focus({ preventScroll: true });
         }
         return;
       }
       button.disabled = true;
       try {
-        if (!await openPractice(entry) && !panel.hidden) notice.textContent = '当前教材中找不到这条记录对应的练习。';
+        if (!await openPractice(entry) && !panel.hidden) showError('当前教材中找不到这条记录对应的练习。');
       } catch (error) {
-        if (!panel.hidden) notice.textContent = '练习暂时无法打开，请重试。';
+        if (!panel.hidden) showError('练习暂时无法打开，请重试。');
       } finally { button.disabled = false; }
     });
     window.addEventListener('storage', function (event) {

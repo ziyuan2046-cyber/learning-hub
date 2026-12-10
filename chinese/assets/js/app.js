@@ -320,6 +320,23 @@
     return true;
   }
 
+  function recognitionEntryFor(tile) {
+    var grid = tile.closest('#charGrid, #readGrid, #gridAll');
+    if (!grid) return null;
+    var source = grid.id === 'gridAll' ? gridView.mode : grid.id === 'readGrid' ? 'read' : 'write';
+    var writing = source === 'write';
+    var course = writing ? state : read;
+    var book = course.book;
+    var index = Number(tile.dataset.i);
+    if (!book || $(writing ? 'expandBtn' : 'readExpandBtn').disabled || !Number.isInteger(index)) return null;
+    var row = book.chars[index];
+    if (!row) return null;
+    var char = writing ? book.meta.chars[index] : row.ch;
+    if (!char || tile.querySelector('.ch')?.textContent !== char) return null;
+    var pinyin = String((writing ? row.pinyin : row.py) || '').trim();
+    return { char: char, pinyin: pinyin, grade: writing ? book.meta.grade : book.grade };
+  }
+
   function init() {
     demo = new StrokeAnimator($('demoCanvas'), {
       strokeColor: '#1f2937',
@@ -400,6 +417,7 @@
       });
 
     errorBook = window.HanziErrorBook(currentErrorEntry, reopenErrorEntry);
+    window.HanziRecognition(recognitionEntryFor);
     bindEvents();
     bindMainTabs();
     bindReadEvents();
@@ -485,7 +503,7 @@
       var ch = reading ? c.ch : book.meta.chars[i];
       var meta = reading ? (c.strokes || []).length + '画' : (c.radical || '?') + '部 ' + c.count + '画';
       return '<button type="button" class="cell' + (i === index ? ' on' : '') +
-        (reading && c.poly ? ' poly' : '') + '" data-i="' + i + '" aria-pressed="' + (i === index) + '">' +
+        (reading && c.poly ? ' poly' : '') + '" aria-keyshortcuts="Shift+Enter" data-i="' + i + '" aria-pressed="' + (i === index) + '">' +
         '<span class="py">' + py + '</span><span class="ch">' + ch + '</span>' +
         '<span class="mt">' + meta + '</span></button>';
     }).join('');
@@ -1163,7 +1181,7 @@
       if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey ||
           (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))) return;
       if (e.key === 'Escape') { closeModal(); return; }
-      if (state.gridOpen || zoomView.open || !$('viewRef').hidden || !$('viewMistakes').hidden || !$('viewErrors').hidden ||
+      if (state.gridOpen || zoomView.open || !$('viewRef').hidden || !$('viewMistakes').hidden || !$('viewErrors').hidden || !$('viewRecognition').hidden ||
           e.target.closest('#mainTabs')) return;
       if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
       e.preventDefault();
@@ -1963,7 +1981,7 @@
     if (name !== 'write') { demo.stop(); state.playing = false; $('playBtn').textContent = '播放笔顺'; }
     if (name !== 'read' && read.demo) { read.demo.stop(); read.playing = false; $('readPlay').textContent = '播放笔顺'; }
     if (name !== 'elem' && elem.demo) { elem.demo.stop(); elem.playing = false; $('ePlay').textContent = '播放笔顺'; }
-    ['write', 'read', 'ref', 'elem', 'mistakes', 'errors'].forEach(function (v) {
+    ['write', 'read', 'ref', 'elem', 'mistakes', 'errors', 'recognition'].forEach(function (v) {
       var el = $('view' + v.charAt(0).toUpperCase() + v.slice(1));
       if (el) el.hidden = (v !== name);
     });
@@ -1976,8 +1994,8 @@
         revealMainTab(btns[i]);
       } else btns[i].removeAttribute('aria-current');
     }
-    $('verTag').hidden = name === 'errors' || name === 'mistakes' || name === 'ref' || name === 'elem';
-    $('appTitle').textContent = name === 'errors' ? '错字表' : name === 'mistakes' ? '易错字分类' : name === 'read' ? '小学必认识字'
+    $('verTag').hidden = name === 'recognition' || name === 'errors' || name === 'mistakes' || name === 'ref' || name === 'elem';
+    $('appTitle').textContent = name === 'recognition' ? '识字榜' : name === 'errors' ? '错字表' : name === 'mistakes' ? '易错字分类' : name === 'read' ? '小学必认识字'
       : name === 'ref' ? '字表速查'
       : name === 'elem' ? '化学元素周期表' : '小学必会写字';
 
@@ -2021,7 +2039,7 @@
     });
 
     // 支持 ?view=read / ?view=ref 直达（便于分享与二维码）
-    var m = /[?&]view=(write|read|ref|elem|mistakes|errors)(?:&|$)/.exec(location.search || '');
+    var m = /[?&]view=(write|read|ref|elem|mistakes|errors|recognition)(?:&|$)/.exec(location.search || '');
     if (m) {
       setTimeout(function () { switchView(m[1]); }, 60);
     }

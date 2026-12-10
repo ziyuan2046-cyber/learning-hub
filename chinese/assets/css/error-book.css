@@ -1,32 +1,62 @@
-/* Personal error book — matches the existing Hanzi study controls. */
+/* Personal study lists share the existing Hanzi theme. */
 .practice-heading.with-error-marks { gap: 6px; padding-bottom: 8px; }
 .practice-heading.with-error-marks::before { flex: none; }
 .practice-heading .practice-heading-title { margin: 0; color: inherit; font-size: inherit; white-space: nowrap; }
 .error-marks { display: flex; gap: 4px; margin-inline-start: auto; }
 .error-marks .btn { min-width: 44px; min-height: 44px; height: auto; padding: 4px 6px; font-size: 12px; white-space: nowrap; }
-.error-marks .btn[aria-pressed="true"], .error-stats button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-dark); font-weight: 700; }
+.error-marks .btn[aria-pressed="true"], .error-stats .btn[aria-pressed="true"], .error-type-button[aria-pressed="true"], .study-grade-options .btn[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-dark); font-weight: 700; }
 .error-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 0 0 14px; }
-.error-stats .btn { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 3px; padding: 8px 2px; min-height: 72px; }
+.recognition-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.error-stats .btn, .recognition-stat { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 3px; padding: 8px 2px; min-height: 72px; }
+.recognition-stat { background: var(--muted); border: 1px solid var(--line); border-radius: 10px; color: var(--sub); font-size: 13px; }
 .error-stats strong { font-size: clamp(19px, 3vw, 26px); line-height: 1.15; font-variant-numeric: tabular-nums; color: var(--ink); }
 .error-stats .btn[aria-pressed="true"] strong { color: inherit; }
-.error-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; margin-bottom: 12px; }
-.error-toolbar label { display: flex; align-items: center; gap: 8px; color: var(--sub); font-size: 14px; }
-.error-toolbar select { min-height: 44px; font: inherit; color: var(--ink); padding: 6px 9px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); }
-.error-toolbar p, .error-notice { margin: 0; font-size: 13px; color: var(--sub); }
+.error-toolbar { display: flex; align-items: center; margin-bottom: 12px; }
+.study-grade-trigger { gap: 10px; min-height: 44px; padding-inline: 12px; }
+.study-grade-trigger::after { content: ''; width: 6px; height: 6px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); margin-top: -3px; }
+.study-grade-dialog { width: min(410px, calc(100% - 32px)); max-height: min(460px, calc(100% - 28px)); padding: 0; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); color: var(--ink); box-shadow: 0 16px 64px #30241d26; }
+.study-grade-dialog::backdrop { background: #30241d52; }
+.study-grade-inner { padding: 16px; }
+.study-grade-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 12px; }
+.study-grade-heading h2 { margin: 0; font-size: 17px; }
+.study-grade-heading .btn { min-width: 44px; }
+.study-grade-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.study-grade-options .btn { min-height: 44px; white-space: nowrap; }
+.study-grade-options .btn:first-child { grid-column: 1 / -1; }
+.error-notice { margin: 0; font-size: 13px; color: var(--sub); }
 .error-notice:not(:empty) { margin-bottom: 10px; }
 .error-entries { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); gap: 10px; }
 .error-grade-heading { grid-column: 1 / -1; padding-top: 4px; }
 .error-grade-heading h2 { margin: 0; font-size: 14px; color: var(--sub); }
-.error-entry { display: grid; grid-template-columns: 64px minmax(0, 1fr); align-items: start; gap: 6px 12px; padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
-.error-glyph { display: grid; place-items: center; width: 64px; height: 64px; background: var(--muted); border: 1px solid var(--accent-edge); border-radius: 8px; color: var(--ink); font: 40px/1 var(--hanzi-font); cursor: pointer; }
+.error-entry { display: grid; grid-template-columns: 54px minmax(0, 1fr) max-content; align-items: center; gap: 7px; padding: 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
+.error-glyph { display: grid; place-items: center; width: 54px; height: 54px; background: var(--muted); border: 1px solid var(--accent-edge); border-radius: 8px; color: var(--ink); font: 36px/1 var(--hanzi-font); cursor: pointer; }
 .error-glyph:hover { background: var(--accent-soft); }
 .error-glyph:disabled { opacity: .6; }
-.error-entry-heading { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 9px; margin-top: 3px; }
-.error-pinyin { font-size: 16px; color: var(--accent-dark); }
-.error-entry-source { color: var(--sub); font-size: 13px; margin-top: 5px; }
-.error-badge { font-size: 11px; padding: 2px 7px; border-radius: 4px; background: var(--muted); color: var(--sub); border: 1px solid var(--line); }
-.error-badge.required { background: var(--accent-soft); color: var(--accent-dark); border-color: var(--accent-edge); }
-.error-record-tags { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 7px; border-top: 1px solid var(--line); padding-top: 8px; }
-.error-record-tags .error-clear { min-height: 44px; padding: 4px 9px; color: var(--accent-dark); }
+.error-entry-info { display: grid; gap: 1px; overflow-wrap: anywhere; }
+.error-pinyin { font-size: 14px; color: var(--accent-dark); }
+.error-entry-source { color: var(--sub); font-size: 11px; }
+.error-record-tags { display: flex; justify-self: end; align-items: center; gap: 4px; }
+.error-record-tags .error-type-button { min-height: 44px; min-width: 44px; padding: 4px; font-size: 12px; white-space: nowrap; }
 .error-empty { padding: 16px; margin: 0; border: 1px dashed var(--accent-edge); border-radius: 9px; background: var(--muted); color: var(--sub); }
-@media (max-width: 380px) { .error-marks .btn { padding-inline: 3px; } }
+.recognition-entries { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 8px; }
+.recognition-tile { width: 100%; min-height: 84px; display: grid; align-content: center; justify-items: center; gap: 5px; border: 1px solid var(--line); border-radius: 9px; background: var(--muted); color: var(--ink); cursor: pointer; }
+.recognition-tile:hover { border-color: var(--accent-edge); background: var(--accent-soft); }
+.recognition-pinyin { font-size: 13px; color: var(--accent-dark); min-height: 18px; }
+.recognition-glyph { font: 37px/1 var(--hanzi-font); }
+#charGrid .cell, #readGrid .cell, #gridAll .cell, .recognition-tile { -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
+.recognition-holding { outline: 2px solid var(--accent); outline-offset: -3px; }
+.recognition-feedback { position: fixed; z-index: 1500; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); transform: translateX(-50%); max-width: calc(100vw - 24px); margin: 0; padding: 8px 14px; border: 1px solid var(--accent-edge); border-radius: 8px; background: var(--card); color: var(--accent-dark); box-shadow: 0 5px 18px #30241d1a; text-align: center; font-size: 13px; pointer-events: none; }
+.recognition-feedback[hidden] { display: none !important; }
+.error-notice.sr-only { margin: 0 !important; }
+@media (max-width: 759px) {
+  .error-entries { grid-template-columns: minmax(0, 1fr); }
+  .error-stats { gap: 5px; }
+  .error-stats .btn { font-size: 12px; }
+}
+@media (max-width: 380px) {
+  .error-marks .btn { padding-inline: 3px; }
+  .error-entry { grid-template-columns: 46px minmax(0, 1fr) max-content; gap: 5px; padding-inline: 6px; }
+  .error-glyph { width: 46px; height: 48px; font-size: 31px; }
+  .error-record-tags { gap: 2px; }
+  .error-record-tags .error-type-button { min-width: 42px; font-size: 11px; }
+}

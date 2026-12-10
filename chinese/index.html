@@ -1285,37 +1285,104 @@ body .study-heading-logo{display:inline-flex;align-items:center;gap:.55em}
 @media(max-width:375px){body .study-brand-mark{width:30px;height:30px;flex-basis:30px}body .study-return{padding-inline:7px;font-size:12px}}
 </style>
 <style data-inlined-source="chinese/assets/css/error-book.css">
-/* Personal error book — matches the existing Hanzi study controls. */
+/* Personal study lists share the existing Hanzi theme. */
 .practice-heading.with-error-marks { gap: 6px; padding-bottom: 8px; }
 .practice-heading.with-error-marks::before { flex: none; }
 .practice-heading .practice-heading-title { margin: 0; color: inherit; font-size: inherit; white-space: nowrap; }
 .error-marks { display: flex; gap: 4px; margin-inline-start: auto; }
 .error-marks .btn { min-width: 44px; min-height: 44px; height: auto; padding: 4px 6px; font-size: 12px; white-space: nowrap; }
-.error-marks .btn[aria-pressed="true"], .error-stats button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-dark); font-weight: 700; }
+.error-marks .btn[aria-pressed="true"], .error-stats .btn[aria-pressed="true"], .error-type-button[aria-pressed="true"], .study-grade-options .btn[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-dark); font-weight: 700; }
 .error-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 0 0 14px; }
-.error-stats .btn { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 3px; padding: 8px 2px; min-height: 72px; }
+.recognition-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.error-stats .btn, .recognition-stat { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 3px; padding: 8px 2px; min-height: 72px; }
+.recognition-stat { background: var(--muted); border: 1px solid var(--line); border-radius: 10px; color: var(--sub); font-size: 13px; }
 .error-stats strong { font-size: clamp(19px, 3vw, 26px); line-height: 1.15; font-variant-numeric: tabular-nums; color: var(--ink); }
 .error-stats .btn[aria-pressed="true"] strong { color: inherit; }
-.error-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; margin-bottom: 12px; }
-.error-toolbar label { display: flex; align-items: center; gap: 8px; color: var(--sub); font-size: 14px; }
-.error-toolbar select { min-height: 44px; font: inherit; color: var(--ink); padding: 6px 9px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); }
-.error-toolbar p, .error-notice { margin: 0; font-size: 13px; color: var(--sub); }
+.error-toolbar { display: flex; align-items: center; margin-bottom: 12px; }
+.study-grade-trigger { gap: 10px; min-height: 44px; padding-inline: 12px; }
+.study-grade-trigger::after { content: ''; width: 6px; height: 6px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); margin-top: -3px; }
+.study-grade-dialog { width: min(410px, calc(100% - 32px)); max-height: min(460px, calc(100% - 28px)); padding: 0; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); color: var(--ink); box-shadow: 0 16px 64px #30241d26; }
+.study-grade-dialog::backdrop { background: #30241d52; }
+.study-grade-inner { padding: 16px; }
+.study-grade-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 12px; }
+.study-grade-heading h2 { margin: 0; font-size: 17px; }
+.study-grade-heading .btn { min-width: 44px; }
+.study-grade-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.study-grade-options .btn { min-height: 44px; white-space: nowrap; }
+.study-grade-options .btn:first-child { grid-column: 1 / -1; }
+.error-notice { margin: 0; font-size: 13px; color: var(--sub); }
 .error-notice:not(:empty) { margin-bottom: 10px; }
 .error-entries { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); gap: 10px; }
 .error-grade-heading { grid-column: 1 / -1; padding-top: 4px; }
 .error-grade-heading h2 { margin: 0; font-size: 14px; color: var(--sub); }
-.error-entry { display: grid; grid-template-columns: 64px minmax(0, 1fr); align-items: start; gap: 6px 12px; padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
-.error-glyph { display: grid; place-items: center; width: 64px; height: 64px; background: var(--muted); border: 1px solid var(--accent-edge); border-radius: 8px; color: var(--ink); font: 40px/1 var(--hanzi-font); cursor: pointer; }
+.error-entry { display: grid; grid-template-columns: 54px minmax(0, 1fr) max-content; align-items: center; gap: 7px; padding: 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
+.error-glyph { display: grid; place-items: center; width: 54px; height: 54px; background: var(--muted); border: 1px solid var(--accent-edge); border-radius: 8px; color: var(--ink); font: 36px/1 var(--hanzi-font); cursor: pointer; }
 .error-glyph:hover { background: var(--accent-soft); }
 .error-glyph:disabled { opacity: .6; }
-.error-entry-heading { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 9px; margin-top: 3px; }
-.error-pinyin { font-size: 16px; color: var(--accent-dark); }
-.error-entry-source { color: var(--sub); font-size: 13px; margin-top: 5px; }
-.error-badge { font-size: 11px; padding: 2px 7px; border-radius: 4px; background: var(--muted); color: var(--sub); border: 1px solid var(--line); }
-.error-badge.required { background: var(--accent-soft); color: var(--accent-dark); border-color: var(--accent-edge); }
-.error-record-tags { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 7px; border-top: 1px solid var(--line); padding-top: 8px; }
-.error-record-tags .error-clear { min-height: 44px; padding: 4px 9px; color: var(--accent-dark); }
+.error-entry-info { display: grid; gap: 1px; overflow-wrap: anywhere; }
+.error-pinyin { font-size: 14px; color: var(--accent-dark); }
+.error-entry-source { color: var(--sub); font-size: 11px; }
+.error-record-tags { display: flex; justify-self: end; align-items: center; gap: 4px; }
+.error-record-tags .error-type-button { min-height: 44px; min-width: 44px; padding: 4px; font-size: 12px; white-space: nowrap; }
 .error-empty { padding: 16px; margin: 0; border: 1px dashed var(--accent-edge); border-radius: 9px; background: var(--muted); color: var(--sub); }
+.recognition-entries { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 8px; }
+.recognition-tile { width: 100%; min-height: 84px; display: grid; align-content: center; justify-items: center; gap: 5px; border: 1px solid var(--line); border-radius: 9px; background: var(--muted); color: var(--ink); cursor: pointer; }
+.recognition-tile:hover { border-color: var(--accent-edge); background: var(--accent-soft); }
+.recognition-pinyin { font-size: 13px; color: var(--accent-dark); min-height: 18px; }
+.recognition-glyph { font: 37px/1 var(--hanzi-font); }
+#charGrid .cell, #readGrid .cell, #gridAll .cell, .recognition-tile { -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
+.recognition-holding { outline: 2px solid var(--accent); outline-offset: -3px; }
+.recognition-feedback { position: fixed; z-index: 1500; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); transform: translateX(-50%); max-width: calc(100vw - 24px); margin: 0; padding: 8px 14px; border: 1px solid var(--accent-edge); border-radius: 8px; background: var(--card); color: var(--accent-dark); box-shadow: 0 5px 18px #30241d1a; text-align: center; font-size: 13px; pointer-events: none; }
+.recognition-feedback[hidden] { display: none !important; }
+.error-notice.sr-only { margin: 0 !important; }
+@media (max-width: 759px) {
+  .error-entries { grid-template-columns: minmax(0, 1fr); }
+  .error-stats { gap: 5px; }
+  .error-stats .btn { font-size: 12px; }
+}
+@media (max-width: 380px) {
+  .error-marks .btn { padding-inline: 3px; }
+  .error-entry { grid-template-columns: 46px minmax(0, 1fr) max-content; gap: 5px; padding-inline: 6px; }
+  .error-glyph { width: 46px; height: 48px; font-size: 31px; }
+  .error-record-tags { gap: 2px; }
+  .error-record-tags .error-type-button { min-width: 42px; font-size: 11px; }
+}
+
+/* Grade picker modal: keeps filtering consistent across both study lists. */
+.study-grade-trigger { gap: 10px; min-height: 44px; padding-inline: 12px; }
+.study-grade-trigger::after { content: ''; width: 6px; height: 6px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); margin-top: -3px; }
+.study-grade-dialog { width: min(410px, calc(100% - 32px)); max-height: min(460px, calc(100% - 28px)); padding: 0; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); color: var(--ink); box-shadow: 0 16px 64px #30241d26; }
+.study-grade-dialog::backdrop { background: #30241d52; }
+.study-grade-inner { padding: 16px; }
+.study-grade-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 12px; }
+.study-grade-heading h2 { margin: 0; font-size: 17px; }
+.study-grade-heading .btn { min-width: 44px; }
+.study-grade-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.study-grade-options .btn { min-height: 44px; white-space: nowrap; }
+.study-grade-options .btn:first-child { grid-column: 1 / -1; }
+.error-toolbar label { display: flex; align-items: center; gap: 8px; color: var(--sub); font-size: 14px; }
+.error-toolbar p { margin: 0; font-size: 13px; color: var(--sub); }
+
+/* Grade-grouped recognition tiles follow the Hanzi paper-and-ink theme. */
+.recognition-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.recognition-stat { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 3px; min-height: 72px; padding: 8px 2px; border: 1px solid var(--line); border-radius: 10px; background: var(--muted); color: var(--sub); font-size: 13px; }
+.recognition-stat strong { color: var(--ink); font-size: clamp(19px, 3vw, 26px); line-height: 1.15; font-variant-numeric: tabular-nums; }
+.recognition-entries { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.recognition-item { min-width: 0; }
+.recognition-tile { display: grid; align-content: center; justify-items: center; gap: 5px; width: 100%; min-height: 84px; padding: 7px 4px; border: 1px solid var(--line); border-radius: 9px; background: var(--muted); color: var(--ink); cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
+.recognition-tile:hover, .recognition-tile.recognition-holding { border-color: var(--accent-edge); background: var(--accent-soft); }
+.recognition-pinyin { min-width: 0; min-height: 18px; overflow: hidden; color: var(--accent-dark); font-size: 13px; text-align: center; text-overflow: ellipsis; white-space: nowrap; }
+.recognition-glyph { color: var(--ink); font: 37px/1 var(--hanzi-font); }
+.recognition-feedback { position: fixed; z-index: 1500; inset-inline-start: 50%; inset-block-end: max(16px, env(safe-area-inset-bottom)); transform: translateX(-50%); max-width: calc(100vw - 24px); margin: 0; padding: 8px 14px; border: 1px solid var(--accent-edge); border-radius: 8px; background: var(--card); color: var(--accent-dark); box-shadow: 0 5px 18px #30241d1a; text-align: center; font-size: 13px; pointer-events: none; }
+.recognition-feedback[hidden] { display: none !important; }
+.recognition-status:empty { display: none; }
+.error-marks { display: flex; gap: 4px; margin-inline-start: auto; }
+.error-marks .btn { min-width: 44px; min-height: 44px; height: auto; padding: 4px 6px; font-size: 12px; white-space: nowrap; }
+.error-marks .btn[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-dark); font-weight: 700; }
+.practice-heading.with-error-marks { gap: 6px; padding-bottom: 8px; }
+.practice-heading.with-error-marks::before { flex: none; }
+.practice-heading .practice-heading-title { margin: 0; color: inherit; font-size: inherit; white-space: nowrap; }
+@media (max-width: 759px) { .recognition-stats { grid-template-columns: repeat(3,minmax(0,1fr)); } }
 @media (max-width: 380px) { .error-marks .btn { padding-inline: 3px; } }
 </style>
 </head>
@@ -1348,6 +1415,7 @@ body .study-heading-logo{display:inline-flex;align-items:center;gap:.55em}
       <button class="main-tab" data-view="read" type="button" aria-controls="viewRead">识字表<span class="sub" id="tabReadCount">3455 条</span></button>
       <button class="main-tab" data-view="ref" type="button" aria-controls="viewRef">名称表<span class="sub">95 项</span></button>
       <button class="main-tab" data-view="errors" type="button" aria-controls="viewErrors">错字表<span class="sub" id="tabErrorCount">0 条</span></button>
+      <button class="main-tab" data-view="recognition" type="button" aria-controls="viewRecognition">识字榜<span class="sub" id="tabRecognitionCount">0 条</span></button>
       <button class="main-tab" id="openMistakes" data-view="mistakes" type="button" aria-controls="viewMistakes">易错字<span class="sub" id="tabMistakeCount">2708 字</span></button>
       <button class="main-tab" data-view="elem" type="button" aria-controls="viewElem">元素周期表<span class="sub" id="tabElemCount">118 种</span></button>
     </nav>
@@ -1656,13 +1724,23 @@ body .study-heading-logo{display:inline-flex;align-items:center;gap:.55em}
         <button class="btn" type="button" data-type="write" aria-pressed="false"><span>写错</span><strong>0</strong></button>
         <button class="btn" type="button" data-type="read" aria-pressed="false"><span>读错</span><strong>0</strong></button>
       </div>
-      <div class="error-toolbar">
-        <label for="errorGrade">年级<select id="errorGrade"><option value="">全部年级</option><option value="1">1年级</option><option value="2">2年级</option><option value="3">3年级</option><option value="4">4年级</option><option value="5">5年级</option><option value="6">6年级</option></select></label>
-        <p>本机保存，同一条记录可标记多类。</p>
-      </div>
+      <div class="error-toolbar"><button class="btn study-grade-trigger" id="errorGrade" type="button" aria-haspopup="dialog" aria-controls="studyGradeDialog" aria-expanded="false"><span class="grade-label">全部年级</span></button></div>
       <p class="error-notice" id="errorNotice" role="status"></p>
-      <p class="error-empty" id="errorEmpty">在笔顺练习中标记错字后，可在这里复习。</p>
+      <p class="error-empty" id="errorEmpty">暂无错字记录。</p>
       <ul class="error-entries" id="errorEntries" aria-label="错字记录"></ul>
+    </div>
+  </section>
+
+  <section id="viewRecognition" aria-label="识字榜" hidden>
+    <div class="panel">
+      <div class="error-stats recognition-stats" aria-label="识字统计">
+        <div class="recognition-stat"><span>累计收录</span><strong id="recognitionTotal">0</strong></div>
+        <div class="recognition-stat"><span>当前筛选</span><strong id="recognitionVisible">0</strong></div>
+        <div class="recognition-stat"><span>覆盖年级</span><strong id="recognitionGradeCount">0</strong></div>
+      </div>
+      <div class="error-toolbar"><button class="btn study-grade-trigger" id="recognitionGrade" type="button" aria-haspopup="dialog" aria-controls="studyGradeDialog" aria-expanded="false"><span class="grade-label">全部年级</span></button></div>
+      <p class="error-empty" id="recognitionEmpty">暂无记录。</p>
+      <ul class="recognition-entries" id="recognitionEntries" aria-label="识字榜字块"></ul>
     </div>
   </section>
 
@@ -1691,6 +1769,25 @@ body .study-heading-logo{display:inline-flex;align-items:center;gap:.55em}
     <p class="mistake-empty" id="mistakeEmpty" hidden>本分类没有符合条件的条目。</p>
     <button class="btn" id="mistakeMore" type="button" hidden>显示更多</button>
   </section>
+  <dialog id="studyGradeDialog" class="study-grade-dialog" aria-labelledby="studyGradeTitle">
+    <div class="study-grade-inner">
+      <form class="study-grade-heading" method="dialog">
+        <h2 id="studyGradeTitle">选择年级</h2>
+        <button class="btn" type="submit" aria-label="关闭">×</button>
+      </form>
+      <div class="study-grade-options" id="studyGradeOptions">
+        <button class="btn" type="button" value="" aria-pressed="false">全部年级</button>
+        <button class="btn" type="button" value="1" aria-pressed="false">1年级</button>
+        <button class="btn" type="button" value="2" aria-pressed="false">2年级</button>
+        <button class="btn" type="button" value="3" aria-pressed="false">3年级</button>
+        <button class="btn" type="button" value="4" aria-pressed="false">4年级</button>
+        <button class="btn" type="button" value="5" aria-pressed="false">5年级</button>
+        <button class="btn" type="button" value="6" aria-pressed="false">6年级</button>
+      </div>
+    </div>
+  </dialog>
+  <p class="sr-only" id="recognitionStatus" role="status"></p>
+  <p class="recognition-feedback" id="recognitionFeedback" hidden></p>
 </main>
 
 <!-- 通用放大弹窗（识字表 / 元素周期表共用） -->
@@ -1801,6 +1898,7 @@ body .study-heading-logo{display:inline-flex;align-items:center;gap:.55em}
       <button class="btn overview-nav" id="gridNextTerm" type="button">下一册 ›</button>
     </div>
     <div class="grid-all" id="gridAll" role="group" aria-label="本册全部汉字"></div>
+    <p class="recognition-feedback" id="recognitionOverviewFeedback" role="status" hidden></p>
     <div class="overview-footer" id="gridOverviewHelp" hidden>
       <span id="gridLegend" hidden><i aria-hidden="true"></i> 蓝色为多音字</span>
     </div>
@@ -1810,7 +1908,7 @@ body .study-heading-logo{display:inline-flex;align-items:center;gap:.55em}
 <script>
 /* 版本自检：老浏览器可能缓存了旧版页面（依赖 assets/data/*.txt，线上会 404）。
    新版以 __HANZI_BUILD__ 标识；若数据在 6 秒内仍未就绪，说明确实加载失败。 */
-window.__HANZI_BUILD__ = '2026-12-10-errorbook1';
+window.__HANZI_BUILD__ = '2026-12-10-recognition1';
 (function () {
   function report() {
     // JSON-first loading does not register objects in __HANZI_DATA__.
@@ -3034,6 +3132,48 @@ window.__HANZI_POLYPHONES__={"readings":{"地":["dì","de"],"上":["shàng","sh�
   };
 })();
 </script>
+<script data-inlined-source="chinese/assets/js/grade-filter.js">
+(function () {
+  'use strict';
+  var byId = function (id) { return document.getElementById(id); };
+
+  window.HanziGradeFilter = function (trigger, onChange) {
+    var dialog = byId('studyGradeDialog');
+    var options = byId('studyGradeOptions');
+    var value = '';
+    trigger.addEventListener('click', function () {
+      options.querySelectorAll('button').forEach(function (button) {
+        button.setAttribute('aria-pressed', String(button.value === value));
+      });
+      function choose(event) {
+        var button = event.target.closest('button');
+        if (!button) return;
+        value = button.value;
+        trigger.querySelector('.grade-label').textContent = button.textContent;
+        dialog.close();
+        onChange();
+      }
+      options.addEventListener('click', choose);
+      dialog.addEventListener('close', function () {
+        options.removeEventListener('click', choose);
+        trigger.setAttribute('aria-expanded', 'false');
+        if (trigger.getClientRects().length) trigger.focus({ preventScroll: true });
+      }, { once: true });
+      dialog.showModal();
+      trigger.setAttribute('aria-expanded', 'true');
+      options.querySelector('[aria-pressed="true"]').focus({ preventScroll: true });
+    });
+    return function () { return value; };
+  };
+
+  document.addEventListener('DOMContentLoaded', function () {
+    var dialog = byId('studyGradeDialog');
+    dialog.addEventListener('click', function (event) {
+      if (event.target === dialog) dialog.close();
+    });
+  });
+})();
+</script>
 <script data-inlined-source="chinese/assets/js/error-book.js">
 (function () {
   'use strict';
@@ -3077,6 +3217,7 @@ window.__HANZI_POLYPHONES__={"readings":{"地":["dì","de"],"上":["shàng","sh�
     var panel = byId('viewErrors');
     var list = byId('errorEntries');
     var grade = byId('errorGrade');
+    var getGrade = window.HanziGradeFilter(grade, render);
     var notice = byId('errorNotice');
     var selectedType = 'all';
 
@@ -3085,8 +3226,14 @@ window.__HANZI_POLYPHONES__={"readings":{"地":["dì","de"],"上":["shàng","sh�
       catch (error) { notice.textContent = '暂时无法读取本机错字记录。'; }
     }
 
-    function announce(source, message) {
+    function announce(source, message, show) {
       byId(source + 'ErrorStatus').textContent = message;
+      notice.classList.toggle('sr-only', !show);
+      notice.textContent = message;
+    }
+
+    function showError(message) {
+      notice.classList.remove('sr-only');
       notice.textContent = message;
     }
 
@@ -3104,25 +3251,20 @@ window.__HANZI_POLYPHONES__={"readings":{"地":["dì","de"],"上":["shàng","sh�
       var item = element('li', 'error-entry');
       var glyph = element('button', 'error-glyph', entry.char);
       glyph.dataset.action = 'open';
-      glyph.setAttribute('aria-label', '练习' + entry.char + (entry.pinyin ? ' ' + entry.pinyin : ''));
       var body = element('div', 'error-entry-info');
       var source = entry.source === 'write' ? '必会写字表' : '识字表';
-      var where = element('div', 'error-entry-source', entry.grade + '年级' + entry.term + ' · ' + source);
-      var heading = element('div', 'error-entry-heading');
-      if (entry.pinyin) heading.append(element('span', 'error-pinyin', entry.pinyin));
-      var writing = entry.source === 'write' || (window.__HANZI_WRITING_BOOKS__ || []).some(function (book) {
-        return book.includes(entry.char);
-      });
-      heading.append(element('span', 'error-badge' + (writing ? ' required' : ''), writing ? '必会写字' : '识字表字'));
-      body.append(heading, where);
+      glyph.setAttribute('aria-label', '练习' + entry.char + ' ' + entry.pinyin + '，' + entry.grade + '年级' + entry.term + source);
+      if (entry.pinyin) body.append(element('span', 'error-pinyin', entry.pinyin));
+      body.append(element('span', 'error-entry-source', entry.term));
       var tags = element('div', 'error-record-tags');
       types.forEach(function (type) {
-        if (!entry.types.includes(type[0])) return;
-        var clear = element('button', 'btn error-clear', type[1] + ' ×');
-        clear.dataset.action = 'remove';
-        clear.dataset.mark = type[0];
-        clear.setAttribute('aria-label', '移除' + entry.char + '的' + type[1] + '标记');
-        tags.append(clear);
+        var marked = entry.types.includes(type[0]);
+        var button = element('button', 'btn error-type-button', type[1]);
+        button.dataset.action = 'toggle';
+        button.dataset.mark = type[0];
+        button.setAttribute('aria-pressed', String(marked));
+        button.setAttribute('aria-label', entry.char + '的' + type[1] + '标记');
+        tags.append(button);
       });
       item.dataset.key = recordKey(entry);
       item.append(glyph, body, tags);
@@ -3131,7 +3273,8 @@ window.__HANZI_POLYPHONES__={"readings":{"地":["dì","de"],"上":["shàng","sh�
 
     function render() {
       byId('tabErrorCount').textContent = records.length + ' 条';
-      var scope = grade.value ? records.filter(function (entry) { return entry.grade === Number(grade.value); }) : records;
+      var gradeValue = Number(getGrade());
+      var scope = gradeValue ? records.filter(function (entry) { return entry.grade === gradeValue; }) : records;
       var counts = { all: scope.length, stroke: 0, write: 0, read: 0 };
       scope.forEach(function (entry) { entry.types.forEach(function (type) { counts[type] += 1; }); });
       byId('errorStats').querySelectorAll('button').forEach(function (button) {
@@ -3143,7 +3286,7 @@ window.__HANZI_POLYPHONES__={"readings":{"地":["dì","de"],"上":["shàng","sh�
       var rendered = [];
       var lastGrade = 0;
       filtered.slice().sort(function (a, b) { return a.grade - b.grade; }).forEach(function (entry) {
-        if (!grade.value && entry.grade !== lastGrade) {
+        if (!gradeValue && entry.grade !== lastGrade) {
           var divider = element('li', 'error-grade-heading');
           divider.append(element('h2', '', entry.grade + '年级'));
           rendered.push(divider);
@@ -3153,17 +3296,16 @@ window.__HANZI_POLYPHONES__={"readings":{"地":["dì","de"],"上":["shàng","sh�
       });
       list.replaceChildren(...rendered);
       byId('errorEmpty').hidden = filtered.length > 0;
-      byId('errorEmpty').textContent = records.length ? '当前筛选没有错字记录。' : '在笔顺练习中标记错字后，可在这里复习。';
+      byId('errorEmpty').textContent = '暂无错字记录。';
     }
 
-    function toggle(entry, type, removeOnly) {
+    function toggle(entry, type) {
       var removing;
       try {
         var rows = load();
         var key = recordKey(entry);
         var target = rows.find(function (row) { return recordKey(row) === key; });
         removing = !!target && target.types.includes(type);
-        if (removeOnly && !removing) return;
         if (removing) {
           target.types = target.types.filter(function (name) { return name !== type; });
           rows = rows.filter(function (row) { return row.types.length; });
@@ -3175,7 +3317,7 @@ window.__HANZI_POLYPHONES__={"readings":{"地":["dì","de"],"上":["shàng","sh�
         localStorage.setItem(storageKey, JSON.stringify(rows));
         records = rows;
       } catch (error) {
-        announce(entry.source, '暂时无法保存错字记录，请检查浏览器存储设置。');
+        announce(entry.source, '暂时无法保存错字记录，请检查浏览器存储设置。', true);
         return;
       }
       sync('write');
@@ -3188,7 +3330,7 @@ window.__HANZI_POLYPHONES__={"readings":{"地":["dì","de"],"上":["shàng","sh�
       groups[source].addEventListener('click', function (event) {
         var button = event.target.closest('button[data-mark]');
         var entry = getCurrent(source);
-        if (button && entry) toggle(entry, button.dataset.mark, false);
+        if (button && entry) toggle(entry, button.dataset.mark);
       });
     });
     byId('errorStats').addEventListener('click', function (event) {
@@ -3197,27 +3339,28 @@ window.__HANZI_POLYPHONES__={"readings":{"地":["dì","de"],"上":["shàng","sh�
       selectedType = button.dataset.type;
       render();
     });
-    grade.addEventListener('change', render);
     list.addEventListener('click', async function (event) {
       var button = event.target.closest('button[data-action]');
       if (!button) return;
       var row = button.closest('.error-entry');
       var entry = records.find(function (record) { return recordKey(record) === row.dataset.key; });
       if (!entry) return;
-      if (button.dataset.action === 'remove') {
+      if (button.dataset.action === 'toggle') {
         var index = Array.from(list.querySelectorAll('.error-entry')).indexOf(row);
-        toggle(entry, button.dataset.mark, true);
+        toggle(entry, button.dataset.mark);
         if (!button.isConnected) {
-          var next = list.querySelectorAll('.error-glyph');
-          (next[Math.min(index, next.length - 1)] || grade).focus({ preventScroll: true });
+          var next = Array.from(list.querySelectorAll('.error-entry'));
+          var same = next.find(function (item) { return item.dataset.key === row.dataset.key; });
+          var focus = same && same.querySelector('[data-mark="' + button.dataset.mark + '"]');
+          (focus || next[Math.min(index, next.length - 1)]?.querySelector('.error-glyph') || grade).focus({ preventScroll: true });
         }
         return;
       }
       button.disabled = true;
       try {
-        if (!await openPractice(entry) && !panel.hidden) notice.textContent = '当前教材中找不到这条记录对应的练习。';
+        if (!await openPractice(entry) && !panel.hidden) showError('当前教材中找不到这条记录对应的练习。');
       } catch (error) {
-        if (!panel.hidden) notice.textContent = '练习暂时无法打开，请重试。';
+        if (!panel.hidden) showError('练习暂时无法打开，请重试。');
       } finally { button.disabled = false; }
     });
     window.addEventListener('storage', function (event) {
@@ -3230,6 +3373,183 @@ window.__HANZI_POLYPHONES__={"readings":{"地":["dì","de"],"上":["shàng","sh�
     readRecords();
     render();
     return { sync: sync };
+  };
+})();
+</script>
+<script data-inlined-source="chinese/assets/js/recognition.js">
+(function () {
+  'use strict';
+
+  var storageKey = 'hanzi-recognition-v1';
+  var pressTime = 550;
+  var selector = '#charGrid button.cell, #readGrid button.cell, #gridAll button.cell, #recognitionEntries button.recognition-tile';
+  var byId = function (id) { return document.getElementById(id); };
+
+  function element(tag, className, text) {
+    var node = document.createElement(tag);
+    node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
+  function key(entry) {
+    return JSON.stringify([entry.grade, entry.char, entry.pinyin.toLowerCase()]);
+  }
+
+  function load() {
+    var stored = localStorage.getItem(storageKey);
+    var entries = stored ? JSON.parse(stored) : [];
+    if (!Array.isArray(entries)) throw new Error('Invalid recognition list');
+    return entries.filter(function (entry) {
+      return entry && typeof entry.char === 'string' && /^\p{Unified_Ideograph}$/u.test(entry.char) &&
+        Number.isInteger(entry.grade) && entry.grade >= 1 && entry.grade <= 6 && typeof entry.pinyin === 'string';
+    });
+  }
+
+  window.HanziRecognition = function (resolveEntry) {
+    var entries = [];
+    var pending = null;
+    var skipClick = null;
+    var list = byId('recognitionEntries');
+    var trigger = byId('recognitionGrade');
+    var getGrade = window.HanziGradeFilter(trigger, render);
+
+    function announce(message) {
+      byId('recognitionStatus').textContent = message;
+      // Keep the confirmation visible in the full-book view, where the main page is inert.
+      var overview = byId('gridModal');
+      var feedback = overview.hidden ? byId('recognitionFeedback') : byId('recognitionOverviewFeedback');
+      feedback.textContent = message;
+      clearTimeout(feedback.hideTimer);
+      feedback.hidden = false;
+      feedback.hideTimer = setTimeout(function () { feedback.hidden = true; }, 1700);
+    }
+
+    function render() {
+      var grade = Number(getGrade());
+      var visible = grade ? entries.filter(function (entry) { return entry.grade === grade; }) : entries;
+      var sorted = visible.slice().sort(function (a, b) { return a.grade - b.grade; });
+      var previous = 0;
+      var tiles = [];
+      sorted.forEach(function (entry) {
+        if (!grade && entry.grade !== previous) {
+          var heading = element('li', 'error-grade-heading');
+          heading.append(element('h2', '', entry.grade + '年级'));
+          tiles.push(heading);
+          previous = entry.grade;
+        }
+        var item = element('li', 'recognition-item');
+        var tile = element('button', 'recognition-tile');
+        tile.type = 'button';
+        tile.dataset.key = key(entry);
+        tile.setAttribute('aria-label', entry.char + ' ' + entry.pinyin + '，长按或按 Shift+Enter 移除');
+        tile.setAttribute('aria-keyshortcuts', 'Shift+Enter');
+        tile.append(element('span', 'recognition-pinyin', entry.pinyin), element('span', 'recognition-glyph', entry.char));
+        item.append(tile);
+        tiles.push(item);
+      });
+      list.replaceChildren(...tiles);
+      byId('tabRecognitionCount').textContent = entries.length + ' 条';
+      byId('recognitionTotal').textContent = entries.length;
+      byId('recognitionVisible').textContent = visible.length;
+      byId('recognitionGradeCount').textContent = new Set(entries.map(function (entry) { return entry.grade; })).size;
+      var empty = byId('recognitionEmpty');
+      empty.hidden = visible.length > 0;
+      empty.textContent = '暂无记录。';
+    }
+
+    function updateView() {
+      try { entries = load(); }
+      catch (error) { announce('暂时无法读取本机识字榜。'); }
+      render();
+    }
+
+    function apply(tile) {
+      var remove = tile.classList.contains('recognition-tile');
+      var entry = remove ? entries.find(function (row) { return key(row) === tile.dataset.key; }) : resolveEntry(tile);
+      if (!entry) return;
+      var focused = remove && document.activeElement === tile;
+      var index = focused ? Array.from(list.querySelectorAll('.recognition-tile')).indexOf(tile) : -1;
+      try {
+        var current = load();
+        var id = key(entry);
+        if (remove) current = current.filter(function (row) { return key(row) !== id; });
+        else if (current.some(function (row) { return key(row) === id; })) {
+          announce('「' + entry.char + '」已在识字榜。');
+          return;
+        } else current.unshift(entry);
+        localStorage.setItem(storageKey, JSON.stringify(current));
+        entries = current;
+      } catch (error) {
+        announce('暂时无法保存识字榜，请检查浏览器存储设置。');
+        return;
+      }
+      render();
+      if (focused) {
+        var remaining = list.querySelectorAll('.recognition-tile');
+        (remaining[Math.min(index, remaining.length - 1)] || trigger).focus({ preventScroll: true });
+      }
+      announce('「' + entry.char + '」' + (remove ? '已从识字榜移除。' : '已加入识字榜。'));
+    }
+
+    function cancel() {
+      if (!pending) return;
+      clearTimeout(pending.timer);
+      pending.tile.classList.remove('recognition-holding');
+      pending = null;
+    }
+
+    document.addEventListener('pointerdown', function (event) {
+      cancel();
+      skipClick = null;
+      if (!event.isPrimary || event.button !== 0) return;
+      var tile = event.target.closest(selector);
+      if (!tile || tile.disabled) return;
+      var press = { pointer: event.pointerId, tile: tile, x: event.clientX, y: event.clientY, ready: false };
+      press.timer = setTimeout(function () {
+        if (pending !== press || !tile.isConnected || !tile.getClientRects().length) return;
+        press.ready = true;
+        tile.classList.add('recognition-holding');
+      }, pressTime);
+      pending = press;
+    }, { passive: true });
+
+    document.addEventListener('pointermove', function (event) {
+      if (pending && event.pointerId === pending.pointer && Math.hypot(event.clientX - pending.x, event.clientY - pending.y) > 10) cancel();
+    }, { passive: true });
+    document.addEventListener('pointerup', function (event) {
+      if (!pending || event.pointerId !== pending.pointer) return;
+      var press = pending;
+      cancel();
+      if (!press.ready || !press.tile.isConnected || !press.tile.getClientRects().length) return;
+      skipClick = { x: event.clientX, y: event.clientY, until: performance.now() + 600 };
+      apply(press.tile);
+    }, { passive: true });
+    document.addEventListener('pointercancel', cancel, { passive: true });
+    document.addEventListener('scroll', cancel, { capture: true, passive: true });
+    window.addEventListener('blur', cancel);
+
+    document.addEventListener('click', function (event) {
+      if (!skipClick || event.detail === 0 || performance.now() > skipClick.until ||
+          Math.hypot(event.clientX - skipClick.x, event.clientY - skipClick.y) > 22) return;
+      skipClick = null;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    }, true);
+    document.addEventListener('contextmenu', function (event) {
+      if (event.target.closest(selector) && (pending || event.pointerType === 'touch')) event.preventDefault();
+    });
+    document.addEventListener('keydown', function (event) {
+      if (event.key !== 'Enter' || !event.shiftKey || event.repeat) return;
+      var tile = event.target.closest(selector);
+      if (!tile || tile.disabled) return;
+      event.preventDefault();
+      apply(tile);
+    });
+    window.addEventListener('storage', function (event) {
+      if (event.key === storageKey || event.key === null) updateView();
+    });
+    updateView();
   };
 })();
 </script>
@@ -3560,6 +3880,23 @@ window.__HANZI_POLYPHONES__={"readings":{"地":["dì","de"],"上":["shàng","sh�
     return true;
   }
 
+  function recognitionEntryFor(tile) {
+    var grid = tile.closest('#charGrid, #readGrid, #gridAll');
+    if (!grid) return null;
+    var source = grid.id === 'gridAll' ? gridView.mode : grid.id === 'readGrid' ? 'read' : 'write';
+    var writing = source === 'write';
+    var course = writing ? state : read;
+    var book = course.book;
+    var index = Number(tile.dataset.i);
+    if (!book || $(writing ? 'expandBtn' : 'readExpandBtn').disabled || !Number.isInteger(index)) return null;
+    var row = book.chars[index];
+    if (!row) return null;
+    var char = writing ? book.meta.chars[index] : row.ch;
+    if (!char || tile.querySelector('.ch')?.textContent !== char) return null;
+    var pinyin = String((writing ? row.pinyin : row.py) || '').trim();
+    return { char: char, pinyin: pinyin, grade: writing ? book.meta.grade : book.grade };
+  }
+
   function init() {
     demo = new StrokeAnimator($('demoCanvas'), {
       strokeColor: '#1f2937',
@@ -3640,6 +3977,7 @@ window.__HANZI_POLYPHONES__={"readings":{"地":["dì","de"],"上":["shàng","sh�
       });
 
     errorBook = window.HanziErrorBook(currentErrorEntry, reopenErrorEntry);
+    window.HanziRecognition(recognitionEntryFor);
     bindEvents();
     bindMainTabs();
     bindReadEvents();
@@ -3725,7 +4063,7 @@ window.__HANZI_POLYPHONES__={"readings":{"地":["dì","de"],"上":["shàng","sh�
       var ch = reading ? c.ch : book.meta.chars[i];
       var meta = reading ? (c.strokes || []).length + '画' : (c.radical || '?') + '部 ' + c.count + '画';
       return '<button type="button" class="cell' + (i === index ? ' on' : '') +
-        (reading && c.poly ? ' poly' : '') + '" data-i="' + i + '" aria-pressed="' + (i === index) + '">' +
+        (reading && c.poly ? ' poly' : '') + '" aria-keyshortcuts="Shift+Enter" data-i="' + i + '" aria-pressed="' + (i === index) + '">' +
         '<span class="py">' + py + '</span><span class="ch">' + ch + '</span>' +
         '<span class="mt">' + meta + '</span></button>';
     }).join('');
@@ -4403,7 +4741,7 @@ window.__HANZI_POLYPHONES__={"readings":{"地":["dì","de"],"上":["shàng","sh�
       if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey ||
           (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))) return;
       if (e.key === 'Escape') { closeModal(); return; }
-      if (state.gridOpen || zoomView.open || !$('viewRef').hidden || !$('viewMistakes').hidden || !$('viewErrors').hidden ||
+      if (state.gridOpen || zoomView.open || !$('viewRef').hidden || !$('viewMistakes').hidden || !$('viewErrors').hidden || !$('viewRecognition').hidden ||
           e.target.closest('#mainTabs')) return;
       if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
       e.preventDefault();
@@ -5245,7 +5583,7 @@ window.__HANZI_POLYPHONES__={"readings":{"地":["dì","de"],"上":["shàng","sh�
     if (name !== 'write') { demo.stop(); state.playing = false; $('playBtn').textContent = '播放笔顺'; }
     if (name !== 'read' && read.demo) { read.demo.stop(); read.playing = false; $('readPlay').textContent = '播放笔顺'; }
     if (name !== 'elem' && elem.demo) { elem.demo.stop(); elem.playing = false; $('ePlay').textContent = '播放笔顺'; }
-    ['write', 'read', 'ref', 'elem', 'mistakes', 'errors'].forEach(function (v) {
+    ['write', 'read', 'ref', 'elem', 'mistakes', 'errors', 'recognition'].forEach(function (v) {
       var el = $('view' + v.charAt(0).toUpperCase() + v.slice(1));
       if (el) el.hidden = (v !== name);
     });
@@ -5258,8 +5596,8 @@ window.__HANZI_POLYPHONES__={"readings":{"地":["dì","de"],"上":["shàng","sh�
         revealMainTab(btns[i]);
       } else btns[i].removeAttribute('aria-current');
     }
-    $('verTag').hidden = name === 'errors' || name === 'mistakes' || name === 'ref' || name === 'elem';
-    $('appTitle').textContent = name === 'errors' ? '错字表' : name === 'mistakes' ? '易错字分类' : name === 'read' ? '小学必认识字'
+    $('verTag').hidden = name === 'recognition' || name === 'errors' || name === 'mistakes' || name === 'ref' || name === 'elem';
+    $('appTitle').textContent = name === 'recognition' ? '识字榜' : name === 'errors' ? '错字表' : name === 'mistakes' ? '易错字分类' : name === 'read' ? '小学必认识字'
       : name === 'ref' ? '字表速查'
       : name === 'elem' ? '化学元素周期表' : '小学必会写字';
 
@@ -5305,7 +5643,7 @@ window.__HANZI_POLYPHONES__={"readings":{"地":["dì","de"],"上":["shàng","sh�
     });
 
     // 支持 ?view=read / ?view=ref 直达（便于分享与二维码）
-    var m = /[?&]view=(write|read|ref|elem|mistakes|errors)(?:&|$)/.exec(location.search || '');
+    var m = /[?&]view=(write|read|ref|elem|mistakes|errors|recognition)(?:&|$)/.exec(location.search || '');
     if (m) {
       setTimeout(function () { switchView(m[1]); }, 60);
     }

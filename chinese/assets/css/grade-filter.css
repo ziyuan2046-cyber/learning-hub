@@ -1,0 +1,14 @@
+/* Grade picker modal: keeps filtering consistent across both study lists. */
+.study-grade-trigger { gap: 10px; min-height: 44px; padding-inline: 12px; }
+.study-grade-trigger::after { content: ''; width: 6px; height: 6px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); margin-top: -3px; }
+.study-grade-dialog { width: min(410px, calc(100% - 32px)); max-height: min(460px, calc(100% - 28px)); padding: 0; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); color: var(--ink); box-shadow: 0 16px 64px #30241d26; }
+.study-grade-dialog::backdrop { background: #30241d52; }
+.study-grade-inner { padding: 16px; }
+.study-grade-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 12px; }
+.study-grade-heading h2 { margin: 0; font-size: 17px; }
+.study-grade-heading .btn { min-width: 44px; }
+.study-grade-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.study-grade-options .btn { min-height: 44px; white-space: nowrap; }
+.study-grade-options .btn:first-child { grid-column: 1 / -1; }
+.error-toolbar label { display: flex; align-items: center; gap: 8px; color: var(--sub); font-size: 14px; }
+.error-toolbar p { margin: 0; font-size: 13px; color: var(--sub); }
