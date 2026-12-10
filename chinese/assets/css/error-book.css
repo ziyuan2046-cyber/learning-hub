@@ -1,0 +1,32 @@
+/* Personal error book — matches the existing Hanzi study controls. */
+.practice-heading.with-error-marks { gap: 6px; padding-bottom: 8px; }
+.practice-heading.with-error-marks::before { flex: none; }
+.practice-heading .practice-heading-title { margin: 0; color: inherit; font-size: inherit; white-space: nowrap; }
+.error-marks { display: flex; gap: 4px; margin-inline-start: auto; }
+.error-marks .btn { min-width: 44px; min-height: 44px; height: auto; padding: 4px 6px; font-size: 12px; white-space: nowrap; }
+.error-marks .btn[aria-pressed="true"], .error-stats button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-dark); font-weight: 700; }
+.error-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 0 0 14px; }
+.error-stats .btn { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 3px; padding: 8px 2px; min-height: 72px; }
+.error-stats strong { font-size: clamp(19px, 3vw, 26px); line-height: 1.15; font-variant-numeric: tabular-nums; color: var(--ink); }
+.error-stats .btn[aria-pressed="true"] strong { color: inherit; }
+.error-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; margin-bottom: 12px; }
+.error-toolbar label { display: flex; align-items: center; gap: 8px; color: var(--sub); font-size: 14px; }
+.error-toolbar select { min-height: 44px; font: inherit; color: var(--ink); padding: 6px 9px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); }
+.error-toolbar p, .error-notice { margin: 0; font-size: 13px; color: var(--sub); }
+.error-notice:not(:empty) { margin-bottom: 10px; }
+.error-entries { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); gap: 10px; }
+.error-grade-heading { grid-column: 1 / -1; padding-top: 4px; }
+.error-grade-heading h2 { margin: 0; font-size: 14px; color: var(--sub); }
+.error-entry { display: grid; grid-template-columns: 64px minmax(0, 1fr); align-items: start; gap: 6px 12px; padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
+.error-glyph { display: grid; place-items: center; width: 64px; height: 64px; background: var(--muted); border: 1px solid var(--accent-edge); border-radius: 8px; color: var(--ink); font: 40px/1 var(--hanzi-font); cursor: pointer; }
+.error-glyph:hover { background: var(--accent-soft); }
+.error-glyph:disabled { opacity: .6; }
+.error-entry-heading { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 9px; margin-top: 3px; }
+.error-pinyin { font-size: 16px; color: var(--accent-dark); }
+.error-entry-source { color: var(--sub); font-size: 13px; margin-top: 5px; }
+.error-badge { font-size: 11px; padding: 2px 7px; border-radius: 4px; background: var(--muted); color: var(--sub); border: 1px solid var(--line); }
+.error-badge.required { background: var(--accent-soft); color: var(--accent-dark); border-color: var(--accent-edge); }
+.error-record-tags { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 7px; border-top: 1px solid var(--line); padding-top: 8px; }
+.error-record-tags .error-clear { min-height: 44px; padding: 4px 9px; color: var(--accent-dark); }
+.error-empty { padding: 16px; margin: 0; border: 1px dashed var(--accent-edge); border-radius: 9px; background: var(--muted); color: var(--sub); }
+@media (max-width: 380px) { .error-marks .btn { padding-inline: 3px; } }

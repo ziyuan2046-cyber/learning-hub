@@ -282,6 +282,44 @@
 
   /* ---------------- 初始化 ---------------- */
 
+  var errorBook;
+
+  function syncErrorBook(source) {
+    if (errorBook) errorBook.sync(source);
+  }
+
+  function currentErrorEntry(source) {
+    var writing = source === 'write';
+    var course = writing ? state : read;
+    var ch = writing ? curChar() : readChar();
+    if (!ch || $(writing ? 'expandBtn' : 'readExpandBtn').disabled) return null;
+    var meta = writing ? course.book.meta : course.book;
+    return {
+      source: source, book: course.bookId, grade: meta.grade, term: meta.term,
+      char: writing ? meta.chars[course.index] : ch.ch,
+      pinyin: String((writing ? ch.pinyin : ch.py) || '').trim().toLowerCase()
+    };
+  }
+
+  async function reopenErrorEntry(entry) {
+    var writing = entry.source === 'write';
+    var course = writing ? state : read;
+    var book = await (writing ? selectBook(entry.book) : selectReadBook(entry.book));
+    if (!book || $('viewErrors').hidden || course.bookId !== entry.book) return false;
+    var sameChar = function (char, index) { return (writing ? book.meta.chars[index] : char.ch) === entry.char; };
+    var index = book.chars.findIndex(function (char, index) {
+      return sameChar(char, index) && String((writing ? char.pinyin : char.py) || '').trim().toLowerCase() === entry.pinyin;
+    });
+    if (index < 0) index = book.chars.findIndex(sameChar);
+    if (index < 0) return false;
+    switchView(entry.source);
+    chooseListChar(entry.source, index);
+    var heading = $(writing ? 'bigChar' : 'rBigChar');
+    heading.tabIndex = -1;
+    heading.focus({ preventScroll: true });
+    return true;
+  }
+
   function init() {
     demo = new StrokeAnimator($('demoCanvas'), {
       strokeColor: '#1f2937',
@@ -361,6 +399,7 @@
           '</div>';
       });
 
+    errorBook = window.HanziErrorBook(currentErrorEntry, reopenErrorEntry);
     bindEvents();
     bindMainTabs();
     bindReadEvents();
@@ -413,6 +452,7 @@
   function selectBook(id) {
     state.bookId = id;
     $('expandBtn').disabled = true;
+    syncErrorBook('write');
     $('bookTitle').textContent = '加载中…';
     $('charGrid').innerHTML = '<div class="empty">加载中…</div>';
     return loadBookText(id).then(function (book) {
@@ -469,6 +509,7 @@
   function selectChar(i) {
     if (!state.book || i < 0 || i >= state.book.chars.length) return;
     state.index = i;
+    syncErrorBook('write');
     state.current = 0;
     state.playing = false;
     demo.stop();
@@ -1122,7 +1163,7 @@
       if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey ||
           (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))) return;
       if (e.key === 'Escape') { closeModal(); return; }
-      if (state.gridOpen || zoomView.open || !$('viewRef').hidden || !$('viewMistakes').hidden ||
+      if (state.gridOpen || zoomView.open || !$('viewRef').hidden || !$('viewMistakes').hidden || !$('viewErrors').hidden ||
           e.target.closest('#mainTabs')) return;
       if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
       e.preventDefault();
@@ -1335,6 +1376,7 @@
     if (!entry) return;
     read.bookId = entry.id;
     $('readExpandBtn').disabled = true;
+    syncErrorBook('read');
     read.grade = entry.grade;
     $('readTitle').textContent = entry.title + '识字表';
     $('readCount').textContent = readBookTally(entry, entry.count || 0);
@@ -1430,6 +1472,7 @@
     var b = read.book;
     if (!b || i < 0 || i >= b.chars.length) return;
     read.index = i;
+    syncErrorBook('read');
     read.current = 0;
     read.playing = false;
     read.demo.stop();
@@ -1920,7 +1963,7 @@
     if (name !== 'write') { demo.stop(); state.playing = false; $('playBtn').textContent = '播放笔顺'; }
     if (name !== 'read' && read.demo) { read.demo.stop(); read.playing = false; $('readPlay').textContent = '播放笔顺'; }
     if (name !== 'elem' && elem.demo) { elem.demo.stop(); elem.playing = false; $('ePlay').textContent = '播放笔顺'; }
-    ['write', 'read', 'ref', 'elem', 'mistakes'].forEach(function (v) {
+    ['write', 'read', 'ref', 'elem', 'mistakes', 'errors'].forEach(function (v) {
       var el = $('view' + v.charAt(0).toUpperCase() + v.slice(1));
       if (el) el.hidden = (v !== name);
     });
@@ -1933,8 +1976,8 @@
         revealMainTab(btns[i]);
       } else btns[i].removeAttribute('aria-current');
     }
-    $('verTag').hidden = name === 'mistakes' || name === 'ref' || name === 'elem';
-    $('appTitle').textContent = name === 'mistakes' ? '易错字分类' : name === 'read' ? '小学必认识字'
+    $('verTag').hidden = name === 'errors' || name === 'mistakes' || name === 'ref' || name === 'elem';
+    $('appTitle').textContent = name === 'errors' ? '错字表' : name === 'mistakes' ? '易错字分类' : name === 'read' ? '小学必认识字'
       : name === 'ref' ? '字表速查'
       : name === 'elem' ? '化学元素周期表' : '小学必会写字';
 
@@ -1978,7 +2021,7 @@
     });
 
     // 支持 ?view=read / ?view=ref 直达（便于分享与二维码）
-    var m = /[?&]view=(write|read|ref|elem|mistakes)(?:&|$)/.exec(location.search || '');
+    var m = /[?&]view=(write|read|ref|elem|mistakes|errors)(?:&|$)/.exec(location.search || '');
     if (m) {
       setTimeout(function () { switchView(m[1]); }, 60);
     }

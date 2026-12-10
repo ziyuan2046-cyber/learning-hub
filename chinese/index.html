@@ -1284,6 +1284,40 @@ body .study-return{min-height:44px;padding:6px 10px;gap:6px;border:1px solid var
 body .study-heading-logo{display:inline-flex;align-items:center;gap:.55em}
 @media(max-width:375px){body .study-brand-mark{width:30px;height:30px;flex-basis:30px}body .study-return{padding-inline:7px;font-size:12px}}
 </style>
+<style data-inlined-source="chinese/assets/css/error-book.css">
+/* Personal error book — matches the existing Hanzi study controls. */
+.practice-heading.with-error-marks { gap: 6px; padding-bottom: 8px; }
+.practice-heading.with-error-marks::before { flex: none; }
+.practice-heading .practice-heading-title { margin: 0; color: inherit; font-size: inherit; white-space: nowrap; }
+.error-marks { display: flex; gap: 4px; margin-inline-start: auto; }
+.error-marks .btn { min-width: 44px; min-height: 44px; height: auto; padding: 4px 6px; font-size: 12px; white-space: nowrap; }
+.error-marks .btn[aria-pressed="true"], .error-stats button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-dark); font-weight: 700; }
+.error-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 0 0 14px; }
+.error-stats .btn { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 3px; padding: 8px 2px; min-height: 72px; }
+.error-stats strong { font-size: clamp(19px, 3vw, 26px); line-height: 1.15; font-variant-numeric: tabular-nums; color: var(--ink); }
+.error-stats .btn[aria-pressed="true"] strong { color: inherit; }
+.error-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; margin-bottom: 12px; }
+.error-toolbar label { display: flex; align-items: center; gap: 8px; color: var(--sub); font-size: 14px; }
+.error-toolbar select { min-height: 44px; font: inherit; color: var(--ink); padding: 6px 9px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); }
+.error-toolbar p, .error-notice { margin: 0; font-size: 13px; color: var(--sub); }
+.error-notice:not(:empty) { margin-bottom: 10px; }
+.error-entries { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); gap: 10px; }
+.error-grade-heading { grid-column: 1 / -1; padding-top: 4px; }
+.error-grade-heading h2 { margin: 0; font-size: 14px; color: var(--sub); }
+.error-entry { display: grid; grid-template-columns: 64px minmax(0, 1fr); align-items: start; gap: 6px 12px; padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
+.error-glyph { display: grid; place-items: center; width: 64px; height: 64px; background: var(--muted); border: 1px solid var(--accent-edge); border-radius: 8px; color: var(--ink); font: 40px/1 var(--hanzi-font); cursor: pointer; }
+.error-glyph:hover { background: var(--accent-soft); }
+.error-glyph:disabled { opacity: .6; }
+.error-entry-heading { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 9px; margin-top: 3px; }
+.error-pinyin { font-size: 16px; color: var(--accent-dark); }
+.error-entry-source { color: var(--sub); font-size: 13px; margin-top: 5px; }
+.error-badge { font-size: 11px; padding: 2px 7px; border-radius: 4px; background: var(--muted); color: var(--sub); border: 1px solid var(--line); }
+.error-badge.required { background: var(--accent-soft); color: var(--accent-dark); border-color: var(--accent-edge); }
+.error-record-tags { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 7px; border-top: 1px solid var(--line); padding-top: 8px; }
+.error-record-tags .error-clear { min-height: 44px; padding: 4px 9px; color: var(--accent-dark); }
+.error-empty { padding: 16px; margin: 0; border: 1px dashed var(--accent-edge); border-radius: 9px; background: var(--muted); color: var(--sub); }
+@media (max-width: 380px) { .error-marks .btn { padding-inline: 3px; } }
+</style>
 </head>
 <body>
 <a class="sr-only skip-link" href="#mainTabs">跳到学习内容</a>
@@ -1313,6 +1347,7 @@ body .study-heading-logo{display:inline-flex;align-items:center;gap:.55em}
       <button class="main-tab on" data-view="write" type="button" aria-controls="viewWrite" aria-current="page">必会写字表<span class="sub" id="tabWriteCount">2489 字</span></button>
       <button class="main-tab" data-view="read" type="button" aria-controls="viewRead">识字表<span class="sub" id="tabReadCount">3455 条</span></button>
       <button class="main-tab" data-view="ref" type="button" aria-controls="viewRef">名称表<span class="sub">95 项</span></button>
+      <button class="main-tab" data-view="errors" type="button" aria-controls="viewErrors">错字表<span class="sub" id="tabErrorCount">0 条</span></button>
       <button class="main-tab" id="openMistakes" data-view="mistakes" type="button" aria-controls="viewMistakes">易错字<span class="sub" id="tabMistakeCount">2708 字</span></button>
       <button class="main-tab" data-view="elem" type="button" aria-controls="viewElem">元素周期表<span class="sub" id="tabElemCount">118 种</span></button>
     </nav>
@@ -1351,7 +1386,15 @@ body .study-heading-logo{display:inline-flex;align-items:center;gap:.55em}
 
   <!-- 写字卡片 -->
   <div class="card">
-    <div class="practice-heading">笔顺练习</div>
+    <div class="practice-heading with-error-marks">
+      <span class="practice-heading-title">笔顺练习</span>
+      <div class="error-marks" id="writeErrorMarks" role="group" aria-label="标记错字">
+        <button class="btn" type="button" data-mark="stroke" aria-pressed="false" disabled>笔顺</button>
+        <button class="btn" type="button" data-mark="write" aria-pressed="false" disabled>写错</button>
+        <button class="btn" type="button" data-mark="read" aria-pressed="false" disabled>读错</button>
+      </div>
+      <span class="sr-only" id="writeErrorStatus" role="status"></span>
+    </div>
     <div class="head">
       <div class="glyph" id="bigChar">—</div>
       <div class="info">
@@ -1441,7 +1484,15 @@ body .study-heading-logo{display:inline-flex;align-items:center;gap:.55em}
     </div>
 
     <div class="card">
-    <div class="practice-heading">笔顺练习</div>
+    <div class="practice-heading with-error-marks">
+      <span class="practice-heading-title">笔顺练习</span>
+      <div class="error-marks" id="readErrorMarks" role="group" aria-label="标记错字">
+        <button class="btn" type="button" data-mark="stroke" aria-pressed="false" disabled>笔顺</button>
+        <button class="btn" type="button" data-mark="write" aria-pressed="false" disabled>写错</button>
+        <button class="btn" type="button" data-mark="read" aria-pressed="false" disabled>读错</button>
+      </div>
+      <span class="sr-only" id="readErrorStatus" role="status"></span>
+    </div>
       <div class="head">
         <div class="glyph" id="rBigChar">—</div>
         <div class="info">
@@ -1597,6 +1648,24 @@ body .study-heading-logo{display:inline-flex;align-items:center;gap:.55em}
     </div>
   </div><!-- /viewElem -->
 
+  <section id="viewErrors" aria-label="错字表" hidden>
+    <div class="panel">
+      <div class="error-stats" id="errorStats" role="group" aria-label="错字分类统计">
+        <button class="btn" type="button" data-type="all" aria-pressed="true"><span>全部</span><strong>0</strong></button>
+        <button class="btn" type="button" data-type="stroke" aria-pressed="false"><span>笔顺</span><strong>0</strong></button>
+        <button class="btn" type="button" data-type="write" aria-pressed="false"><span>写错</span><strong>0</strong></button>
+        <button class="btn" type="button" data-type="read" aria-pressed="false"><span>读错</span><strong>0</strong></button>
+      </div>
+      <div class="error-toolbar">
+        <label for="errorGrade">年级<select id="errorGrade"><option value="">全部年级</option><option value="1">1年级</option><option value="2">2年级</option><option value="3">3年级</option><option value="4">4年级</option><option value="5">5年级</option><option value="6">6年级</option></select></label>
+        <p>本机保存，同一条记录可标记多类。</p>
+      </div>
+      <p class="error-notice" id="errorNotice" role="status"></p>
+      <p class="error-empty" id="errorEmpty">在笔顺练习中标记错字后，可在这里复习。</p>
+      <ul class="error-entries" id="errorEntries" aria-label="错字记录"></ul>
+    </div>
+  </section>
+
   <section id="viewMistakes" aria-label="易错字分类" hidden>
     <div class="mistake-heading">
       <div><h2>分类目录</h2><p id="mistakeScope"></p></div>
@@ -1741,7 +1810,7 @@ body .study-heading-logo{display:inline-flex;align-items:center;gap:.55em}
 <script>
 /* 版本自检：老浏览器可能缓存了旧版页面（依赖 assets/data/*.txt，线上会 404）。
    新版以 __HANZI_BUILD__ 标识；若数据在 6 秒内仍未就绪，说明确实加载失败。 */
-window.__HANZI_BUILD__ = '2026-12-08-textbook1';
+window.__HANZI_BUILD__ = '2026-12-10-errorbook1';
 (function () {
   function report() {
     // JSON-first loading does not register objects in __HANZI_DATA__.
@@ -2965,6 +3034,205 @@ window.__HANZI_POLYPHONES__={"readings":{"地":["dì","de"],"上":["shàng","sh�
   };
 })();
 </script>
+<script data-inlined-source="chinese/assets/js/error-book.js">
+(function () {
+  'use strict';
+
+  var storageKey = 'hanzi-error-book-v1';
+  var types = [['stroke', '笔顺'], ['write', '写错'], ['read', '读错']];
+  var labels = Object.fromEntries(types);
+  var byId = function (id) { return document.getElementById(id); };
+
+  function recordKey(entry) {
+    return JSON.stringify([entry.source, entry.book, entry.char, entry.pinyin]);
+  }
+
+  function load() {
+    var raw = localStorage.getItem(storageKey);
+    if (!raw) return [];
+    var records = JSON.parse(raw);
+    if (!Array.isArray(records)) throw new Error('Invalid error book');
+    return records.filter(function (entry) {
+      if (!entry || typeof entry.char !== 'string' || !/^\p{Unified_Ideograph}$/u.test(entry.char) ||
+          typeof entry.pinyin !== 'string' || !Number.isInteger(entry.grade) || entry.grade < 1 || entry.grade > 6 ||
+          !['write', 'read'].includes(entry.source) || !['上册', '下册'].includes(entry.term) ||
+          !Array.isArray(entry.types) || !entry.types.length) return false;
+      var number = (entry.grade - 1) * 2 + (entry.term === '下册' ? 1 : 0);
+      var prefix = entry.source === 'write' ? 'b' : 'shizi';
+      return entry.book === prefix + number && entry.types.every(function (type) { return Object.prototype.hasOwnProperty.call(labels, type); });
+    });
+  }
+
+  function element(tag, className, text) {
+    var el = document.createElement(tag);
+    if (className) el.className = className;
+    if (text !== undefined) el.textContent = text;
+    if (tag === 'button') el.type = 'button';
+    return el;
+  }
+
+  window.HanziErrorBook = function (getCurrent, openPractice) {
+    var records = [];
+    var groups = { write: byId('writeErrorMarks'), read: byId('readErrorMarks') };
+    var panel = byId('viewErrors');
+    var list = byId('errorEntries');
+    var grade = byId('errorGrade');
+    var notice = byId('errorNotice');
+    var selectedType = 'all';
+
+    function readRecords() {
+      try { records = load(); }
+      catch (error) { notice.textContent = '暂时无法读取本机错字记录。'; }
+    }
+
+    function announce(source, message) {
+      byId(source + 'ErrorStatus').textContent = message;
+      notice.textContent = message;
+    }
+
+    function sync(source) {
+      var current = getCurrent(source);
+      var entry = current && records.find(function (row) { return recordKey(row) === recordKey(current); });
+      groups[source].querySelectorAll('button').forEach(function (button) {
+        var marked = !!entry && entry.types.includes(button.dataset.mark);
+        button.disabled = !current;
+        button.setAttribute('aria-pressed', String(marked));
+      });
+    }
+
+    function buildRow(entry) {
+      var item = element('li', 'error-entry');
+      var glyph = element('button', 'error-glyph', entry.char);
+      glyph.dataset.action = 'open';
+      glyph.setAttribute('aria-label', '练习' + entry.char + (entry.pinyin ? ' ' + entry.pinyin : ''));
+      var body = element('div', 'error-entry-info');
+      var source = entry.source === 'write' ? '必会写字表' : '识字表';
+      var where = element('div', 'error-entry-source', entry.grade + '年级' + entry.term + ' · ' + source);
+      var heading = element('div', 'error-entry-heading');
+      if (entry.pinyin) heading.append(element('span', 'error-pinyin', entry.pinyin));
+      var writing = entry.source === 'write' || (window.__HANZI_WRITING_BOOKS__ || []).some(function (book) {
+        return book.includes(entry.char);
+      });
+      heading.append(element('span', 'error-badge' + (writing ? ' required' : ''), writing ? '必会写字' : '识字表字'));
+      body.append(heading, where);
+      var tags = element('div', 'error-record-tags');
+      types.forEach(function (type) {
+        if (!entry.types.includes(type[0])) return;
+        var clear = element('button', 'btn error-clear', type[1] + ' ×');
+        clear.dataset.action = 'remove';
+        clear.dataset.mark = type[0];
+        clear.setAttribute('aria-label', '移除' + entry.char + '的' + type[1] + '标记');
+        tags.append(clear);
+      });
+      item.dataset.key = recordKey(entry);
+      item.append(glyph, body, tags);
+      return item;
+    }
+
+    function render() {
+      byId('tabErrorCount').textContent = records.length + ' 条';
+      var scope = grade.value ? records.filter(function (entry) { return entry.grade === Number(grade.value); }) : records;
+      var counts = { all: scope.length, stroke: 0, write: 0, read: 0 };
+      scope.forEach(function (entry) { entry.types.forEach(function (type) { counts[type] += 1; }); });
+      byId('errorStats').querySelectorAll('button').forEach(function (button) {
+        var type = button.dataset.type;
+        button.setAttribute('aria-pressed', String(selectedType === type));
+        button.querySelector('strong').textContent = counts[type];
+      });
+      var filtered = selectedType === 'all' ? scope : scope.filter(function (entry) { return entry.types.includes(selectedType); });
+      var rendered = [];
+      var lastGrade = 0;
+      filtered.slice().sort(function (a, b) { return a.grade - b.grade; }).forEach(function (entry) {
+        if (!grade.value && entry.grade !== lastGrade) {
+          var divider = element('li', 'error-grade-heading');
+          divider.append(element('h2', '', entry.grade + '年级'));
+          rendered.push(divider);
+          lastGrade = entry.grade;
+        }
+        rendered.push(buildRow(entry));
+      });
+      list.replaceChildren(...rendered);
+      byId('errorEmpty').hidden = filtered.length > 0;
+      byId('errorEmpty').textContent = records.length ? '当前筛选没有错字记录。' : '在笔顺练习中标记错字后，可在这里复习。';
+    }
+
+    function toggle(entry, type, removeOnly) {
+      var removing;
+      try {
+        var rows = load();
+        var key = recordKey(entry);
+        var target = rows.find(function (row) { return recordKey(row) === key; });
+        removing = !!target && target.types.includes(type);
+        if (removeOnly && !removing) return;
+        if (removing) {
+          target.types = target.types.filter(function (name) { return name !== type; });
+          rows = rows.filter(function (row) { return row.types.length; });
+        } else if (target) {
+          target.types.push(type);
+        } else {
+          rows.unshift(Object.assign({}, entry, { types: [type] }));
+        }
+        localStorage.setItem(storageKey, JSON.stringify(rows));
+        records = rows;
+      } catch (error) {
+        announce(entry.source, '暂时无法保存错字记录，请检查浏览器存储设置。');
+        return;
+      }
+      sync('write');
+      sync('read');
+      render();
+      announce(entry.source, (removing ? '已移除' : '已标记') + '「' + entry.char + '」的' + labels[type] + '问题。');
+    }
+
+    ['write', 'read'].forEach(function (source) {
+      groups[source].addEventListener('click', function (event) {
+        var button = event.target.closest('button[data-mark]');
+        var entry = getCurrent(source);
+        if (button && entry) toggle(entry, button.dataset.mark, false);
+      });
+    });
+    byId('errorStats').addEventListener('click', function (event) {
+      var button = event.target.closest('button[data-type]');
+      if (!button) return;
+      selectedType = button.dataset.type;
+      render();
+    });
+    grade.addEventListener('change', render);
+    list.addEventListener('click', async function (event) {
+      var button = event.target.closest('button[data-action]');
+      if (!button) return;
+      var row = button.closest('.error-entry');
+      var entry = records.find(function (record) { return recordKey(record) === row.dataset.key; });
+      if (!entry) return;
+      if (button.dataset.action === 'remove') {
+        var index = Array.from(list.querySelectorAll('.error-entry')).indexOf(row);
+        toggle(entry, button.dataset.mark, true);
+        if (!button.isConnected) {
+          var next = list.querySelectorAll('.error-glyph');
+          (next[Math.min(index, next.length - 1)] || grade).focus({ preventScroll: true });
+        }
+        return;
+      }
+      button.disabled = true;
+      try {
+        if (!await openPractice(entry) && !panel.hidden) notice.textContent = '当前教材中找不到这条记录对应的练习。';
+      } catch (error) {
+        if (!panel.hidden) notice.textContent = '练习暂时无法打开，请重试。';
+      } finally { button.disabled = false; }
+    });
+    window.addEventListener('storage', function (event) {
+      if (event.key !== storageKey && event.key !== null) return;
+      readRecords();
+      sync('write');
+      sync('read');
+      render();
+    });
+    readRecords();
+    render();
+    return { sync: sync };
+  };
+})();
+</script>
 <script data-inlined-source="chinese/assets/js/app.js">
 /**
  * 网页版应用逻辑（移动优先）
@@ -3254,6 +3522,44 @@ window.__HANZI_POLYPHONES__={"readings":{"地":["dì","de"],"上":["shàng","sh�
 
   /* ---------------- 初始化 ---------------- */
 
+  var errorBook;
+
+  function syncErrorBook(source) {
+    if (errorBook) errorBook.sync(source);
+  }
+
+  function currentErrorEntry(source) {
+    var writing = source === 'write';
+    var course = writing ? state : read;
+    var ch = writing ? curChar() : readChar();
+    if (!ch || $(writing ? 'expandBtn' : 'readExpandBtn').disabled) return null;
+    var meta = writing ? course.book.meta : course.book;
+    return {
+      source: source, book: course.bookId, grade: meta.grade, term: meta.term,
+      char: writing ? meta.chars[course.index] : ch.ch,
+      pinyin: String((writing ? ch.pinyin : ch.py) || '').trim().toLowerCase()
+    };
+  }
+
+  async function reopenErrorEntry(entry) {
+    var writing = entry.source === 'write';
+    var course = writing ? state : read;
+    var book = await (writing ? selectBook(entry.book) : selectReadBook(entry.book));
+    if (!book || $('viewErrors').hidden || course.bookId !== entry.book) return false;
+    var sameChar = function (char, index) { return (writing ? book.meta.chars[index] : char.ch) === entry.char; };
+    var index = book.chars.findIndex(function (char, index) {
+      return sameChar(char, index) && String((writing ? char.pinyin : char.py) || '').trim().toLowerCase() === entry.pinyin;
+    });
+    if (index < 0) index = book.chars.findIndex(sameChar);
+    if (index < 0) return false;
+    switchView(entry.source);
+    chooseListChar(entry.source, index);
+    var heading = $(writing ? 'bigChar' : 'rBigChar');
+    heading.tabIndex = -1;
+    heading.focus({ preventScroll: true });
+    return true;
+  }
+
   function init() {
     demo = new StrokeAnimator($('demoCanvas'), {
       strokeColor: '#1f2937',
@@ -3333,6 +3639,7 @@ window.__HANZI_POLYPHONES__={"readings":{"地":["dì","de"],"上":["shàng","sh�
           '</div>';
       });
 
+    errorBook = window.HanziErrorBook(currentErrorEntry, reopenErrorEntry);
     bindEvents();
     bindMainTabs();
     bindReadEvents();
@@ -3385,6 +3692,7 @@ window.__HANZI_POLYPHONES__={"readings":{"地":["dì","de"],"上":["shàng","sh�
   function selectBook(id) {
     state.bookId = id;
     $('expandBtn').disabled = true;
+    syncErrorBook('write');
     $('bookTitle').textContent = '加载中…';
     $('charGrid').innerHTML = '<div class="empty">加载中…</div>';
     return loadBookText(id).then(function (book) {
@@ -3441,6 +3749,7 @@ window.__HANZI_POLYPHONES__={"readings":{"地":["dì","de"],"上":["shàng","sh�
   function selectChar(i) {
     if (!state.book || i < 0 || i >= state.book.chars.length) return;
     state.index = i;
+    syncErrorBook('write');
     state.current = 0;
     state.playing = false;
     demo.stop();
@@ -4094,7 +4403,7 @@ window.__HANZI_POLYPHONES__={"readings":{"地":["dì","de"],"上":["shàng","sh�
       if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey ||
           (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))) return;
       if (e.key === 'Escape') { closeModal(); return; }
-      if (state.gridOpen || zoomView.open || !$('viewRef').hidden || !$('viewMistakes').hidden ||
+      if (state.gridOpen || zoomView.open || !$('viewRef').hidden || !$('viewMistakes').hidden || !$('viewErrors').hidden ||
           e.target.closest('#mainTabs')) return;
       if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
       e.preventDefault();
@@ -4307,6 +4616,7 @@ window.__HANZI_POLYPHONES__={"readings":{"地":["dì","de"],"上":["shàng","sh�
     if (!entry) return;
     read.bookId = entry.id;
     $('readExpandBtn').disabled = true;
+    syncErrorBook('read');
     read.grade = entry.grade;
     $('readTitle').textContent = entry.title + '识字表';
     $('readCount').textContent = readBookTally(entry, entry.count || 0);
@@ -4402,6 +4712,7 @@ window.__HANZI_POLYPHONES__={"readings":{"地":["dì","de"],"上":["shàng","sh�
     var b = read.book;
     if (!b || i < 0 || i >= b.chars.length) return;
     read.index = i;
+    syncErrorBook('read');
     read.current = 0;
     read.playing = false;
     read.demo.stop();
@@ -4934,7 +5245,7 @@ window.__HANZI_POLYPHONES__={"readings":{"地":["dì","de"],"上":["shàng","sh�
     if (name !== 'write') { demo.stop(); state.playing = false; $('playBtn').textContent = '播放笔顺'; }
     if (name !== 'read' && read.demo) { read.demo.stop(); read.playing = false; $('readPlay').textContent = '播放笔顺'; }
     if (name !== 'elem' && elem.demo) { elem.demo.stop(); elem.playing = false; $('ePlay').textContent = '播放笔顺'; }
-    ['write', 'read', 'ref', 'elem', 'mistakes'].forEach(function (v) {
+    ['write', 'read', 'ref', 'elem', 'mistakes', 'errors'].forEach(function (v) {
       var el = $('view' + v.charAt(0).toUpperCase() + v.slice(1));
       if (el) el.hidden = (v !== name);
     });
@@ -4947,8 +5258,8 @@ window.__HANZI_POLYPHONES__={"readings":{"地":["dì","de"],"上":["shàng","sh�
         revealMainTab(btns[i]);
       } else btns[i].removeAttribute('aria-current');
     }
-    $('verTag').hidden = name === 'mistakes' || name === 'ref' || name === 'elem';
-    $('appTitle').textContent = name === 'mistakes' ? '易错字分类' : name === 'read' ? '小学必认识字'
+    $('verTag').hidden = name === 'errors' || name === 'mistakes' || name === 'ref' || name === 'elem';
+    $('appTitle').textContent = name === 'errors' ? '错字表' : name === 'mistakes' ? '易错字分类' : name === 'read' ? '小学必认识字'
       : name === 'ref' ? '字表速查'
       : name === 'elem' ? '化学元素周期表' : '小学必会写字';
 
@@ -4994,7 +5305,7 @@ window.__HANZI_POLYPHONES__={"readings":{"地":["dì","de"],"上":["shàng","sh�
     });
 
     // 支持 ?view=read / ?view=ref 直达（便于分享与二维码）
-    var m = /[?&]view=(write|read|ref|elem|mistakes)(?:&|$)/.exec(location.search || '');
+    var m = /[?&]view=(write|read|ref|elem|mistakes|errors)(?:&|$)/.exec(location.search || '');
     if (m) {
       setTimeout(function () { switchView(m[1]); }, 60);
     }
