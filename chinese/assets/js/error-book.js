@@ -78,7 +78,6 @@
       var source = entry.source === 'write' ? '必会写字表' : '识字表';
       glyph.setAttribute('aria-label', '练习' + entry.char + ' ' + entry.pinyin + '，' + entry.grade + '年级' + entry.term + source);
       if (entry.pinyin) body.append(element('span', 'error-pinyin', entry.pinyin));
-      body.append(element('span', 'error-entry-source', entry.term));
       var tags = element('div', 'error-record-tags');
       types.forEach(function (type) {
         var marked = entry.types.includes(type[0]);
@@ -107,19 +106,45 @@
       });
       var filtered = selectedType === 'all' ? scope : scope.filter(function (entry) { return entry.types.includes(selectedType); });
       var rendered = [];
-      var lastGrade = 0;
-      filtered.slice().sort(function (a, b) { return a.grade - b.grade; }).forEach(function (entry) {
-        if (!gradeValue && entry.grade !== lastGrade) {
-          var divider = element('li', 'error-grade-heading');
-          divider.append(element('h2', '', entry.grade + '年级'));
+      var grades = Array.from(new Set(scope.map(function (entry) { return entry.grade; }))).sort(function (a, b) { return a - b; });
+      grades.forEach(function (gradeNumber) {
+        var heading = element('li', 'error-grade-heading');
+        var clear = element('button', 'btn error-clear-grade', '全部消灭');
+        clear.dataset.action = 'clear-grade';
+        clear.dataset.grade = gradeNumber;
+        clear.setAttribute('aria-label', gradeNumber + '年级全部消灭');
+        heading.append(element('h2', '', gradeNumber + '年级'), clear);
+        rendered.push(heading);
+        ['上册', '下册'].forEach(function (term) {
+          var rows = filtered.filter(function (entry) { return entry.grade === gradeNumber && entry.term === term; });
+          if (!rows.length) return;
+          var divider = element('li', 'study-term-heading');
+          divider.append(element('h3', '', term));
           rendered.push(divider);
-          lastGrade = entry.grade;
-        }
-        rendered.push(buildRow(entry));
+          rows.forEach(function (row) { rendered.push(buildRow(row)); });
+        });
       });
       list.replaceChildren(...rendered);
       byId('errorEmpty').hidden = filtered.length > 0;
-      byId('errorEmpty').textContent = '暂无错字记录。';
+      byId('errorEmpty').textContent = scope.length ? '当前分类暂无错字记录。' : '暂无错字记录。';
+    }
+
+    function clearGrade(gradeNumber) {
+      if (!window.confirm('清除' + gradeNumber + '年级上、下册的全部错字标记？')) return;
+      try {
+        var rows = load();
+        var remaining = rows.filter(function (row) { return row.grade !== gradeNumber; });
+        localStorage.setItem(storageKey, JSON.stringify(remaining));
+        records = remaining;
+      } catch (error) {
+        showError('暂时无法保存错字记录，请检查浏览器存储设置。');
+        return;
+      }
+      sync('write');
+      sync('read');
+      render();
+      showError('已清除' + gradeNumber + '年级的全部错字标记。');
+      grade.focus({ preventScroll: true });
     }
 
     function toggle(entry, type) {
@@ -165,6 +190,10 @@
     list.addEventListener('click', async function (event) {
       var button = event.target.closest('button[data-action]');
       if (!button) return;
+      if (button.dataset.action === 'clear-grade') {
+        clearGrade(Number(button.dataset.grade));
+        return;
+      }
       var row = button.closest('.error-entry');
       var entry = records.find(function (record) { return recordKey(record) === row.dataset.key; });
       if (!entry) return;

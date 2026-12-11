@@ -13,8 +13,8 @@
     return node;
   }
 
-  function key(entry) {
-    return JSON.stringify([entry.grade, entry.char, entry.pinyin.toLowerCase()]);
+  function key(entry, term) {
+    return JSON.stringify([entry.grade, term || entry.term || '', entry.char, entry.pinyin.trim().toLowerCase()]);
   }
 
   function load() {
@@ -22,15 +22,23 @@
     var entries = stored ? JSON.parse(stored) : [];
     if (!Array.isArray(entries)) throw new Error('Invalid recognition list');
     return entries.filter(function (entry) {
-      return entry && typeof entry.char === 'string' && /^\p{Unified_Ideograph}$/u.test(entry.char) &&
-        Number.isInteger(entry.grade) && entry.grade >= 1 && entry.grade <= 6 && typeof entry.pinyin === 'string';
+      if (!(entry && typeof entry.char === 'string' && /^\p{Unified_Ideograph}$/u.test(entry.char) &&
+        Number.isInteger(entry.grade) && entry.grade >= 1 && entry.grade <= 6 && typeof entry.pinyin === 'string')) return false;
+      if (!entry.term && !entry.source && !entry.book) return true;
+      if (!['上册', '下册'].includes(entry.term) || !['write', 'read'].includes(entry.source)) return false;
+      var number = (entry.grade - 1) * 2 + (entry.term === '下册' ? 1 : 0);
+      return entry.book === (entry.source === 'write' ? 'b' : 'shizi') + number;
     });
   }
 
-  window.HanziRecognition = function (resolveEntry) {
+  window.HanziRecognition = function (resolveEntry, resolveLegacy, openPractice) {
     var entries = [];
     var pending = null;
     var skipClick = null;
+    var legacy = new Map();
+    var pendingLegacy = new Map();
+    var detailRequest = 0;
+    var panel = byId('viewRecognition');
     var list = byId('recognitionEntries');
     var trigger = byId('recognitionGrade');
     var getGrade = window.HanziGradeFilter(trigger, render);
@@ -46,56 +54,106 @@
       feedback.hideTimer = setTimeout(function () { feedback.hidden = true; }, 1700);
     }
 
+    function lookupLegacy(entry) {
+      var id = key(entry);
+      if (legacy.has(id)) return Promise.resolve(legacy.get(id));
+      if (!pendingLegacy.has(id)) {
+        pendingLegacy.set(id, resolveLegacy(entry).then(function (matches) {
+          legacy.set(id, matches);
+          return matches;
+        }).finally(function () { pendingLegacy.delete(id); }));
+      }
+      return pendingLegacy.get(id);
+    }
+
+    function volume(entry) {
+      if (entry.term) return entry.term;
+      var matches = legacy.get(key(entry));
+      if (!matches) return '待核对册次';
+      var terms = new Set(matches.map(function (match) { return match.term; }));
+      return terms.size === 1 ? matches[0].term : '册次待定';
+    }
+
+    function refreshLegacy() {
+      detailRequest += 1;
+      var unresolved = entries.filter(function (entry) { return !entry.term && !legacy.has(key(entry)); });
+      if (!unresolved.length) return;
+      Promise.allSettled(unresolved.map(lookupLegacy)).then(function () {
+        if (!panel.hidden) render();
+      });
+    }
+
+    function buildTile(entry) {
+      var item = element('li', 'recognition-item');
+      var tile = element('button', 'recognition-tile');
+      tile.type = 'button';
+      tile.dataset.key = key(entry);
+      tile.setAttribute('aria-label', entry.char + ' ' + entry.pinyin + '，查看详情，长按或按 Shift+Enter 移除');
+      tile.setAttribute('aria-keyshortcuts', 'Shift+Enter');
+      tile.append(element('span', 'recognition-pinyin', entry.pinyin), element('span', 'recognition-glyph', entry.char));
+      item.append(tile);
+      return item;
+    }
+
     function render() {
       var grade = Number(getGrade());
       var visible = grade ? entries.filter(function (entry) { return entry.grade === grade; }) : entries;
-      var sorted = visible.slice().sort(function (a, b) { return a.grade - b.grade; });
-      var previous = 0;
+      var active = list.contains(document.activeElement) ? document.activeElement.dataset.key : null;
+      var grades = Array.from(new Set(visible.map(function (entry) { return entry.grade; }))).sort(function (a, b) { return a - b; });
       var tiles = [];
-      sorted.forEach(function (entry) {
-        if (!grade && entry.grade !== previous) {
-          var heading = element('li', 'error-grade-heading');
-          heading.append(element('h2', '', entry.grade + '年级'));
-          tiles.push(heading);
-          previous = entry.grade;
-        }
-        var item = element('li', 'recognition-item');
-        var tile = element('button', 'recognition-tile');
-        tile.type = 'button';
-        tile.dataset.key = key(entry);
-        tile.setAttribute('aria-label', entry.char + ' ' + entry.pinyin + '，长按或按 Shift+Enter 移除');
-        tile.setAttribute('aria-keyshortcuts', 'Shift+Enter');
-        tile.append(element('span', 'recognition-pinyin', entry.pinyin), element('span', 'recognition-glyph', entry.char));
-        item.append(tile);
-        tiles.push(item);
+      grades.forEach(function (gradeNumber) {
+        var heading = element('li', 'error-grade-heading');
+        heading.append(element('h2', '', gradeNumber + '年级'));
+        tiles.push(heading);
+        var rows = visible.filter(function (entry) { return entry.grade === gradeNumber; });
+        ['上册', '下册', '册次待定', '待核对册次'].forEach(function (term) {
+          var group = rows.filter(function (entry) { return volume(entry) === term; });
+          if (!group.length) return;
+          var divider = element('li', 'study-term-heading');
+          divider.append(element('h3', '', term));
+          tiles.push(divider);
+          group.forEach(function (entry) { tiles.push(buildTile(entry)); });
+        });
       });
       list.replaceChildren(...tiles);
+      if (active) {
+        var focus = Array.from(list.querySelectorAll('.recognition-tile')).find(function (tile) { return tile.dataset.key === active; });
+        if (focus) focus.focus({ preventScroll: true });
+      }
       byId('tabRecognitionCount').textContent = entries.length + ' 条';
       byId('recognitionTotal').textContent = entries.length;
       byId('recognitionVisible').textContent = visible.length;
       byId('recognitionGradeCount').textContent = new Set(entries.map(function (entry) { return entry.grade; })).size;
-      var empty = byId('recognitionEmpty');
-      empty.hidden = visible.length > 0;
-      empty.textContent = '暂无记录。';
+      byId('recognitionEmpty').hidden = visible.length > 0;
     }
 
     function updateView() {
       try { entries = load(); }
       catch (error) { announce('暂时无法读取本机识字榜。'); }
       render();
+      if (!panel.hidden) refreshLegacy();
     }
 
-    function apply(tile) {
+    async function apply(tile) {
       var remove = tile.classList.contains('recognition-tile');
       var entry = remove ? entries.find(function (row) { return key(row) === tile.dataset.key; }) : resolveEntry(tile);
       if (!entry) return;
+      if (remove) detailRequest += 1;
       var focused = remove && document.activeElement === tile;
       var index = focused ? Array.from(list.querySelectorAll('.recognition-tile')).indexOf(tile) : -1;
       try {
         var current = load();
         var id = key(entry);
+        if (!remove) {
+          // Resolve a matching old record before adding, even if the list has not been opened.
+          var previous = current.find(function (row) { return !row.term && key(row, entry.term) === id; });
+          if (previous && !legacy.has(key(previous))) {
+            await lookupLegacy(previous).catch(function () {});
+            current = load();
+          }
+        }
         if (remove) current = current.filter(function (row) { return key(row) !== id; });
-        else if (current.some(function (row) { return key(row) === id; })) {
+        else if (current.some(function (row) { return key(row, volume(row)) === id; })) {
           announce('「' + entry.char + '」已在识字榜。');
           return;
         } else current.unshift(entry);
@@ -167,9 +225,26 @@
       event.preventDefault();
       apply(tile);
     });
+    list.addEventListener('click', async function (event) {
+      var tile = event.target.closest('.recognition-tile');
+      if (!tile) return;
+      var entry = entries.find(function (row) { return key(row) === tile.dataset.key; });
+      if (!entry) return;
+      var request = ++detailRequest;
+      try {
+        var target = entry.book ? entry : (await lookupLegacy(entry))[0];
+        if (request !== detailRequest || panel.hidden) return;
+        if (!target || !await openPractice(target)) {
+          if (request === detailRequest && !panel.hidden) announce('当前教材中找不到「' + entry.char + '」的详情。');
+        }
+      } catch (error) {
+        if (request === detailRequest && !panel.hidden) announce('字词详情暂时无法打开，请重试。');
+      }
+    });
     window.addEventListener('storage', function (event) {
       if (event.key === storageKey || event.key === null) updateView();
     });
     updateView();
+    return { refreshLegacy: refreshLegacy };
   };
 })();

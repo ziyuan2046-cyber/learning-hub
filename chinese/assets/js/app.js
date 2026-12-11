@@ -283,6 +283,8 @@
   /* ---------------- 初始化 ---------------- */
 
   var errorBook;
+  var recognition;
+  var practiceRequest = 0;
 
   function syncErrorBook(source) {
     if (errorBook) errorBook.sync(source);
@@ -301,14 +303,17 @@
     };
   }
 
-  async function reopenErrorEntry(entry) {
+  async function reopenStudyEntry(entry, panelId) {
+    var request = ++practiceRequest;
     var writing = entry.source === 'write';
     var course = writing ? state : read;
+    if (!writing && !read.catalog.length) read.catalog = await loadShiziIndex() || [];
+    if (request !== practiceRequest || $(panelId).hidden) return false;
     var book = await (writing ? selectBook(entry.book) : selectReadBook(entry.book));
-    if (!book || $('viewErrors').hidden || course.bookId !== entry.book) return false;
+    if (!book || request !== practiceRequest || $(panelId).hidden || course.bookId !== entry.book) return false;
     var sameChar = function (char, index) { return (writing ? book.meta.chars[index] : char.ch) === entry.char; };
     var index = book.chars.findIndex(function (char, index) {
-      return sameChar(char, index) && String((writing ? char.pinyin : char.py) || '').trim().toLowerCase() === entry.pinyin;
+      return sameChar(char, index) && String((writing ? char.pinyin : char.py) || '').trim().toLowerCase() === entry.pinyin.toLowerCase();
     });
     if (index < 0) index = book.chars.findIndex(sameChar);
     if (index < 0) return false;
@@ -334,7 +339,53 @@
     var char = writing ? book.meta.chars[index] : row.ch;
     if (!char || tile.querySelector('.ch')?.textContent !== char) return null;
     var pinyin = String((writing ? row.pinyin : row.py) || '').trim();
-    return { char: char, pinyin: pinyin, grade: writing ? book.meta.grade : book.grade };
+    var meta = writing ? book.meta : book;
+    return { char: char, pinyin: pinyin, grade: meta.grade, term: meta.term, source: source, book: course.bookId };
+  }
+
+  var recognitionCatalogs = new Map();
+
+  function recognitionCatalogFor(grade) {
+    if (recognitionCatalogs.has(grade)) return recognitionCatalogs.get(grade);
+    var first = (grade - 1) * 2;
+    var request = loadShiziIndex().then(function (catalog) {
+      return Promise.all(['上册', '下册'].flatMap(function (term, index) {
+        var number = first + index;
+        var entry = (catalog || []).find(function (row) { return row.id === 'shizi' + number; });
+        return [
+          loadBookText('b' + number).then(function (book) {
+            return { source: 'write', book: 'b' + number, term: term, data: book };
+          }),
+          (entry ? loadShiziBook(entry) : Promise.resolve(null)).then(function (book) {
+            if (!book) throw new Error('Missing reading book');
+            return { source: 'read', book: entry.id, term: term, data: book };
+          })
+        ];
+      }));
+    }).then(function (books) {
+      var matches = new Map();
+      books.forEach(function (volume) {
+        var writing = volume.source === 'write';
+        volume.data.chars.forEach(function (row, index) {
+          var char = writing ? volume.data.meta.chars[index] : row.ch;
+          var pinyin = String((writing ? row.pinyin : row.py) || '').trim().toLowerCase();
+          var key = JSON.stringify([char, pinyin]);
+          if (!matches.has(key)) matches.set(key, []);
+          matches.get(key).push({ char: char, pinyin: pinyin, grade: grade, term: volume.term, source: volume.source, book: volume.book });
+        });
+      });
+      return matches;
+    }).catch(function (error) {
+      recognitionCatalogs.delete(grade);
+      throw error;
+    });
+    recognitionCatalogs.set(grade, request);
+    return request;
+  }
+
+  async function resolveLegacyRecognition(entry) {
+    var catalog = await recognitionCatalogFor(entry.grade);
+    return catalog.get(JSON.stringify([entry.char, entry.pinyin.trim().toLowerCase()])) || [];
   }
 
   function init() {
@@ -416,8 +467,10 @@
           '</div>';
       });
 
-    errorBook = window.HanziErrorBook(currentErrorEntry, reopenErrorEntry);
-    window.HanziRecognition(recognitionEntryFor);
+    errorBook = window.HanziErrorBook(currentErrorEntry, function (entry) { return reopenStudyEntry(entry, 'viewErrors'); });
+    recognition = window.HanziRecognition(recognitionEntryFor, resolveLegacyRecognition, function (entry) {
+      return reopenStudyEntry(entry, 'viewRecognition');
+    });
     bindEvents();
     bindMainTabs();
     bindReadEvents();
@@ -1977,6 +2030,7 @@
   }
 
   function switchView(name) {
+    practiceRequest += 1;
     if (name === 'write' || name === 'read') lastBookView = name;
     if (name !== 'write') { demo.stop(); state.playing = false; $('playBtn').textContent = '播放笔顺'; }
     if (name !== 'read' && read.demo) { read.demo.stop(); read.playing = false; $('readPlay').textContent = '播放笔顺'; }
@@ -1995,7 +2049,7 @@
       } else btns[i].removeAttribute('aria-current');
     }
     $('verTag').hidden = name === 'recognition' || name === 'errors' || name === 'mistakes' || name === 'ref' || name === 'elem';
-    $('appTitle').textContent = name === 'recognition' ? '识字榜' : name === 'errors' ? '错字表' : name === 'mistakes' ? '易错字分类' : name === 'read' ? '小学必认识字'
+    $('appTitle').textContent = name === 'recognition' ? '识字榜' : name === 'errors' ? '消灭错字' : name === 'mistakes' ? '易错字分类' : name === 'read' ? '小学必认识字'
       : name === 'ref' ? '字表速查'
       : name === 'elem' ? '化学元素周期表' : '小学必会写字';
 
@@ -2008,6 +2062,8 @@
         if (first) selectReadBookEntry(first);
       }
       if (read.demo) { read.demo.resize(); drawRead(); renderReadSeq(); markReadSeq(); }
+    } else if (name === 'recognition') {
+      recognition.refreshLegacy();
     } else if (name === 'ref') {
       ensureRefTables();
     } else if (name === 'elem') {

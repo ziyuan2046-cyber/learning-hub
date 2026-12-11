@@ -27,6 +27,8 @@
 .error-notice:not(:empty) { margin-bottom: 10px; }
 .error-entries { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); gap: 10px; }
 .error-grade-heading { grid-column: 1 / -1; padding-top: 4px; }
+.error-entries .error-grade-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.error-clear-grade.btn { min-height: 44px; padding-inline: 12px; color: var(--accent-dark); white-space: nowrap; }
 .error-grade-heading h2 { margin: 0; font-size: 14px; color: var(--sub); }
 .error-entry { display: grid; grid-template-columns: 54px minmax(0, 1fr) max-content; align-items: center; gap: 7px; padding: 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
 .error-glyph { display: grid; place-items: center; width: 54px; height: 54px; background: var(--muted); border: 1px solid var(--accent-edge); border-radius: 8px; color: var(--ink); font: 36px/1 var(--hanzi-font); cursor: pointer; }
@@ -34,7 +36,8 @@
 .error-glyph:disabled { opacity: .6; }
 .error-entry-info { display: grid; gap: 1px; overflow-wrap: anywhere; }
 .error-pinyin { font-size: 14px; color: var(--accent-dark); }
-.error-entry-source { color: var(--sub); font-size: 11px; }
+.study-term-heading { grid-column: 1 / -1; border-bottom: 1px solid var(--line); padding: 2px 0 5px; }
+.study-term-heading h3 { margin: 0; color: var(--sub); font-size: 12px; font-weight: 600; }
 .error-record-tags { display: flex; justify-self: end; align-items: center; gap: 4px; }
 .error-record-tags .error-type-button { min-height: 44px; min-width: 44px; padding: 4px; font-size: 12px; white-space: nowrap; }
 .error-empty { padding: 16px; margin: 0; border: 1px dashed var(--accent-edge); border-radius: 9px; background: var(--muted); color: var(--sub); }

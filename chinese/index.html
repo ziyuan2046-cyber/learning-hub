@@ -816,8 +816,8 @@ button:disabled { cursor: not-allowed; }
 header h1 { font-size: clamp(22px, 2.5vw, 29px); font-weight: 700; line-height: 1.35; color: var(--ink); letter-spacing: .02em; }
 header .ver { display: block; border: 0; background: none; color: var(--sub); font-size: 12px; padding: 3px 0 0; }
 .home-btn { order: 3; min-height: 44px; padding: 0 16px; font-size: 13px; border-radius: 10px; background: transparent; color: var(--sub); gap: 7px; }
-.global-search { position: relative; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 14px; padding: 10px 16px; border: 1px solid var(--line); box-shadow: none; margin-bottom: 20px; border-radius: 13px; }
-.search-label { font-size: 13px; font-weight: 600; color: var(--ink); }
+.global-search { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 4px 14px; border: 1px solid var(--line); box-shadow: none; margin-bottom: 20px; border-radius: 13px; }
+.search-label { white-space: nowrap; font-size: 13px; font-weight: 600; color: var(--ink); }
 .global-search input { background: transparent; border: 0; border-radius: 6px; min-width: 0; height: 34px; padding: 0; font-size: 14px; color: var(--ink); }
 .global-search input:focus { background: transparent; box-shadow: none; }
 .global-search:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
@@ -981,7 +981,7 @@ header .ver { display: block; border: 0; background: none; color: var(--sub); fo
  header h1 { font-size: 21px; }
  header .ver { font-size: 10px; }
  .home-btn { padding: 0 10px; min-height: 40px; font-size: 12px; }
- .global-search { grid-template-columns: 1fr; gap: 3px; padding: 10px 13px; margin-bottom: 16px; }
+ .global-search { grid-template-columns: auto minmax(0, 1fr); gap: 8px; padding: 4px 10px; margin-bottom: 16px; }
  .search-label { font-size: 11px; color: var(--sub); }
  .global-search input { height: 32px; font-size: 13px; }
  .search-key { display: none; }
@@ -1314,6 +1314,8 @@ body .study-heading-logo{display:inline-flex;align-items:center;gap:.55em}
 .error-notice:not(:empty) { margin-bottom: 10px; }
 .error-entries { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); gap: 10px; }
 .error-grade-heading { grid-column: 1 / -1; padding-top: 4px; }
+.error-entries .error-grade-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.error-clear-grade.btn { min-height: 44px; padding-inline: 12px; color: var(--accent-dark); white-space: nowrap; }
 .error-grade-heading h2 { margin: 0; font-size: 14px; color: var(--sub); }
 .error-entry { display: grid; grid-template-columns: 54px minmax(0, 1fr) max-content; align-items: center; gap: 7px; padding: 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
 .error-glyph { display: grid; place-items: center; width: 54px; height: 54px; background: var(--muted); border: 1px solid var(--accent-edge); border-radius: 8px; color: var(--ink); font: 36px/1 var(--hanzi-font); cursor: pointer; }
@@ -1321,7 +1323,8 @@ body .study-heading-logo{display:inline-flex;align-items:center;gap:.55em}
 .error-glyph:disabled { opacity: .6; }
 .error-entry-info { display: grid; gap: 1px; overflow-wrap: anywhere; }
 .error-pinyin { font-size: 14px; color: var(--accent-dark); }
-.error-entry-source { color: var(--sub); font-size: 11px; }
+.study-term-heading { grid-column: 1 / -1; border-bottom: 1px solid var(--line); padding: 2px 0 5px; }
+.study-term-heading h3 { margin: 0; color: var(--sub); font-size: 12px; font-weight: 600; }
 .error-record-tags { display: flex; justify-self: end; align-items: center; gap: 4px; }
 .error-record-tags .error-type-button { min-height: 44px; min-width: 44px; padding: 4px; font-size: 12px; white-space: nowrap; }
 .error-empty { padding: 16px; margin: 0; border: 1px dashed var(--accent-edge); border-radius: 9px; background: var(--muted); color: var(--sub); }
@@ -1414,7 +1417,7 @@ body .study-heading-logo{display:inline-flex;align-items:center;gap:.55em}
       <button class="main-tab on" data-view="write" type="button" aria-controls="viewWrite" aria-current="page">必会写字表<span class="sub" id="tabWriteCount">2489 字</span></button>
       <button class="main-tab" data-view="read" type="button" aria-controls="viewRead">识字表<span class="sub" id="tabReadCount">3455 条</span></button>
       <button class="main-tab" data-view="ref" type="button" aria-controls="viewRef">名称表<span class="sub">95 项</span></button>
-      <button class="main-tab" data-view="errors" type="button" aria-controls="viewErrors">错字表<span class="sub" id="tabErrorCount">0 条</span></button>
+      <button class="main-tab" data-view="errors" type="button" aria-controls="viewErrors">消灭错字<span class="sub" id="tabErrorCount">0 条</span></button>
       <button class="main-tab" data-view="recognition" type="button" aria-controls="viewRecognition">识字榜<span class="sub" id="tabRecognitionCount">0 条</span></button>
       <button class="main-tab" id="openMistakes" data-view="mistakes" type="button" aria-controls="viewMistakes">易错字<span class="sub" id="tabMistakeCount">2708 字</span></button>
       <button class="main-tab" data-view="elem" type="button" aria-controls="viewElem">元素周期表<span class="sub" id="tabElemCount">118 种</span></button>
@@ -1716,7 +1719,7 @@ body .study-heading-logo{display:inline-flex;align-items:center;gap:.55em}
     </div>
   </div><!-- /viewElem -->
 
-  <section id="viewErrors" aria-label="错字表" hidden>
+  <section id="viewErrors" aria-label="消灭错字" hidden>
     <div class="panel">
       <div class="error-stats" id="errorStats" role="group" aria-label="错字分类统计">
         <button class="btn" type="button" data-type="all" aria-pressed="true"><span>全部</span><strong>0</strong></button>
@@ -1734,7 +1737,7 @@ body .study-heading-logo{display:inline-flex;align-items:center;gap:.55em}
   <section id="viewRecognition" aria-label="识字榜" hidden>
     <div class="panel">
       <div class="error-stats recognition-stats" aria-label="识字统计">
-        <div class="recognition-stat"><span>累计收录</span><strong id="recognitionTotal">0</strong></div>
+        <div class="recognition-stat"><span>我已掌握</span><strong id="recognitionTotal">0</strong></div>
         <div class="recognition-stat"><span>当前筛选</span><strong id="recognitionVisible">0</strong></div>
         <div class="recognition-stat"><span>覆盖年级</span><strong id="recognitionGradeCount">0</strong></div>
       </div>
@@ -1908,7 +1911,7 @@ body .study-heading-logo{display:inline-flex;align-items:center;gap:.55em}
 <script>
 /* 版本自检：老浏览器可能缓存了旧版页面（依赖 assets/data/*.txt，线上会 404）。
    新版以 __HANZI_BUILD__ 标识；若数据在 6 秒内仍未就绪，说明确实加载失败。 */
-window.__HANZI_BUILD__ = '2026-12-10-recognition1';
+window.__HANZI_BUILD__ = '2026-12-11-study-lists1';
 (function () {
   function report() {
     // JSON-first loading does not register objects in __HANZI_DATA__.
@@ -3255,7 +3258,6 @@ window.__HANZI_POLYPHONES__={"readings":{"地":["dì","de"],"上":["shàng","sh�
       var source = entry.source === 'write' ? '必会写字表' : '识字表';
       glyph.setAttribute('aria-label', '练习' + entry.char + ' ' + entry.pinyin + '，' + entry.grade + '年级' + entry.term + source);
       if (entry.pinyin) body.append(element('span', 'error-pinyin', entry.pinyin));
-      body.append(element('span', 'error-entry-source', entry.term));
       var tags = element('div', 'error-record-tags');
       types.forEach(function (type) {
         var marked = entry.types.includes(type[0]);
@@ -3284,19 +3286,45 @@ window.__HANZI_POLYPHONES__={"readings":{"地":["dì","de"],"上":["shàng","sh�
       });
       var filtered = selectedType === 'all' ? scope : scope.filter(function (entry) { return entry.types.includes(selectedType); });
       var rendered = [];
-      var lastGrade = 0;
-      filtered.slice().sort(function (a, b) { return a.grade - b.grade; }).forEach(function (entry) {
-        if (!gradeValue && entry.grade !== lastGrade) {
-          var divider = element('li', 'error-grade-heading');
-          divider.append(element('h2', '', entry.grade + '年级'));
+      var grades = Array.from(new Set(scope.map(function (entry) { return entry.grade; }))).sort(function (a, b) { return a - b; });
+      grades.forEach(function (gradeNumber) {
+        var heading = element('li', 'error-grade-heading');
+        var clear = element('button', 'btn error-clear-grade', '全部消灭');
+        clear.dataset.action = 'clear-grade';
+        clear.dataset.grade = gradeNumber;
+        clear.setAttribute('aria-label', gradeNumber + '年级全部消灭');
+        heading.append(element('h2', '', gradeNumber + '年级'), clear);
+        rendered.push(heading);
+        ['上册', '下册'].forEach(function (term) {
+          var rows = filtered.filter(function (entry) { return entry.grade === gradeNumber && entry.term === term; });
+          if (!rows.length) return;
+          var divider = element('li', 'study-term-heading');
+          divider.append(element('h3', '', term));
           rendered.push(divider);
-          lastGrade = entry.grade;
-        }
-        rendered.push(buildRow(entry));
+          rows.forEach(function (row) { rendered.push(buildRow(row)); });
+        });
       });
       list.replaceChildren(...rendered);
       byId('errorEmpty').hidden = filtered.length > 0;
-      byId('errorEmpty').textContent = '暂无错字记录。';
+      byId('errorEmpty').textContent = scope.length ? '当前分类暂无错字记录。' : '暂无错字记录。';
+    }
+
+    function clearGrade(gradeNumber) {
+      if (!window.confirm('清除' + gradeNumber + '年级上、下册的全部错字标记？')) return;
+      try {
+        var rows = load();
+        var remaining = rows.filter(function (row) { return row.grade !== gradeNumber; });
+        localStorage.setItem(storageKey, JSON.stringify(remaining));
+        records = remaining;
+      } catch (error) {
+        showError('暂时无法保存错字记录，请检查浏览器存储设置。');
+        return;
+      }
+      sync('write');
+      sync('read');
+      render();
+      showError('已清除' + gradeNumber + '年级的全部错字标记。');
+      grade.focus({ preventScroll: true });
     }
 
     function toggle(entry, type) {
@@ -3342,6 +3370,10 @@ window.__HANZI_POLYPHONES__={"readings":{"地":["dì","de"],"上":["shàng","sh�
     list.addEventListener('click', async function (event) {
       var button = event.target.closest('button[data-action]');
       if (!button) return;
+      if (button.dataset.action === 'clear-grade') {
+        clearGrade(Number(button.dataset.grade));
+        return;
+      }
       var row = button.closest('.error-entry');
       var entry = records.find(function (record) { return recordKey(record) === row.dataset.key; });
       if (!entry) return;
@@ -3392,8 +3424,8 @@ window.__HANZI_POLYPHONES__={"readings":{"地":["dì","de"],"上":["shàng","sh�
     return node;
   }
 
-  function key(entry) {
-    return JSON.stringify([entry.grade, entry.char, entry.pinyin.toLowerCase()]);
+  function key(entry, term) {
+    return JSON.stringify([entry.grade, term || entry.term || '', entry.char, entry.pinyin.trim().toLowerCase()]);
   }
 
   function load() {
@@ -3401,15 +3433,23 @@ window.__HANZI_POLYPHONES__={"readings":{"地":["dì","de"],"上":["shàng","sh�
     var entries = stored ? JSON.parse(stored) : [];
     if (!Array.isArray(entries)) throw new Error('Invalid recognition list');
     return entries.filter(function (entry) {
-      return entry && typeof entry.char === 'string' && /^\p{Unified_Ideograph}$/u.test(entry.char) &&
-        Number.isInteger(entry.grade) && entry.grade >= 1 && entry.grade <= 6 && typeof entry.pinyin === 'string';
+      if (!(entry && typeof entry.char === 'string' && /^\p{Unified_Ideograph}$/u.test(entry.char) &&
+        Number.isInteger(entry.grade) && entry.grade >= 1 && entry.grade <= 6 && typeof entry.pinyin === 'string')) return false;
+      if (!entry.term && !entry.source && !entry.book) return true;
+      if (!['上册', '下册'].includes(entry.term) || !['write', 'read'].includes(entry.source)) return false;
+      var number = (entry.grade - 1) * 2 + (entry.term === '下册' ? 1 : 0);
+      return entry.book === (entry.source === 'write' ? 'b' : 'shizi') + number;
     });
   }
 
-  window.HanziRecognition = function (resolveEntry) {
+  window.HanziRecognition = function (resolveEntry, resolveLegacy, openPractice) {
     var entries = [];
     var pending = null;
     var skipClick = null;
+    var legacy = new Map();
+    var pendingLegacy = new Map();
+    var detailRequest = 0;
+    var panel = byId('viewRecognition');
     var list = byId('recognitionEntries');
     var trigger = byId('recognitionGrade');
     var getGrade = window.HanziGradeFilter(trigger, render);
@@ -3425,56 +3465,106 @@ window.__HANZI_POLYPHONES__={"readings":{"地":["dì","de"],"上":["shàng","sh�
       feedback.hideTimer = setTimeout(function () { feedback.hidden = true; }, 1700);
     }
 
+    function lookupLegacy(entry) {
+      var id = key(entry);
+      if (legacy.has(id)) return Promise.resolve(legacy.get(id));
+      if (!pendingLegacy.has(id)) {
+        pendingLegacy.set(id, resolveLegacy(entry).then(function (matches) {
+          legacy.set(id, matches);
+          return matches;
+        }).finally(function () { pendingLegacy.delete(id); }));
+      }
+      return pendingLegacy.get(id);
+    }
+
+    function volume(entry) {
+      if (entry.term) return entry.term;
+      var matches = legacy.get(key(entry));
+      if (!matches) return '待核对册次';
+      var terms = new Set(matches.map(function (match) { return match.term; }));
+      return terms.size === 1 ? matches[0].term : '册次待定';
+    }
+
+    function refreshLegacy() {
+      detailRequest += 1;
+      var unresolved = entries.filter(function (entry) { return !entry.term && !legacy.has(key(entry)); });
+      if (!unresolved.length) return;
+      Promise.allSettled(unresolved.map(lookupLegacy)).then(function () {
+        if (!panel.hidden) render();
+      });
+    }
+
+    function buildTile(entry) {
+      var item = element('li', 'recognition-item');
+      var tile = element('button', 'recognition-tile');
+      tile.type = 'button';
+      tile.dataset.key = key(entry);
+      tile.setAttribute('aria-label', entry.char + ' ' + entry.pinyin + '，查看详情，长按或按 Shift+Enter 移除');
+      tile.setAttribute('aria-keyshortcuts', 'Shift+Enter');
+      tile.append(element('span', 'recognition-pinyin', entry.pinyin), element('span', 'recognition-glyph', entry.char));
+      item.append(tile);
+      return item;
+    }
+
     function render() {
       var grade = Number(getGrade());
       var visible = grade ? entries.filter(function (entry) { return entry.grade === grade; }) : entries;
-      var sorted = visible.slice().sort(function (a, b) { return a.grade - b.grade; });
-      var previous = 0;
+      var active = list.contains(document.activeElement) ? document.activeElement.dataset.key : null;
+      var grades = Array.from(new Set(visible.map(function (entry) { return entry.grade; }))).sort(function (a, b) { return a - b; });
       var tiles = [];
-      sorted.forEach(function (entry) {
-        if (!grade && entry.grade !== previous) {
-          var heading = element('li', 'error-grade-heading');
-          heading.append(element('h2', '', entry.grade + '年级'));
-          tiles.push(heading);
-          previous = entry.grade;
-        }
-        var item = element('li', 'recognition-item');
-        var tile = element('button', 'recognition-tile');
-        tile.type = 'button';
-        tile.dataset.key = key(entry);
-        tile.setAttribute('aria-label', entry.char + ' ' + entry.pinyin + '，长按或按 Shift+Enter 移除');
-        tile.setAttribute('aria-keyshortcuts', 'Shift+Enter');
-        tile.append(element('span', 'recognition-pinyin', entry.pinyin), element('span', 'recognition-glyph', entry.char));
-        item.append(tile);
-        tiles.push(item);
+      grades.forEach(function (gradeNumber) {
+        var heading = element('li', 'error-grade-heading');
+        heading.append(element('h2', '', gradeNumber + '年级'));
+        tiles.push(heading);
+        var rows = visible.filter(function (entry) { return entry.grade === gradeNumber; });
+        ['上册', '下册', '册次待定', '待核对册次'].forEach(function (term) {
+          var group = rows.filter(function (entry) { return volume(entry) === term; });
+          if (!group.length) return;
+          var divider = element('li', 'study-term-heading');
+          divider.append(element('h3', '', term));
+          tiles.push(divider);
+          group.forEach(function (entry) { tiles.push(buildTile(entry)); });
+        });
       });
       list.replaceChildren(...tiles);
+      if (active) {
+        var focus = Array.from(list.querySelectorAll('.recognition-tile')).find(function (tile) { return tile.dataset.key === active; });
+        if (focus) focus.focus({ preventScroll: true });
+      }
       byId('tabRecognitionCount').textContent = entries.length + ' 条';
       byId('recognitionTotal').textContent = entries.length;
       byId('recognitionVisible').textContent = visible.length;
       byId('recognitionGradeCount').textContent = new Set(entries.map(function (entry) { return entry.grade; })).size;
-      var empty = byId('recognitionEmpty');
-      empty.hidden = visible.length > 0;
-      empty.textContent = '暂无记录。';
+      byId('recognitionEmpty').hidden = visible.length > 0;
     }
 
     function updateView() {
       try { entries = load(); }
       catch (error) { announce('暂时无法读取本机识字榜。'); }
       render();
+      if (!panel.hidden) refreshLegacy();
     }
 
-    function apply(tile) {
+    async function apply(tile) {
       var remove = tile.classList.contains('recognition-tile');
       var entry = remove ? entries.find(function (row) { return key(row) === tile.dataset.key; }) : resolveEntry(tile);
       if (!entry) return;
+      if (remove) detailRequest += 1;
       var focused = remove && document.activeElement === tile;
       var index = focused ? Array.from(list.querySelectorAll('.recognition-tile')).indexOf(tile) : -1;
       try {
         var current = load();
         var id = key(entry);
+        if (!remove) {
+          // Resolve a matching old record before adding, even if the list has not been opened.
+          var previous = current.find(function (row) { return !row.term && key(row, entry.term) === id; });
+          if (previous && !legacy.has(key(previous))) {
+            await lookupLegacy(previous).catch(function () {});
+            current = load();
+          }
+        }
         if (remove) current = current.filter(function (row) { return key(row) !== id; });
-        else if (current.some(function (row) { return key(row) === id; })) {
+        else if (current.some(function (row) { return key(row, volume(row)) === id; })) {
           announce('「' + entry.char + '」已在识字榜。');
           return;
         } else current.unshift(entry);
@@ -3546,10 +3636,27 @@ window.__HANZI_POLYPHONES__={"readings":{"地":["dì","de"],"上":["shàng","sh�
       event.preventDefault();
       apply(tile);
     });
+    list.addEventListener('click', async function (event) {
+      var tile = event.target.closest('.recognition-tile');
+      if (!tile) return;
+      var entry = entries.find(function (row) { return key(row) === tile.dataset.key; });
+      if (!entry) return;
+      var request = ++detailRequest;
+      try {
+        var target = entry.book ? entry : (await lookupLegacy(entry))[0];
+        if (request !== detailRequest || panel.hidden) return;
+        if (!target || !await openPractice(target)) {
+          if (request === detailRequest && !panel.hidden) announce('当前教材中找不到「' + entry.char + '」的详情。');
+        }
+      } catch (error) {
+        if (request === detailRequest && !panel.hidden) announce('字词详情暂时无法打开，请重试。');
+      }
+    });
     window.addEventListener('storage', function (event) {
       if (event.key === storageKey || event.key === null) updateView();
     });
     updateView();
+    return { refreshLegacy: refreshLegacy };
   };
 })();
 </script>
@@ -3843,6 +3950,8 @@ window.__HANZI_POLYPHONES__={"readings":{"地":["dì","de"],"上":["shàng","sh�
   /* ---------------- 初始化 ---------------- */
 
   var errorBook;
+  var recognition;
+  var practiceRequest = 0;
 
   function syncErrorBook(source) {
     if (errorBook) errorBook.sync(source);
@@ -3861,14 +3970,17 @@ window.__HANZI_POLYPHONES__={"readings":{"地":["dì","de"],"上":["shàng","sh�
     };
   }
 
-  async function reopenErrorEntry(entry) {
+  async function reopenStudyEntry(entry, panelId) {
+    var request = ++practiceRequest;
     var writing = entry.source === 'write';
     var course = writing ? state : read;
+    if (!writing && !read.catalog.length) read.catalog = await loadShiziIndex() || [];
+    if (request !== practiceRequest || $(panelId).hidden) return false;
     var book = await (writing ? selectBook(entry.book) : selectReadBook(entry.book));
-    if (!book || $('viewErrors').hidden || course.bookId !== entry.book) return false;
+    if (!book || request !== practiceRequest || $(panelId).hidden || course.bookId !== entry.book) return false;
     var sameChar = function (char, index) { return (writing ? book.meta.chars[index] : char.ch) === entry.char; };
     var index = book.chars.findIndex(function (char, index) {
-      return sameChar(char, index) && String((writing ? char.pinyin : char.py) || '').trim().toLowerCase() === entry.pinyin;
+      return sameChar(char, index) && String((writing ? char.pinyin : char.py) || '').trim().toLowerCase() === entry.pinyin.toLowerCase();
     });
     if (index < 0) index = book.chars.findIndex(sameChar);
     if (index < 0) return false;
@@ -3894,7 +4006,53 @@ window.__HANZI_POLYPHONES__={"readings":{"地":["dì","de"],"上":["shàng","sh�
     var char = writing ? book.meta.chars[index] : row.ch;
     if (!char || tile.querySelector('.ch')?.textContent !== char) return null;
     var pinyin = String((writing ? row.pinyin : row.py) || '').trim();
-    return { char: char, pinyin: pinyin, grade: writing ? book.meta.grade : book.grade };
+    var meta = writing ? book.meta : book;
+    return { char: char, pinyin: pinyin, grade: meta.grade, term: meta.term, source: source, book: course.bookId };
+  }
+
+  var recognitionCatalogs = new Map();
+
+  function recognitionCatalogFor(grade) {
+    if (recognitionCatalogs.has(grade)) return recognitionCatalogs.get(grade);
+    var first = (grade - 1) * 2;
+    var request = loadShiziIndex().then(function (catalog) {
+      return Promise.all(['上册', '下册'].flatMap(function (term, index) {
+        var number = first + index;
+        var entry = (catalog || []).find(function (row) { return row.id === 'shizi' + number; });
+        return [
+          loadBookText('b' + number).then(function (book) {
+            return { source: 'write', book: 'b' + number, term: term, data: book };
+          }),
+          (entry ? loadShiziBook(entry) : Promise.resolve(null)).then(function (book) {
+            if (!book) throw new Error('Missing reading book');
+            return { source: 'read', book: entry.id, term: term, data: book };
+          })
+        ];
+      }));
+    }).then(function (books) {
+      var matches = new Map();
+      books.forEach(function (volume) {
+        var writing = volume.source === 'write';
+        volume.data.chars.forEach(function (row, index) {
+          var char = writing ? volume.data.meta.chars[index] : row.ch;
+          var pinyin = String((writing ? row.pinyin : row.py) || '').trim().toLowerCase();
+          var key = JSON.stringify([char, pinyin]);
+          if (!matches.has(key)) matches.set(key, []);
+          matches.get(key).push({ char: char, pinyin: pinyin, grade: grade, term: volume.term, source: volume.source, book: volume.book });
+        });
+      });
+      return matches;
+    }).catch(function (error) {
+      recognitionCatalogs.delete(grade);
+      throw error;
+    });
+    recognitionCatalogs.set(grade, request);
+    return request;
+  }
+
+  async function resolveLegacyRecognition(entry) {
+    var catalog = await recognitionCatalogFor(entry.grade);
+    return catalog.get(JSON.stringify([entry.char, entry.pinyin.trim().toLowerCase()])) || [];
   }
 
   function init() {
@@ -3976,8 +4134,10 @@ window.__HANZI_POLYPHONES__={"readings":{"地":["dì","de"],"上":["shàng","sh�
           '</div>';
       });
 
-    errorBook = window.HanziErrorBook(currentErrorEntry, reopenErrorEntry);
-    window.HanziRecognition(recognitionEntryFor);
+    errorBook = window.HanziErrorBook(currentErrorEntry, function (entry) { return reopenStudyEntry(entry, 'viewErrors'); });
+    recognition = window.HanziRecognition(recognitionEntryFor, resolveLegacyRecognition, function (entry) {
+      return reopenStudyEntry(entry, 'viewRecognition');
+    });
     bindEvents();
     bindMainTabs();
     bindReadEvents();
@@ -5579,6 +5739,7 @@ window.__HANZI_POLYPHONES__={"readings":{"地":["dì","de"],"上":["shàng","sh�
     });
   }
   function switchView(name) {
+    practiceRequest += 1;
     if (name === 'write' || name === 'read') lastBookView = name;
     if (name !== 'write') { demo.stop(); state.playing = false; $('playBtn').textContent = '播放笔顺'; }
     if (name !== 'read' && read.demo) { read.demo.stop(); read.playing = false; $('readPlay').textContent = '播放笔顺'; }
@@ -5597,7 +5758,7 @@ window.__HANZI_POLYPHONES__={"readings":{"地":["dì","de"],"上":["shàng","sh�
       } else btns[i].removeAttribute('aria-current');
     }
     $('verTag').hidden = name === 'recognition' || name === 'errors' || name === 'mistakes' || name === 'ref' || name === 'elem';
-    $('appTitle').textContent = name === 'recognition' ? '识字榜' : name === 'errors' ? '错字表' : name === 'mistakes' ? '易错字分类' : name === 'read' ? '小学必认识字'
+    $('appTitle').textContent = name === 'recognition' ? '识字榜' : name === 'errors' ? '消灭错字' : name === 'mistakes' ? '易错字分类' : name === 'read' ? '小学必认识字'
       : name === 'ref' ? '字表速查'
       : name === 'elem' ? '化学元素周期表' : '小学必会写字';
 
@@ -5612,6 +5773,8 @@ window.__HANZI_POLYPHONES__={"readings":{"地":["dì","de"],"上":["shàng","sh�
       if (read.demo) { read.demo.resize(); drawRead(); renderReadSeq(); markReadSeq(); }
     } else if (name === 'mistakes') {
       ensureStudyMistakes();
+    } else if (name === 'recognition') {
+      recognition.refreshLegacy();
     } else if (name === 'ref') {
       ensureRefTables();
     } else if (name === 'elem') {
