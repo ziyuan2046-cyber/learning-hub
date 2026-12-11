@@ -40,7 +40,7 @@
     var panel = byId('viewErrors');
     var list = byId('errorEntries');
     var grade = byId('errorGrade');
-    var getGrade = window.HanziGradeFilter(grade, render);
+    var getVolume = window.HanziGradeFilter(grade, render);
     var notice = byId('errorNotice');
     var selectedType = 'all';
 
@@ -95,8 +95,8 @@
 
     function render() {
       byId('tabErrorCount').textContent = records.length + ' 条';
-      var gradeValue = Number(getGrade());
-      var scope = gradeValue ? records.filter(function (entry) { return entry.grade === gradeValue; }) : records;
+      var volume = getVolume();
+      var scope = volume ? records.filter(function (entry) { return entry.grade + '-' + entry.term === volume; }) : records;
       var counts = { all: scope.length, stroke: 0, write: 0, read: 0 };
       scope.forEach(function (entry) { entry.types.forEach(function (type) { counts[type] += 1; }); });
       byId('errorStats').querySelectorAll('button').forEach(function (button) {
@@ -108,19 +108,25 @@
       var rendered = [];
       var grades = Array.from(new Set(scope.map(function (entry) { return entry.grade; }))).sort(function (a, b) { return a - b; });
       grades.forEach(function (gradeNumber) {
-        var heading = element('li', 'error-grade-heading');
-        var clear = element('button', 'btn error-clear-grade', '全部消灭');
-        clear.dataset.action = 'clear-grade';
-        clear.dataset.grade = gradeNumber;
-        clear.setAttribute('aria-label', gradeNumber + '年级全部消灭');
-        heading.append(element('h2', '', gradeNumber + '年级'), clear);
-        rendered.push(heading);
+        var hasClearButton = false;
+        var gradeName = window.HanziStudyGradeName(gradeNumber);
+        var gradeHasMatches = filtered.some(function (entry) { return entry.grade === gradeNumber; });
         ['上册', '下册'].forEach(function (term) {
+          if (!scope.some(function (entry) { return entry.grade === gradeNumber && entry.term === term; })) return;
           var rows = filtered.filter(function (entry) { return entry.grade === gradeNumber && entry.term === term; });
-          if (!rows.length) return;
-          var divider = element('li', 'study-term-heading');
-          divider.append(element('h3', '', term));
-          rendered.push(divider);
+          if (!rows.length && (gradeHasMatches || hasClearButton)) return;
+          var heading = element('li', 'error-grade-heading');
+          heading.append(element('h2', '', gradeName + term));
+          if (!hasClearButton) {
+            var clear = element('button', 'btn error-clear-grade', '全部消灭');
+            clear.dataset.action = 'clear-grade';
+            clear.dataset.grade = gradeNumber;
+            clear.title = '清除' + gradeName + '上、下册的全部错字标记';
+            clear.setAttribute('aria-label', clear.title);
+            heading.append(clear);
+            hasClearButton = true;
+          }
+          rendered.push(heading);
           rows.forEach(function (row) { rendered.push(buildRow(row)); });
         });
       });
@@ -130,7 +136,7 @@
     }
 
     function clearGrade(gradeNumber) {
-      if (!window.confirm('清除' + gradeNumber + '年级上、下册的全部错字标记？')) return;
+      if (!window.confirm('清除' + window.HanziStudyGradeName(gradeNumber) + '上、下册的全部错字标记？')) return;
       try {
         var rows = load();
         var remaining = rows.filter(function (row) { return row.grade !== gradeNumber; });
@@ -143,7 +149,7 @@
       sync('write');
       sync('read');
       render();
-      showError('已清除' + gradeNumber + '年级的全部错字标记。');
+      showError('已清除' + window.HanziStudyGradeName(gradeNumber) + '上、下册的全部错字标记。');
       grade.focus({ preventScroll: true });
     }
 

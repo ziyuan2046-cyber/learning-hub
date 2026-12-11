@@ -41,7 +41,7 @@
     var panel = byId('viewRecognition');
     var list = byId('recognitionEntries');
     var trigger = byId('recognitionGrade');
-    var getGrade = window.HanziGradeFilter(trigger, render);
+    var getVolume = window.HanziGradeFilter(trigger, render);
 
     function announce(message) {
       byId('recognitionStatus').textContent = message;
@@ -96,22 +96,22 @@
     }
 
     function render() {
-      var grade = Number(getGrade());
-      var visible = grade ? entries.filter(function (entry) { return entry.grade === grade; }) : entries;
+      var selected = getVolume();
+      var visible = selected ? entries.filter(function (entry) { return entry.grade + '-' + volume(entry) === selected; }) : entries;
       var active = list.contains(document.activeElement) ? document.activeElement.dataset.key : null;
       var grades = Array.from(new Set(visible.map(function (entry) { return entry.grade; }))).sort(function (a, b) { return a - b; });
       var tiles = [];
       grades.forEach(function (gradeNumber) {
-        var heading = element('li', 'error-grade-heading');
-        heading.append(element('h2', '', gradeNumber + '年级'));
-        tiles.push(heading);
         var rows = visible.filter(function (entry) { return entry.grade === gradeNumber; });
         ['上册', '下册', '册次待定', '待核对册次'].forEach(function (term) {
           var group = rows.filter(function (entry) { return volume(entry) === term; });
           if (!group.length) return;
-          var divider = element('li', 'study-term-heading');
-          divider.append(element('h3', '', term));
-          tiles.push(divider);
+          if (!selected) {
+            var heading = element('li', 'error-grade-heading');
+            var name = window.HanziStudyGradeName(gradeNumber);
+            heading.append(element('h2', '', name + (term.endsWith('册') ? '' : ' · ') + term));
+            tiles.push(heading);
+          }
           group.forEach(function (entry) { tiles.push(buildTile(entry)); });
         });
       });

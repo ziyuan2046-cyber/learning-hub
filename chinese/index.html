@@ -1307,8 +1307,8 @@ body .study-heading-logo{display:inline-flex;align-items:center;gap:.55em}
 .study-grade-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 12px; }
 .study-grade-heading h2 { margin: 0; font-size: 17px; }
 .study-grade-heading .btn { min-width: 44px; }
-.study-grade-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.study-grade-options .btn { min-height: 44px; white-space: nowrap; }
+.study-grade-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.study-grade-options .btn { min-height: 44px; padding-inline: 6px; white-space: nowrap; }
 .study-grade-options .btn:first-child { grid-column: 1 / -1; }
 .error-notice { margin: 0; font-size: 13px; color: var(--sub); }
 .error-notice:not(:empty) { margin-bottom: 10px; }
@@ -1323,8 +1323,6 @@ body .study-heading-logo{display:inline-flex;align-items:center;gap:.55em}
 .error-glyph:disabled { opacity: .6; }
 .error-entry-info { display: grid; gap: 1px; overflow-wrap: anywhere; }
 .error-pinyin { font-size: 14px; color: var(--accent-dark); }
-.study-term-heading { grid-column: 1 / -1; border-bottom: 1px solid var(--line); padding: 2px 0 5px; }
-.study-term-heading h3 { margin: 0; color: var(--sub); font-size: 12px; font-weight: 600; }
 .error-record-tags { display: flex; justify-self: end; align-items: center; gap: 4px; }
 .error-record-tags .error-type-button { min-height: 44px; min-width: 44px; padding: 4px; font-size: 12px; white-space: nowrap; }
 .error-empty { padding: 16px; margin: 0; border: 1px dashed var(--accent-edge); border-radius: 9px; background: var(--muted); color: var(--sub); }
@@ -1360,8 +1358,8 @@ body .study-heading-logo{display:inline-flex;align-items:center;gap:.55em}
 .study-grade-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 12px; }
 .study-grade-heading h2 { margin: 0; font-size: 17px; }
 .study-grade-heading .btn { min-width: 44px; }
-.study-grade-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.study-grade-options .btn { min-height: 44px; white-space: nowrap; }
+.study-grade-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.study-grade-options .btn { min-height: 44px; padding-inline: 6px; white-space: nowrap; }
 .study-grade-options .btn:first-child { grid-column: 1 / -1; }
 .error-toolbar label { display: flex; align-items: center; gap: 8px; color: var(--sub); font-size: 14px; }
 .error-toolbar p { margin: 0; font-size: 13px; color: var(--sub); }
@@ -1727,7 +1725,7 @@ body .study-heading-logo{display:inline-flex;align-items:center;gap:.55em}
         <button class="btn" type="button" data-type="write" aria-pressed="false"><span>写错</span><strong>0</strong></button>
         <button class="btn" type="button" data-type="read" aria-pressed="false"><span>读错</span><strong>0</strong></button>
       </div>
-      <div class="error-toolbar"><button class="btn study-grade-trigger" id="errorGrade" type="button" aria-haspopup="dialog" aria-controls="studyGradeDialog" aria-expanded="false"><span class="grade-label">全部年级</span></button></div>
+      <div class="error-toolbar"><button class="btn study-grade-trigger" id="errorGrade" type="button" aria-haspopup="dialog" aria-controls="studyGradeDialog" aria-expanded="false"><span class="grade-label">全部册次</span></button></div>
       <p class="error-notice" id="errorNotice" role="status"></p>
       <p class="error-empty" id="errorEmpty">暂无错字记录。</p>
       <ul class="error-entries" id="errorEntries" aria-label="错字记录"></ul>
@@ -1741,7 +1739,7 @@ body .study-heading-logo{display:inline-flex;align-items:center;gap:.55em}
         <div class="recognition-stat"><span>当前筛选</span><strong id="recognitionVisible">0</strong></div>
         <div class="recognition-stat"><span>覆盖年级</span><strong id="recognitionGradeCount">0</strong></div>
       </div>
-      <div class="error-toolbar"><button class="btn study-grade-trigger" id="recognitionGrade" type="button" aria-haspopup="dialog" aria-controls="studyGradeDialog" aria-expanded="false"><span class="grade-label">全部年级</span></button></div>
+      <div class="error-toolbar"><button class="btn study-grade-trigger" id="recognitionGrade" type="button" aria-haspopup="dialog" aria-controls="studyGradeDialog" aria-expanded="false"><span class="grade-label">全部册次</span></button></div>
       <p class="error-empty" id="recognitionEmpty">暂无记录。</p>
       <ul class="recognition-entries" id="recognitionEntries" aria-label="识字榜字块"></ul>
     </div>
@@ -1775,17 +1773,23 @@ body .study-heading-logo{display:inline-flex;align-items:center;gap:.55em}
   <dialog id="studyGradeDialog" class="study-grade-dialog" aria-labelledby="studyGradeTitle">
     <div class="study-grade-inner">
       <form class="study-grade-heading" method="dialog">
-        <h2 id="studyGradeTitle">选择年级</h2>
+        <h2 id="studyGradeTitle">选择册次</h2>
         <button class="btn" type="submit" aria-label="关闭">×</button>
       </form>
       <div class="study-grade-options" id="studyGradeOptions">
-        <button class="btn" type="button" value="" aria-pressed="false">全部年级</button>
-        <button class="btn" type="button" value="1" aria-pressed="false">1年级</button>
-        <button class="btn" type="button" value="2" aria-pressed="false">2年级</button>
-        <button class="btn" type="button" value="3" aria-pressed="false">3年级</button>
-        <button class="btn" type="button" value="4" aria-pressed="false">4年级</button>
-        <button class="btn" type="button" value="5" aria-pressed="false">5年级</button>
-        <button class="btn" type="button" value="6" aria-pressed="false">6年级</button>
+        <button class="btn" type="button" value="" aria-pressed="false">全部册次</button>
+        <button class="btn" type="button" value="1-上册" aria-pressed="false">一年级上册</button>
+        <button class="btn" type="button" value="1-下册" aria-pressed="false">一年级下册</button>
+        <button class="btn" type="button" value="2-上册" aria-pressed="false">二年级上册</button>
+        <button class="btn" type="button" value="2-下册" aria-pressed="false">二年级下册</button>
+        <button class="btn" type="button" value="3-上册" aria-pressed="false">三年级上册</button>
+        <button class="btn" type="button" value="3-下册" aria-pressed="false">三年级下册</button>
+        <button class="btn" type="button" value="4-上册" aria-pressed="false">四年级上册</button>
+        <button class="btn" type="button" value="4-下册" aria-pressed="false">四年级下册</button>
+        <button class="btn" type="button" value="5-上册" aria-pressed="false">五年级上册</button>
+        <button class="btn" type="button" value="5-下册" aria-pressed="false">五年级下册</button>
+        <button class="btn" type="button" value="6-上册" aria-pressed="false">六年级上册</button>
+        <button class="btn" type="button" value="6-下册" aria-pressed="false">六年级下册</button>
       </div>
     </div>
   </dialog>
@@ -1911,7 +1915,7 @@ body .study-heading-logo{display:inline-flex;align-items:center;gap:.55em}
 <script>
 /* 版本自检：老浏览器可能缓存了旧版页面（依赖 assets/data/*.txt，线上会 404）。
    新版以 __HANZI_BUILD__ 标识；若数据在 6 秒内仍未就绪，说明确实加载失败。 */
-window.__HANZI_BUILD__ = '2026-12-11-study-lists1';
+window.__HANZI_BUILD__ = '2026-12-11-volume-filter1';
 (function () {
   function report() {
     // JSON-first loading does not register objects in __HANZI_DATA__.
@@ -3140,6 +3144,9 @@ window.__HANZI_POLYPHONES__={"readings":{"地":["dì","de"],"上":["shàng","sh�
   'use strict';
   var byId = function (id) { return document.getElementById(id); };
 
+  var gradeNames = ['一', '二', '三', '四', '五', '六'];
+  window.HanziStudyGradeName = function (grade) { return gradeNames[grade - 1] + '年级'; };
+
   window.HanziGradeFilter = function (trigger, onChange) {
     var dialog = byId('studyGradeDialog');
     var options = byId('studyGradeOptions');
@@ -3220,7 +3227,7 @@ window.__HANZI_POLYPHONES__={"readings":{"地":["dì","de"],"上":["shàng","sh�
     var panel = byId('viewErrors');
     var list = byId('errorEntries');
     var grade = byId('errorGrade');
-    var getGrade = window.HanziGradeFilter(grade, render);
+    var getVolume = window.HanziGradeFilter(grade, render);
     var notice = byId('errorNotice');
     var selectedType = 'all';
 
@@ -3275,8 +3282,8 @@ window.__HANZI_POLYPHONES__={"readings":{"地":["dì","de"],"上":["shàng","sh�
 
     function render() {
       byId('tabErrorCount').textContent = records.length + ' 条';
-      var gradeValue = Number(getGrade());
-      var scope = gradeValue ? records.filter(function (entry) { return entry.grade === gradeValue; }) : records;
+      var volume = getVolume();
+      var scope = volume ? records.filter(function (entry) { return entry.grade + '-' + entry.term === volume; }) : records;
       var counts = { all: scope.length, stroke: 0, write: 0, read: 0 };
       scope.forEach(function (entry) { entry.types.forEach(function (type) { counts[type] += 1; }); });
       byId('errorStats').querySelectorAll('button').forEach(function (button) {
@@ -3288,19 +3295,25 @@ window.__HANZI_POLYPHONES__={"readings":{"地":["dì","de"],"上":["shàng","sh�
       var rendered = [];
       var grades = Array.from(new Set(scope.map(function (entry) { return entry.grade; }))).sort(function (a, b) { return a - b; });
       grades.forEach(function (gradeNumber) {
-        var heading = element('li', 'error-grade-heading');
-        var clear = element('button', 'btn error-clear-grade', '全部消灭');
-        clear.dataset.action = 'clear-grade';
-        clear.dataset.grade = gradeNumber;
-        clear.setAttribute('aria-label', gradeNumber + '年级全部消灭');
-        heading.append(element('h2', '', gradeNumber + '年级'), clear);
-        rendered.push(heading);
+        var hasClearButton = false;
+        var gradeName = window.HanziStudyGradeName(gradeNumber);
+        var gradeHasMatches = filtered.some(function (entry) { return entry.grade === gradeNumber; });
         ['上册', '下册'].forEach(function (term) {
+          if (!scope.some(function (entry) { return entry.grade === gradeNumber && entry.term === term; })) return;
           var rows = filtered.filter(function (entry) { return entry.grade === gradeNumber && entry.term === term; });
-          if (!rows.length) return;
-          var divider = element('li', 'study-term-heading');
-          divider.append(element('h3', '', term));
-          rendered.push(divider);
+          if (!rows.length && (gradeHasMatches || hasClearButton)) return;
+          var heading = element('li', 'error-grade-heading');
+          heading.append(element('h2', '', gradeName + term));
+          if (!hasClearButton) {
+            var clear = element('button', 'btn error-clear-grade', '全部消灭');
+            clear.dataset.action = 'clear-grade';
+            clear.dataset.grade = gradeNumber;
+            clear.title = '清除' + gradeName + '上、下册的全部错字标记';
+            clear.setAttribute('aria-label', clear.title);
+            heading.append(clear);
+            hasClearButton = true;
+          }
+          rendered.push(heading);
           rows.forEach(function (row) { rendered.push(buildRow(row)); });
         });
       });
@@ -3310,7 +3323,7 @@ window.__HANZI_POLYPHONES__={"readings":{"地":["dì","de"],"上":["shàng","sh�
     }
 
     function clearGrade(gradeNumber) {
-      if (!window.confirm('清除' + gradeNumber + '年级上、下册的全部错字标记？')) return;
+      if (!window.confirm('清除' + window.HanziStudyGradeName(gradeNumber) + '上、下册的全部错字标记？')) return;
       try {
         var rows = load();
         var remaining = rows.filter(function (row) { return row.grade !== gradeNumber; });
@@ -3323,7 +3336,7 @@ window.__HANZI_POLYPHONES__={"readings":{"地":["dì","de"],"上":["shàng","sh�
       sync('write');
       sync('read');
       render();
-      showError('已清除' + gradeNumber + '年级的全部错字标记。');
+      showError('已清除' + window.HanziStudyGradeName(gradeNumber) + '上、下册的全部错字标记。');
       grade.focus({ preventScroll: true });
     }
 
@@ -3452,7 +3465,7 @@ window.__HANZI_POLYPHONES__={"readings":{"地":["dì","de"],"上":["shàng","sh�
     var panel = byId('viewRecognition');
     var list = byId('recognitionEntries');
     var trigger = byId('recognitionGrade');
-    var getGrade = window.HanziGradeFilter(trigger, render);
+    var getVolume = window.HanziGradeFilter(trigger, render);
 
     function announce(message) {
       byId('recognitionStatus').textContent = message;
@@ -3507,22 +3520,22 @@ window.__HANZI_POLYPHONES__={"readings":{"地":["dì","de"],"上":["shàng","sh�
     }
 
     function render() {
-      var grade = Number(getGrade());
-      var visible = grade ? entries.filter(function (entry) { return entry.grade === grade; }) : entries;
+      var selected = getVolume();
+      var visible = selected ? entries.filter(function (entry) { return entry.grade + '-' + volume(entry) === selected; }) : entries;
       var active = list.contains(document.activeElement) ? document.activeElement.dataset.key : null;
       var grades = Array.from(new Set(visible.map(function (entry) { return entry.grade; }))).sort(function (a, b) { return a - b; });
       var tiles = [];
       grades.forEach(function (gradeNumber) {
-        var heading = element('li', 'error-grade-heading');
-        heading.append(element('h2', '', gradeNumber + '年级'));
-        tiles.push(heading);
         var rows = visible.filter(function (entry) { return entry.grade === gradeNumber; });
         ['上册', '下册', '册次待定', '待核对册次'].forEach(function (term) {
           var group = rows.filter(function (entry) { return volume(entry) === term; });
           if (!group.length) return;
-          var divider = element('li', 'study-term-heading');
-          divider.append(element('h3', '', term));
-          tiles.push(divider);
+          if (!selected) {
+            var heading = element('li', 'error-grade-heading');
+            var name = window.HanziStudyGradeName(gradeNumber);
+            heading.append(element('h2', '', name + (term.endsWith('册') ? '' : ' · ') + term));
+            tiles.push(heading);
+          }
           group.forEach(function (entry) { tiles.push(buildTile(entry)); });
         });
       });

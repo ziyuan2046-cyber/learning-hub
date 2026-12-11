@@ -2,6 +2,9 @@
   'use strict';
   var byId = function (id) { return document.getElementById(id); };
 
+  var gradeNames = ['一', '二', '三', '四', '五', '六'];
+  window.HanziStudyGradeName = function (grade) { return gradeNames[grade - 1] + '年级'; };
+
   window.HanziGradeFilter = function (trigger, onChange) {
     var dialog = byId('studyGradeDialog');
     var options = byId('studyGradeOptions');

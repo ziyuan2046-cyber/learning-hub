@@ -20,8 +20,8 @@
 .study-grade-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 12px; }
 .study-grade-heading h2 { margin: 0; font-size: 17px; }
 .study-grade-heading .btn { min-width: 44px; }
-.study-grade-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.study-grade-options .btn { min-height: 44px; white-space: nowrap; }
+.study-grade-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.study-grade-options .btn { min-height: 44px; padding-inline: 6px; white-space: nowrap; }
 .study-grade-options .btn:first-child { grid-column: 1 / -1; }
 .error-notice { margin: 0; font-size: 13px; color: var(--sub); }
 .error-notice:not(:empty) { margin-bottom: 10px; }
@@ -36,8 +36,6 @@
 .error-glyph:disabled { opacity: .6; }
 .error-entry-info { display: grid; gap: 1px; overflow-wrap: anywhere; }
 .error-pinyin { font-size: 14px; color: var(--accent-dark); }
-.study-term-heading { grid-column: 1 / -1; border-bottom: 1px solid var(--line); padding: 2px 0 5px; }
-.study-term-heading h3 { margin: 0; color: var(--sub); font-size: 12px; font-weight: 600; }
 .error-record-tags { display: flex; justify-self: end; align-items: center; gap: 4px; }
 .error-record-tags .error-type-button { min-height: 44px; min-width: 44px; padding: 4px; font-size: 12px; white-space: nowrap; }
 .error-empty { padding: 16px; margin: 0; border: 1px dashed var(--accent-edge); border-radius: 9px; background: var(--muted); color: var(--sub); }
