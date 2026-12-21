@@ -457,8 +457,8 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 700; }
 }
 .progress-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 4px 5px 15px; }
 .progress-heading h1 { margin: 4px 0 0; color: var(--board-ink); font: 700 clamp(30px, 5.4vw, 44px)/1.24 var(--serif); }
-.progress-term { display: block; color: var(--board-rust); font-size: 12px; font-weight: 650; letter-spacing: .035em; }
-.progress-date-range { display: block; margin-top: 5px; color: var(--board-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.progress-term-select { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 10px; margin: 0 0 12px; color: var(--board-rust); font-size: 14px; font-weight: 650; }
+.progress-term-select select { min-width: 0; width: 100%; min-height: 42px; padding: 7px 10px; border: 1px solid #d9b8a7; border-radius: 10px; background: #fffaf4; color: var(--board-ink); font: inherit; font-size: 13px; }
 .progress-emblem {
   display: grid; place-items: center; flex: 0 0 auto;
   width: clamp(58px, 13vw, 84px); aspect-ratio: 1;
@@ -468,7 +468,7 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 700; }
   transform: rotate(9deg);
 }
 .progress-emblem .icon { transform: rotate(-9deg); }
-.progress-summary { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.15fr) minmax(0,1fr); gap: 7px; margin: 0; }
+.progress-summary { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 7px; margin: 0; }
 .progress-summary > div { min-width: 0; padding: 10px clamp(7px, 2.6vw, 19px); background: #fff9f2; border: 1px solid #ead9cd; border-radius: 13px; }
 .progress-summary > .progress-semester { border-color: #dcab99; background: #f7ded2; }
 .progress-summary dt { color: var(--board-muted); font-size: clamp(12px, 2.8vw, 14px); font-weight: 600; }
@@ -507,7 +507,8 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 700; }
   .textbook-lesson-page .reader-text { min-width: 0; padding: 22px 24px; }
   .textbook-lesson-page .reader-companion { min-width: 0; border-left: 1px solid var(--line); padding: 6px 0; }
   .progress-list a { padding-inline: 18px; }
-  .progress-heading { padding-inline: 4px; padding-bottom: 22px; }
+  .progress-heading { padding-inline: 4px; padding-bottom: 16px; }
+  .progress-term-select { max-width: 600px; }
   .progress-list { padding-inline: 8px; }
   .progress-filters { grid-template-columns: minmax(0, 1.5fr) minmax(190px, 1fr); align-items: start; gap: 16px; }
   .progress-filter-group { grid-template-columns: 1fr; gap: 4px; }

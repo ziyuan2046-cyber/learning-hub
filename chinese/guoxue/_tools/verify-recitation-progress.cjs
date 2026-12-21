@@ -43,8 +43,8 @@ async function auditData() {
   assert.equal(remainingSemesterRecitations(required,new Set(['old']),'上'),1);
   assert.equal(remainingSemesterRecitations(required,new Set(),'下'),1);
   const samples = ['2026-07-31','2026-08-01','2026-11-18','2027-01-31','2027-02-01',''].map(stamp => ({stamp}));
-  assert.deepEqual(recitationSemester(samples, new Date(2026,7,1)),{year:2026,season:'秋季',volume:'上',start:'2026-08-01',count:1});
-  assert.deepEqual(recitationSemester(samples, new Date(2027,0,31)),{year:2026,season:'秋季',volume:'上',start:'2026-08-01',count:3});
+  assert.deepEqual(recitationSemester(samples, new Date(2026,7,1)),{year:2026,season:'春季',volume:'下',start:'2026-02-01',count:2});
+  assert.deepEqual(recitationSemester(samples, new Date(2027,0,31)),{year:2026,season:'秋季',volume:'上',start:'2026-09-01',count:2});
   assert.deepEqual(recitationSemester(samples, new Date(2027,1,1)),{year:2027,season:'春季',volume:'下',start:'2027-02-01',count:1});
   assert.deepEqual(recitationSemester(samples, new Date(2026,6,31)),{year:2026,season:'春季',volume:'下',start:'2026-02-01',count:1});
 }
@@ -187,3 +187,4 @@ async function run() {
   } finally { await browser.close(); }
 }
 run().catch(error=>{console.error(error);process.exitCode=1;});
+
