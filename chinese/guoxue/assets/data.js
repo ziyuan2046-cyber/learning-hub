@@ -3,10 +3,16 @@ import { classicData } from './classic-data.js';
 import { textbookRecitations } from './textbook-recitation.js';
 import { attachmentRecitations } from './attachment-recitation.js';
 import { correctedTranslations } from './translation-fixes.js';
+import { extraHandbook } from './extra-handbook.js';
 
 export const categories = [
   { id: 'poetry', name: '古诗词', short: '诗', color: '#A94B3C', soft: '#F4E5E0', icon: 'poem', description: '诗、词、曲' },
   { id: 'idiom', name: '成语', short: '成', color: '#8A5B36', soft: '#F3E7D8', icon: 'fable', description: '释义与例句' },
+  { id: 'xiehouyu', name: '歇后语', color: '#895043', soft: '#F4E4DD', icon: 'fable' },
+  { id: 'colloquial', name: '俗语和惯用语', color: '#376758', soft: '#DFEBE4', icon: 'rules' },
+  { id: 'proverb', name: '谚语', color: '#775827', soft: '#F4EBD7', icon: 'book' },
+  { id: 'maxim', name: '名人名言与经典格言', color: '#5B5B82', soft: '#EBE8F4', icon: 'lunyu' },
+  { id: 'quotation', name: '古诗文名句', color: '#975443', soft: '#F4E6DC', icon: 'poem' },
   { id: 'classical', name: '文言文', short: '文', color: '#4A657D', soft: '#E2EAF0', icon: 'three', description: '古文名篇' },
   { id: 'fable', name: '寓言', short: '寓', color: '#9A6A2F', soft: '#F2E8D5', icon: 'fable', description: '寓言故事' },
   { id: 'myth', name: '神话传说', short: '神', color: '#6E6244', soft: '#EEE9DC', icon: 'rules', description: '传统故事' },
@@ -17,6 +23,12 @@ export const categories = [
   { id: 'daily', name: '日积月累', short: '积', color: '#8A5B36', soft: '#F6EADA', icon: 'book', description: '谚语、名言与文化常识' },
   { id: 'text-recitation', name: '课文背诵', short: '背', color: '#245544', soft: '#E4EEE7', icon: 'book', description: '课后要求背诵的课文' },
 ];
+
+export const extraCategoryOrder = ['xiehouyu', 'idiom', 'colloquial', 'proverb', 'maxim', 'quotation'];
+const tones = ['褒义', '贬义', '中性'];
+export const extraGroups = Object.fromEntries(extraCategoryOrder.map(category => [category,
+  extraCategoryOrder.indexOf(category) < 4 ? tones : [...new Set(extraHandbook.filter(row => row.category === category).map(row => row.group))],
+]));
 
 const categoryById = Object.fromEntries(categories.map(c => [c.id, c]));
 const gradeLabels = ['一年级', '二年级', '三年级', '四年级', '五年级', '六年级'];
@@ -83,10 +95,37 @@ export const handoutItems = attachmentRecitations.map((row, index) => {
   return { ...item, handout: true, scopeType: matched?.scopeType || 'recitation', scopeName: matched?.scopeName || '课本必背' };
 });
 const updates = new Map(handoutItems.map(item => [item.id, item]));
-export const items = [...baseItems.map(item => updates.get(item.id) || item), ...handoutItems.filter(item => !existingById.has(item.id))];
+const catalog = [...baseItems.map(item => updates.get(item.id) || item), ...handoutItems.filter(item => !existingById.has(item.id))];
+const extraKey = text => textKey(text.normalize('NFKC'));
+const extraByTitle = new Map(catalog.filter(item => item.scopeType === 'extra').map(item => [`${item.category}:${extraKey(item.title)}`, item]));
+const fullTexts = catalog.filter(item => ['classical', 'poetry'].includes(item.category))
+  .map(item => [item, extraKey(item.excerpt)]);
+const merged = new Map();
+const additions = [];
+for (const row of extraHandbook) {
+  const existing = extraByTitle.get(`${row.category}:${extraKey(row.text)}`);
+  const metadata = { extraGroup: row.group, handbookNumber: row.number, handbookMeaning: row.meaning, handbookSource: row.source || '' };
+  if (existing) {
+    merged.set(existing.id, {...existing, ...metadata});
+    continue;
+  }
+  const related = row.source && fullTexts.find(([, text]) => text.includes(extraKey(row.text)))?.[0];
+  additions.push(normalize({id: `handbook-${row.number}`, title: row.text, category: row.category, excerpt: row.text,
+    meaning: row.meaning, sourceType: 'extra-handbook', sourceLabel: '小学生语文积累手册', relatedId: related?.id,
+    ...metadata}, 4000 + row.number, true));
+}
+const existingIdiomTones = { '精益求精': '褒义', '别出心裁': '褒义', '水到渠成': '中性', '温故知新': '褒义',
+  '锲而不舍': '褒义', '手不释卷': '褒义', '饮水思源': '褒义' };
+export const items = [...catalog.map(item => merged.get(item.id) || (item.scopeType === 'extra' && item.category === 'idiom'
+  ? {...item, extraGroup: existingIdiomTones[item.title]} : item)), ...additions];
 
 export const lessonItems = items.filter(i => i.scopeType === 'textbook');
-export const extraItems = items.filter(i => i.scopeType === 'extra');
+const extraOrder = (item) => {
+  const position = extraCategoryOrder.indexOf(item.category);
+  return (position < 0 ? extraCategoryOrder.length : position) * 10000 + (extraGroups[item.category]?.indexOf(item.extraGroup) ?? 0) * 1000;
+};
+export const extraItems = items.filter(i => i.scopeType === 'extra').sort((a, b) =>
+  extraOrder(a) - extraOrder(b) || (a.handbookNumber ?? Infinity) - (b.handbookNumber ?? Infinity) || a.order - b.order);
 export const classicItems = items.filter(i => i.sourceType === 'classics');
 export const itemById = Object.fromEntries(items.map(i => [i.id, i]));
 
@@ -99,14 +138,17 @@ export function searchItems(list, options = {}) {
   const category = options.category || 'all';
   const volume = options.volume || 'all';
   const scope = options.scope || 'all';
+  const extraGroup = options.extraGroup || 'all';
   const query = String(options.keyword || '').trim().toLowerCase();
   return list.filter(item => {
     if (scope !== 'all' && item.scopeType !== scope) return false;
     if (grade !== 'all' && item.grade !== Number(grade)) return false;
     if (category !== 'all' && item.category !== category) return false;
     if (volume !== 'all' && item.volume !== volume) return false;
+    if (extraGroup !== 'all' && item.extraGroup !== extraGroup) return false;
     if (!query) return true;
-    return [item.title, item.author, item.dynasty, item.excerpt, item.meaning, item.tags, item.sourceLabel, item.range, item.notes?.flat().join(' ')]
-      .filter(Boolean).join(' ').toLowerCase().includes(query);
+    const haystack = [item.title, item.author, item.dynasty, item.excerpt, item.meaning, item.tags, item.sourceLabel, item.range, item.notes?.flat().join(' '),
+      item.extraGroup, item.handbookSource, item.handbookMeaning].filter(Boolean).join(' ').toLowerCase();
+    return haystack.includes(query) || Boolean(item.handbookNumber && extraKey(query) && extraKey(haystack).includes(extraKey(query)));
   });
 }

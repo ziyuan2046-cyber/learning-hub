@@ -13,6 +13,7 @@ export function distinctTexts(values, excluding = '') {
 }
 
 export function readerMeaning(item) {
+  if (item.sourceType === 'extra-handbook') return {label: '释义与用法', paragraphs: [item.meaning], audioId: ''};
   const idiom = item.category === 'idiom';
   const rows = item.notes?.filter(([label]) => isTranslationLabel(label)) || [];
   const full = distinctTexts(rows.filter(([label]) => standalone.test(label)).map(([, text]) => text), item.excerpt);

@@ -1,4 +1,4 @@
-import { categories, grades, items, lessonItems, extraItems, itemById, searchItems, handoutItems, reciteAliases } from './data.js';
+import { categories, grades, items, lessonItems, extraItems, itemById, searchItems, handoutItems, reciteAliases, extraCategoryOrder, extraGroups } from './data.js';
 import { icon } from './icons.js';
 import { glossary } from './glossary-data.js';
 import { isRecitation, examPoint } from './review-data.js';
@@ -12,13 +12,14 @@ const load = (key, fallback) => { try { return JSON.parse(localStorage.getItem(k
 const save = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch {} };
 const savedPrefs = load(KEYS.prefs, {});
 const state = {
-  view: 'home', category: 'all', grade: 'all', volume: 'all', scope: 'textbook', keyword: '',
+  view: 'home', category: 'all', grade: 'all', volume: 'all', scope: 'textbook', keyword: '', extraGroup: 'all',
   topQuery: '', videoOnly: false, examOnly: false, memorizedFilter: 'all', progressGrade: 'all', itemId: null, toastTimer: null, recalling: false,
   favorites: new Set(load(KEYS.favorites, [])), read: new Set(load(KEYS.read, [])), history: load(KEYS.history, []), historyUndo: null,
   ...savedPrefs,
   ...restoreRecitation(load(KEYS.memorized, []), load(KEYS.completedAt, {}), reciteAliases),
 };
 if (!['textbook', 'recitation', 'extra', 'all'].includes(state.scope)) state.scope = 'textbook';
+if (state.scope !== 'extra' || !extraGroups[state.category]?.includes(state.extraGroup)) state.extraGroup = 'all';
 state.view = 'home';
 const categoryMap = Object.fromEntries(categories.map(c => [c.id, c]));
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -30,7 +31,7 @@ const matchesCategory = (item, category) => item.category === category;
 const scopeName = scope => ({ textbook: '教材内容', recitation: '课本必背', extra: '课外拓展' })[scope];
 
 function savePrefs() {
-  save(KEYS.prefs, { category: state.category, grade: state.grade, volume: state.volume, scope: state.scope, videoOnly: state.videoOnly, examOnly: state.examOnly, memorizedFilter: state.memorizedFilter });
+  save(KEYS.prefs, { category: state.category, grade: state.grade, volume: state.volume, scope: state.scope, videoOnly: state.videoOnly, examOnly: state.examOnly, memorizedFilter: state.memorizedFilter, extraGroup: state.extraGroup });
 }
 function toast(message, iconName = 'check') {
   const el = document.querySelector('#toast'); if (!el) return;
@@ -55,7 +56,8 @@ function scopePool(scope = state.scope) {
 const attachmentExams = item => item.notes?.filter(([label]) => /常考|考点|题型|考题/.test(label)) || [];
 function isExamFocus(item) { return Boolean(examPoint(item) || attachmentExams(item).length); }
 function filteredItems(ignoreMemorized = false) {
-  const result = searchItems(scopePool(), { category: state.category, grade: state.grade, volume: state.volume, keyword: state.keyword });
+  const result = searchItems(scopePool(), { category: state.category, grade: state.grade, volume: state.volume, keyword: state.keyword,
+    extraGroup: state.scope === 'extra' ? state.extraGroup : 'all' });
   return result.filter(item => (!state.videoOnly || item.video) && (!state.examOnly || isExamFocus(item)) &&
     (ignoreMemorized || state.view !== 'home' || state.scope !== 'recitation' || state.memorizedFilter === 'all' ||
       (state.memorizedFilter === 'done') === state.memorized.has(item.id)));
@@ -66,9 +68,10 @@ function globalResults() {
 }
 function updateFilter(patch, control = null) {
   if (patch.scope === state.scope) return;
+  if (patch.scope || (patch.category && patch.category !== state.category)) state.extraGroup = 'all';
   if (patch.scope) {
     if (!scopePool(patch.scope).some(item => item.category === state.category)) state.category = 'all';
-    if (patch.scope === 'extra') Object.assign(state, { grade: 'all', volume: 'all', examOnly: false });
+    if (patch.scope === 'extra') Object.assign(state, { grade: 'all', volume: 'all', examOnly: false, videoOnly: false });
     state.keyword = '';
   }
   Object.assign(state, patch);
@@ -107,10 +110,21 @@ function sourceTabs() {
   return '<div class="source-tabs" role="group" aria-label="内容范围">' + tabs.map(([id, count]) =>
     `<button class="source-tab ${state.scope === id ? 'active' : ''}" data-scope="${id}" aria-pressed="${state.scope === id}"><span>${scopeName(id)}</span><b>${count}</b></button>`).join('') + '</div>';
 }
+function availableCategories() {
+  const list = scopePool();
+  const order = state.scope === 'extra' ? [...extraCategoryOrder.map(id => categoryMap[id]), ...categories.filter(c => !extraCategoryOrder.includes(c.id))] : categories;
+  return order.filter(c => list.some(i => i.category === c.id));
+}
+function extraGroupFilters() {
+  const groups = state.scope === 'extra' ? extraGroups[state.category] : null;
+  if (!groups) return '';
+  const label = ['maxim', 'quotation'].includes(state.category) ? '主题' : '感情色彩';
+  return `<div class="extra-group-filters" role="group" aria-label="${label}"><span>${label}</span><div class="quick-chips">${['all', ...groups].map(group =>
+    `<button class="quick-chip${state.extraGroup === group ? ' active' : ''}" data-extra-group="${esc(group)}" aria-pressed="${state.extraGroup === group}">${group === 'all' ? '全部' : esc(group)}</button>`).join('')}</div></div>`;
+}
 function categoryHub() {
   const list = scopePool();
-  const used = categories.filter(c => list.some(i => i.category === c.id));
-  return '<div class="category-hub">' + used.map(c => {
+  return '<div class="category-hub">' + availableCategories().map(c => {
     const count = list.filter(i => matchesCategory(i, c.id)).length;
     return `<button class="hub-card ${state.category === c.id ? 'active' : ''}" style="--cat-color:${c.color};--cat-soft:${c.soft}" data-category="${c.id}" aria-pressed="${state.category === c.id}">${icon(c.icon, 18)}<span class="hub-main"><b>${c.name}</b></span><span class="hub-count">${count}</span></button>`;
   }).join('') + '</div>';
@@ -160,11 +174,13 @@ function libraryCard(item) {
   const video = item.video ? '<a class="card-play" href="' + esc(item.video.url) + '" target="_blank" rel="noopener" aria-label="播放视频">' + icon('play', 15) + '<span>看视频</span></a>' : '';
   const id = esc(item.id);
   const learned = isRecitation(item) && state.memorized.has(item.id);
+  const compact = item.sourceType === 'extra-handbook';
+  const attribution = [item.dynasty, item.author].filter(Boolean).join(' · ');
   return `<article class="library-card${item.scopeType !== 'extra' ? ' textbook-preview' : ''}" style="--cat-color:${c.color}" data-open="${id}">
-    <div class="library-card-top"><div class="library-kicker"><span class="cat-dot"></span>${esc(item.categoryName)}</div>${examBadge(item)}</div>
+    <div class="library-card-top"><div class="library-kicker"><span class="cat-dot"></span>${esc(item.categoryName)}</div>${item.extraGroup ? `<span class="extra-group-tag">${esc(item.extraGroup)}</span>` : examBadge(item)}</div>
     <h3><a href="#read/${encodeURIComponent(item.id)}">${esc(item.title)}</a></h3>
-    <p class="library-author">${item.handout ? esc([item.dynasty, item.author, item.range].filter(Boolean).join(' · ')) : item.range ? `${esc(item.gradeLabel)} · 第 ${item.page} 页 · ${esc(item.range)}` : `${esc(item.dynasty)} · ${esc(item.author)}`}</p>
-    <p class="library-excerpt">${esc(item.excerpt)}</p>
+    ${compact ? (item.handbookSource ? `<p class="library-author">${esc(item.handbookSource)}</p>` : '') : `<p class="library-author">${item.handout ? esc([attribution, item.range].filter(Boolean).join(' · ')) : item.range ? `${esc(item.gradeLabel)} · 第 ${item.page} 页 · ${esc(item.range)}` : esc(attribution)}</p>`}
+    <p class="library-excerpt${item.handbookNumber ? ' extra-meaning-preview' : ''}">${esc(item.handbookMeaning || item.excerpt)}</p>
     <div class="library-footer"><div class="card-metadata"><span class="grade-pill">${esc(item.gradeLabel)}</span>${item.optional ? '<span class="learning-badge optional-badge">选背／待核对</span>' : ''}${isRecitation(item) ? `<span class="learning-badge ${learned ? 'memorized-badge' : 'study-badge'}">${learned ? '已背' : item.optional ? '未背' : '必背'}</span>` : ''}</div>
     <div class="library-actions">${video}<button class="card-fav ${favorite ? 'active' : ''}" data-fav="${id}" aria-pressed="${favorite}" aria-label="收藏">${icon('heart', 17)}</button></div></div>
   </article>`;
@@ -172,7 +188,17 @@ function libraryCard(item) {
 function libraryResults(list) {
   if (!list.length && state.view === 'home' && state.scope === 'recitation' && state.memorizedFilter === 'done') return '<div class="empty-state"><h3>当前筛选下还没有已背篇目</h3><button class="btn" data-memorized-filter="todo">去看未背</button></div>';
   if (!list.length && state.view === 'home' && state.scope === 'recitation' && state.memorizedFilter === 'todo' && filteredItems(true).length) return '<div class="empty-state"><h3>这里的篇目都背会了</h3><button class="btn" data-go="progress">查看背诵榜</button></div>';
-  return list.length ? list.map(libraryCard).join('') : '<div class="empty-state"><h3>没有找到内容</h3><button class="btn" data-reset-filters>清除筛选</button></div>';
+  if (!list.length) return '<div class="empty-state"><h3>没有找到内容</h3><button class="btn" data-reset-filters>清除筛选</button></div>';
+  if (state.scope !== 'extra') return list.map(libraryCard).join('');
+  let previous = '';
+  return list.map(item => {
+    const showCategory = state.category === 'all';
+    const showGroup = !showCategory && state.extraGroup === 'all' && item.extraGroup;
+    const section = showCategory ? item.categoryName : showGroup ? item.extraGroup : '';
+    const heading = section && section !== previous ? `<h${showCategory ? 2 : 3} class="extra-section-heading">${esc(section)}</h${showCategory ? 2 : 3}>` : '';
+    previous = section;
+    return heading + libraryCard(item);
+  }).join('');
 }
 function memorizedFilters() {
   if (state.scope !== 'recitation') return '';
@@ -189,7 +215,7 @@ function homeView() {
   const showGrade = state.scope !== 'extra';
   const progress = state.scope === 'recitation'
     ? `<span class="recitation-progress">已背 ${recitationItems.filter(item => !item.optional && state.memorized.has(item.id)).length} / ${recitationItems.filter(item => !item.optional).length} 篇必背</span>` : '';
-  return `<main class="page-enter mobile-page library-page">${topbar()}${topSearch()}
+  return `<main class="page-enter mobile-page library-page${state.scope === 'extra' ? ' extra-library' : ''}">${topbar()}${topSearch()}
     <div class="library-layout">
       <aside class="library-sidebar" aria-label="篇目筛选">
         ${sourceTabs()}
@@ -204,6 +230,7 @@ function homeView() {
       </aside>
       <section class="library-content" aria-labelledby="library-heading">
         <header class="library-heading"><div><h1 id="library-heading">${title}</h1>${progress}</div><span id="result-count" aria-live="polite">${current.length} 项</span></header>
+        ${extraGroupFilters()}
         ${state.scope === 'recitation' ? `<div class="recitation-filters" role="group" aria-label="背诵状态">${memorizedFilters()}</div>` : ''}
         <div class="mobile-search"><div class="search-input-wrap">${icon('search', 18)}<input class="search-input" id="inline-search" value="${esc(state.keyword)}" placeholder="在当前内容中搜索" aria-label="在当前内容中搜索"><button class="clear-search" data-clear-search aria-label="清空搜索">${icon('close', 14)}</button></div></div>
         <div class="mobile-list" id="library-list">${libraryResults(current)}</div>
@@ -397,8 +424,24 @@ function textbookLessonView(item) {
       </div>
     </div></article></main>${nav()}`;
 }
+function extraHandbookView(item) {
+  const favorite = state.favorites.has(item.id);
+  const related = itemById[item.relatedId];
+  const example = item.category === 'idiom' && item.sourceType !== 'extra-handbook' ? item.meaning : '';
+  return `<main class="page-enter detail-page mobile-page handbook-page">${topbar()}
+    <div class="breadcrumb"><button data-go="home">首页</button><span>/</span><span>课外拓展</span><span>/</span><span>${esc(item.categoryName)}</span></div>
+    <article class="reader-article"><header class="reader-header">
+      <div class="reader-title-line"><span class="reader-category">${esc(item.categoryName)}</span><button class="icon-btn${favorite ? ' active' : ''}" data-fav="${esc(item.id)}" aria-label="收藏" aria-pressed="${favorite}">${icon('heart', 21)}</button></div>
+      <h1>${esc(item.title)}</h1><div class="reader-meta"><span class="extra-group-tag">${esc(item.extraGroup)}</span><span>手册第 ${item.handbookNumber} 条</span>${item.handbookSource ? `<span class="handbook-source">${esc(item.handbookSource)}</span>` : ''}</div>
+    </header><div class="reader-text">${meaningBlock({...item, sourceType: 'extra-handbook', meaning: item.handbookMeaning})}
+      ${example ? `<section class="reader-meaning reader-inline-meaning"><div class="reader-section-head"><h2>例句</h2><button class="inline-audio-button" data-speak="meaning" id="meaning-speak-btn" data-audio-label="读例句">${icon('volume', 16)} 读例句</button></div><audio id="meaning-audio" preload="none" playsinline src="audio/${encodeURIComponent(item.id)}-meaning.mp3"></audio><p>${esc(example)}</p></section>
+      <details class="lesson-disclosure"><summary>原有释义与朗读</summary><p>${esc(item.excerpt)}</p><audio id="reader-audio" preload="none" playsinline src="audio/${encodeURIComponent(item.id)}.mp3"></audio><button class="inline-audio-button" data-speak="text" id="speak-btn" data-audio-label="读释义">${icon('volume', 16)} 读释义</button></details>` : ''}
+      ${related ? `<p class="handbook-related"><a href="#read/${encodeURIComponent(related.id)}" data-open="${esc(related.id)}">${icon('book', 17)} 阅读原篇：${esc(related.title)}${icon('chevron', 15)}</a></p>` : ''}
+    </div></article></main>${nav()}`;
+}
 function detailView() {
   const item = itemById[state.itemId]; if (!item) return homeView();
+  if (item.handbookNumber) return extraHandbookView(item);
   if (item.handout) return handoutView(item);
   if (isTextbookLesson(item)) return textbookLessonView(item);
   const pairs = splitPairs(item), favorite = state.favorites.has(item.id);
@@ -445,7 +488,8 @@ function searchView() {
       <form class="big-search" id="search-form">${icon('search', 21)}<input id="search-main" value="${esc(state.keyword)}" placeholder="搜索篇名、作者或正文" aria-label="搜索篇名、作者或正文"><button class="search-submit">查询</button></form>
       <div class="mobile-filters search-filter-panel">
         <div class="mobile-filter-row"><span>范围</span><div class="quick-chips">${scopes.map(scope => `<button data-scope="${scope}" class="quick-chip ${state.scope === scope ? 'active' : ''}" aria-pressed="${state.scope === scope}">${scopeName(scope) || '全部'}</button>`).join('')}</div></div>
-        <div class="mobile-filter-row"><span>分类</span><div class="quick-chips">${[{ id: 'all', name: '全部' }, ...categories.filter(category => scopePool().some(item => item.category === category.id))].map(category => `<button data-category="${category.id}" class="quick-chip ${state.category === category.id ? 'active' : ''}" aria-pressed="${state.category === category.id}">${category.name}</button>`).join('')}</div></div>
+        <div class="mobile-filter-row"><span>分类</span><div class="quick-chips">${[{ id: 'all', name: '全部' }, ...availableCategories()].map(category => `<button data-category="${category.id}" class="quick-chip ${state.category === category.id ? 'active' : ''}" aria-pressed="${state.category === category.id}">${category.name}</button>`).join('')}</div></div>
+        ${extraGroupFilters()}
         ${state.scope !== 'extra' ? `<div class="mobile-filter-row"><span>年级</span>${gradeChips()}</div><div class="mobile-filter-row"><span>册次</span>${volumeChips()}</div>` : ''}
         <div class="filter-toggles">${state.scope !== 'extra' ? `<button class="exam-filter ${state.examOnly ? 'active' : ''}" data-exam-only aria-pressed="${state.examOnly}">${icon('star', 15)} 只看考点</button>` : ''}<button class="video-filter ${state.videoOnly ? 'active' : ''}" data-video-only aria-pressed="${state.videoOnly}">${icon('play', 15)} 只看有视频</button></div>
       </div>
@@ -506,7 +550,7 @@ function route() {
 document.addEventListener('click', event => {
   if (event.target.closest('.card-play, .video-card') || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
 
-  const el = event.target.closest('[data-go],[data-grade],[data-category],[data-volume],[data-scope],[data-fav],[data-open],[data-clear-search],[data-reset-filters],[data-speak],[data-video-only],[data-exam-only],[data-history-remove],[data-history-clear],[data-history-undo],[data-reset-grade],[data-favorite-remove],[data-favorites-clear],[data-jump-exam],[data-recall],[data-memorized],[data-remove-personal-text],[data-memorized-filter],[data-progress-grade]');
+  const el = event.target.closest('[data-go],[data-grade],[data-category],[data-extra-group],[data-volume],[data-scope],[data-fav],[data-open],[data-clear-search],[data-reset-filters],[data-speak],[data-video-only],[data-exam-only],[data-history-remove],[data-history-clear],[data-history-undo],[data-reset-grade],[data-favorite-remove],[data-favorites-clear],[data-jump-exam],[data-recall],[data-memorized],[data-remove-personal-text],[data-memorized-filter],[data-progress-grade]');
   if (!el) return;
   if ('progressGrade' in el.dataset) {
     state.progressGrade = el.dataset.progressGrade;
@@ -548,13 +592,14 @@ document.addEventListener('click', event => {
   if (el.dataset.grade !== undefined) return updateFilter({ grade: el.dataset.grade }, el);
   if (el.dataset.category !== undefined) return updateFilter({ category: el.dataset.category,
     ...(el.dataset.category === 'text-recitation' ? { examOnly: false, videoOnly: false } : {}) }, el);
+  if (el.dataset.extraGroup !== undefined) return updateFilter({ extraGroup: el.dataset.extraGroup }, el);
   if (el.dataset.volume !== undefined) return updateFilter({ volume: el.dataset.volume }, el);
   if (el.dataset.scope !== undefined) return updateFilter({ scope: el.dataset.scope }, el);
   if (el.dataset.memorizedFilter !== undefined) return updateFilter({ memorizedFilter: el.dataset.memorizedFilter }, el);
   if (el.dataset.videoOnly !== undefined) return updateFilter({ videoOnly: !state.videoOnly }, el);
   if (el.dataset.examOnly !== undefined) return updateFilter({ examOnly: !state.examOnly }, el);
   if (el.dataset.clearSearch !== undefined) { updateFilter({ keyword: '' }); return app.querySelector('#inline-search')?.focus({ preventScroll: true }); }
-  if (el.dataset.resetFilters !== undefined) { Object.assign(state, { category:'all', grade:'all', volume:'all', keyword:'', videoOnly:false, examOnly:false, memorizedFilter:'all' }); savePrefs(); return render(); }
+  if (el.dataset.resetFilters !== undefined) { Object.assign(state, { category:'all', grade:'all', volume:'all', keyword:'', videoOnly:false, examOnly:false, memorizedFilter:'all', extraGroup:'all' }); savePrefs(); return render(); }
   if (el.dataset.speak) return playAudio(el.dataset.speak);
   if (el.dataset.go) {
     event.preventDefault();
@@ -590,7 +635,7 @@ document.addEventListener('submit', event => {
     const keyword = app.querySelector('#top-search-input').value.trim();
     if (!keyword) return;
     state.topQuery = '';
-    Object.assign(state, { scope: 'all', grade: 'all', volume: 'all', category: 'all', examOnly: false, videoOnly: false, keyword });
+    Object.assign(state, { scope: 'all', grade: 'all', volume: 'all', category: 'all', examOnly: false, videoOnly: false, extraGroup: 'all', keyword });
     history.pushState(null, '', '#search');
     route();
     window.scrollTo({ top: 0, behavior: 'instant' });
