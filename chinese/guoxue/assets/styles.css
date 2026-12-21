@@ -475,11 +475,16 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 700; }
 .progress-summary dd b { color: var(--board-ink); font-size: clamp(24px, 5vw, 34px); font-weight: 750; }
 .progress-semester dd b { color: var(--board-rust); }
 .progress-summary dd, .progress-grades b, .progress-number { font-variant-numeric: tabular-nums; }
-.progress-grades { display: flex; flex-wrap: wrap; gap: 7px; margin: 0 0 18px; }
+.progress-filters { display: grid; gap: 10px; margin: 0 0 18px; padding: 12px; border: 1px solid var(--board-stroke); border-radius: 16px; background: var(--board-surface); }
+.progress-filter-group { display: grid; grid-template-columns: 38px minmax(0, 1fr); align-items: start; gap: 8px; }
+.progress-filter-group > span { padding-top: 10px; color: var(--board-muted); font-size: 13px; font-weight: 650; }
+.progress-grades { display: flex; flex-wrap: wrap; gap: 7px; min-width: 0; }
 .progress-grades .segment { background: var(--board-surface); color: var(--board-muted); border: 1px solid var(--board-stroke); border-radius: 14px; padding-inline: 12px; transition: background-color .16s, border-color .16s; }
 .progress-grades .segment.active { color: #733723; background: #f2d3c4; border-color: #c8927e; }
 .progress-grades .segment:not(.active):hover { border-color: #c8927e; color: var(--board-rust); }
 .progress-grades b { margin-inline-start: 3px; font-size: 12px; }
+.progress-grades .segment { min-height: 40px; padding-inline: 10px; }
+@media (max-width: 390px) { .progress-summary { grid-template-columns: repeat(3, minmax(0, 1fr)); } .progress-filter-group { grid-template-columns: 1fr; gap: 3px; } .progress-filter-group > span { padding-top: 0; } }
 .progress-list-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; margin: 0 2px 7px; }
 .progress-list-heading h2 { margin: 0; font-family: var(--serif); font-size: 19px; color: var(--board-ink); }
 .progress-list-heading span { color: var(--board-muted); font-size: 12px; }
@@ -503,6 +508,8 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 700; }
   .progress-list a { padding-inline: 18px; }
   .progress-heading { padding-inline: 4px; padding-bottom: 22px; }
   .progress-list { padding-inline: 8px; }
+  .progress-filters { grid-template-columns: minmax(0, 1.5fr) minmax(190px, 1fr); align-items: start; gap: 16px; }
+  .progress-filter-group { grid-template-columns: 1fr; gap: 4px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }

@@ -13,7 +13,7 @@ const save = (key, value) => { try { localStorage.setItem(key, JSON.stringify(va
 const savedPrefs = load(KEYS.prefs, {});
 const state = {
   view: 'home', category: 'all', grade: 'all', volume: 'all', scope: 'textbook', keyword: '', extraTheme: 'all', extraTone: 'all',
-  topQuery: '', videoOnly: false, examOnly: false, memorizedFilter: 'all', progressGrade: 'all', itemId: null, toastTimer: null, recalling: false,
+  topQuery: '', videoOnly: false, examOnly: false, memorizedFilter: 'all', progressGrade: 'all', progressVolume: 'all', itemId: null, toastTimer: null, recalling: false,
   favorites: new Set(load(KEYS.favorites, [])), read: new Set(load(KEYS.read, [])), history: load(KEYS.history, []), historyUndo: null,
   ...savedPrefs,
   ...restoreRecitation(load(KEYS.memorized, []), load(KEYS.completedAt, {}), reciteAliases),
@@ -36,7 +36,7 @@ const matchesCategory = (item, category) => item.category === category;
 const scopeName = scope => ({ textbook: '教材内容', recitation: '课本必背', extra: '课外拓展' })[scope];
 
 function savePrefs() {
-  save(KEYS.prefs, { category: state.category, grade: state.grade, volume: state.volume, scope: state.scope, videoOnly: state.videoOnly, examOnly: state.examOnly, memorizedFilter: state.memorizedFilter, extraTheme: state.extraTheme, extraTone: state.extraTone });
+  save(KEYS.prefs, { category: state.category, grade: state.grade, volume: state.volume, scope: state.scope, videoOnly: state.videoOnly, examOnly: state.examOnly, memorizedFilter: state.memorizedFilter, progressGrade: state.progressGrade, progressVolume: state.progressVolume, extraTheme: state.extraTheme, extraTone: state.extraTone });
 }
 function toast(message, iconName = 'check') {
   const el = document.querySelector('#toast'); if (!el) return;
@@ -296,31 +296,53 @@ function savePersonalText(text) {
 }
 
 function progressView() {
-  const entries = completedRecitations(items, state.memorized, state.completedAt);
-  const gradeCounts = new Map();
-  for (const {item} of entries) gradeCounts.set(item.grade, (gradeCounts.get(item.grade) || 0) + 1);
-  if (state.progressGrade !== 'all' && !gradeCounts.has(Number(state.progressGrade))) state.progressGrade = 'all';
-  const shown = state.progressGrade === 'all' ? entries : entries.filter(({item}) => String(item.grade) === state.progressGrade);
-  const filters = [['all', '全部', entries.length], ...grades.filter(g => gradeCounts.has(g.grade)).map(g => [String(g.grade), g.label, gradeCounts.get(g.grade)])];
-  const semester = recitationSemester(entries);
-  const remaining = remainingSemesterRecitations(recitationItems, state.memorized, semester.volume);
-  const currentGrade = grades.find(g => String(g.grade) === state.progressGrade)?.label || '全部年级';
+  // The leaderboard is limited to the 219 textbook memorization items, including optional items already marked.
+  const entries = completedRecitations(recitationItems, state.memorized, state.completedAt);
+  const gradeValue = grades.some(grade => String(grade.grade) === state.progressGrade) ? state.progressGrade : 'all';
+  const volumeValue = ['all', '上', '下'].includes(state.progressVolume) ? state.progressVolume : 'all';
+  state.progressGrade = gradeValue;
+  state.progressVolume = volumeValue;
+  const matchesSelection = ({item}) => (gradeValue === 'all' || String(item.grade) === gradeValue) &&
+    (volumeValue === 'all' || item.volume === volumeValue);
+  const shown = entries.filter(matchesSelection);
+  const semester = recitationSemester([]);
+  const semesterDone = shown.filter(({item, stamp}) => {
+    const day = completionDay(stamp);
+    return item.volume === semester.volume && day >= semester.start && day <= recitationDay();
+  }).length;
+  const semesterItems = recitationItems.filter(item => item.volume === semester.volume &&
+    (gradeValue === 'all' || String(item.grade) === gradeValue));
+  const remaining = volumeValue === 'all' || volumeValue === semester.volume
+    ? remainingSemesterRecitations(semesterItems, state.memorized, semester.volume) : 0;
+  const gradeLabel = grades.find(grade => String(grade.grade) === gradeValue)?.label || '全部年级';
+  const volumeLabel = volumeValue === 'all' ? '全册' : `${volumeValue}册`;
+  const displayScope = `${gradeLabel} · ${volumeLabel}`;
+  const gradeFilters = [['all', '全部年级', entries.length], ...grades.map(grade => [String(grade.grade), grade.label,
+    entries.filter(({item}) => item.grade === grade.grade).length])];
+  const volumeFilters = [['all', '全册', entries.filter(matchesGrade).length],
+    ['上', '上册', entries.filter(({item}) => item.volume === '上' && (gradeValue === 'all' || String(item.grade) === gradeValue)).length],
+    ['下', '下册', entries.filter(({item}) => item.volume === '下' && (gradeValue === 'all' || String(item.grade) === gradeValue)).length]];
+  function matchesGrade({item}) { return gradeValue === 'all' || String(item.grade) === gradeValue; }
   return `<main class="page-enter mobile-page progress-page">${topbar()}
     <section class="progress-hero" aria-labelledby="progress-title">
-      <header class="progress-heading"><div><span class="progress-term">${semester.year} 年${semester.season}</span><h1 id="progress-title">背诵榜</h1></div><div class="progress-emblem">${icon('trophy', 32)}</div></header>
-      <dl class="progress-summary" aria-label="背诵数据汇总">
-        <div><dt>累计已背</dt><dd><b>${entries.length}</b><span>篇</span></dd></div>
-        <div class="progress-semester" title="从 ${semester.start} 统计至今天"><dt>本学期已背</dt><dd><b>${semester.count}</b><span>篇</span></dd></div>
-        <div class="progress-remaining" title="各年级${semester.volume}册未标为已背的必背篇目，不含选背"><dt>本学期未背</dt><dd><b>${remaining}</b><span>篇</span></dd></div>
+      <header class="progress-heading"><div><span class="progress-term">${semester.year} 年${semester.season} · ${semester.volume}册</span><h1 id="progress-title">背诵榜</h1></div><div class="progress-emblem">${icon('trophy', 32)}</div></header>
+      <dl class="progress-summary" aria-label="${esc(displayScope)}背诵数据汇总">
+        <div title="${esc(displayScope)}已标记背诵总数"><dt>累计已背</dt><dd><b>${shown.length}</b><span>篇</span></dd></div>
+        <div class="progress-semester" title="${esc(displayScope)}中，本学期已背的${semester.volume}册篇目；从 ${semester.start} 统计至今天"><dt>本学期已背</dt><dd><b>${semesterDone}</b><span>篇</span></dd></div>
+        <div class="progress-remaining" title="${esc(displayScope)}中，本学期未标记的必背篇目，不含选背"><dt>本学期未背</dt><dd><b>${remaining}</b><span>篇</span></dd></div>
       </dl>
     </section>
-    ${entries.length ? `<div class="progress-grades" role="group" aria-label="已背年级">${filters.map(([id, label, count]) =>
-      `<button class="segment${state.progressGrade === id ? ' active' : ''}" data-progress-grade="${id}" aria-pressed="${state.progressGrade === id}">${label} <b>${count}</b></button>`).join('')}</div>
-    <div class="progress-list-heading"><h2>${currentGrade}</h2><span aria-live="polite">${shown.length} 篇 · 最新在前</span></div>
-    <ol class="progress-list" aria-label="已背篇目">${shown.map(({item, stamp}, index) => {
+    ${entries.length ? `<section class="progress-filters" aria-label="筛选已背篇目">
+      <div class="progress-filter-group" role="group" aria-label="按年级筛选"><span>年级</span><div class="progress-grades">${gradeFilters.map(([id, label, count]) =>
+        `<button class="segment${gradeValue === id ? ' active' : ''}" data-progress-grade="${id}" aria-pressed="${gradeValue === id}">${label} <b>${count}</b></button>`).join('')}</div></div>
+      <div class="progress-filter-group" role="group" aria-label="按册次筛选"><span>册次</span><div class="progress-grades">${volumeFilters.map(([id, label, count]) =>
+        `<button class="segment${volumeValue === id ? ' active' : ''}" data-progress-volume="${id}" aria-pressed="${volumeValue === id}">${label} <b>${count}</b></button>`).join('')}</div></div>
+    </section>` : ''}
+    <div class="progress-list-heading"><h2>${esc(displayScope)}</h2><span aria-live="polite">${shown.length} 篇 · 最新在前</span></div>
+    ${shown.length ? `<ol class="progress-list" aria-label="已背篇目">${shown.map(({item, stamp}, index) => {
       const day = completionDay(stamp);
       return `<li><a href="#read/${encodeURIComponent(item.id)}" data-open="${esc(item.id)}"><span class="progress-number" aria-hidden="true">${String(index + 1).padStart(2, '0')}</span><div><strong>${esc(item.title)}</strong><small>${esc(item.gradeLabel)}</small></div>${day ? `<time datetime="${esc(day)}">${esc(day)}</time>` : '<span class="progress-undated">日期未记录</span>'}${icon('chevron', 16)}</a></li>`;
-    }).join('')}</ol>` : '<div class="progress-empty">还没有已背篇目</div>'}
+    }).join('')}</ol>` : `<div class="progress-empty">${entries.length ? `${esc(displayScope)}暂无已背篇目` : '还没有已背篇目'}</div>`}
   </main>${nav()}`;
 }
 
@@ -571,12 +593,20 @@ function route() {
 document.addEventListener('click', event => {
   if (event.target.closest('.card-play, .video-card') || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
 
-  const el = event.target.closest('[data-go],[data-grade],[data-category],[data-extra-theme],[data-extra-tone],[data-volume],[data-scope],[data-fav],[data-open],[data-clear-search],[data-reset-filters],[data-speak],[data-video-only],[data-exam-only],[data-history-remove],[data-history-clear],[data-history-undo],[data-reset-grade],[data-favorite-remove],[data-favorites-clear],[data-jump-exam],[data-recall],[data-memorized],[data-remove-personal-text],[data-memorized-filter],[data-progress-grade]');
+  const el = event.target.closest('[data-go],[data-grade],[data-category],[data-extra-theme],[data-extra-tone],[data-volume],[data-scope],[data-fav],[data-open],[data-clear-search],[data-reset-filters],[data-speak],[data-video-only],[data-exam-only],[data-history-remove],[data-history-clear],[data-history-undo],[data-reset-grade],[data-favorite-remove],[data-favorites-clear],[data-jump-exam],[data-recall],[data-memorized],[data-remove-personal-text],[data-memorized-filter],[data-progress-grade],[data-progress-volume]');
   if (!el) return;
   if ('progressGrade' in el.dataset) {
     state.progressGrade = el.dataset.progressGrade;
+    savePrefs();
     render();
     app.querySelector('[data-progress-grade][aria-pressed="true"]')?.focus({ preventScroll: true });
+    return;
+  }
+  if ('progressVolume' in el.dataset) {
+    state.progressVolume = el.dataset.progressVolume;
+    savePrefs();
+    render();
+    app.querySelector('[data-progress-volume][aria-pressed="true"]')?.focus({ preventScroll: true });
     return;
   }
   if ('removePersonalText' in el.dataset) return savePersonalText('');
