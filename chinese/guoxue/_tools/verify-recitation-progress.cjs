@@ -8,7 +8,7 @@ const widths = process.argv.length > 3 ? process.argv.slice(3).map(Number) : [32
 
 async function auditData() {
   const {handoutItems,items,lessonItems,extraItems,reciteAliases} = await import('../assets/data.js');
-  const {restoreRecitation,completedRecitations,completionDay,recitationSemester,remainingSemesterRecitations} = await import('../assets/recitation-progress.js');
+  const {restoreRecitation,completedRecitations,completionDay,recitationSemester,currentRecitationTerm,recitationTerm,remainingSemesterRecitations} = await import('../assets/recitation-progress.js');
   assert.equal(items.length, new Set(items.map(i=>i.id)).size);
   assert.equal(lessonItems.length,171);
   assert.equal(extraItems.length,453);
@@ -43,10 +43,16 @@ async function auditData() {
   assert.equal(remainingSemesterRecitations(required,new Set(['old']),'上'),1);
   assert.equal(remainingSemesterRecitations(required,new Set(),'下'),1);
   const samples = ['2026-07-31','2026-08-01','2026-11-18','2027-01-31','2027-02-01',''].map(stamp => ({stamp}));
-  assert.deepEqual(recitationSemester(samples, new Date(2026,7,1)),{year:2026,season:'春季',volume:'下',start:'2026-02-01',count:2});
-  assert.deepEqual(recitationSemester(samples, new Date(2027,0,31)),{year:2026,season:'秋季',volume:'上',start:'2026-09-01',count:2});
-  assert.deepEqual(recitationSemester(samples, new Date(2027,1,1)),{year:2027,season:'春季',volume:'下',start:'2027-02-01',count:1});
-  assert.deepEqual(recitationSemester(samples, new Date(2026,6,31)),{year:2026,season:'春季',volume:'下',start:'2026-02-01',count:1});
+  assert.deepEqual(recitationTerm(2026,'上'),{id:'2026-upper',schoolYear:2026,volume:'上',start:'2026-09-01',end:'2027-01-31',label:'2026—2027学年上学期'});
+  assert.deepEqual(recitationTerm(2026,'下'),{id:'2026-lower',schoolYear:2026,volume:'下',start:'2027-03-01',end:'2027-07-31',label:'2026—2027学年下学期'});
+  assert.equal(currentRecitationTerm(new Date(2026,8,1)).volume,'上');
+  assert.equal(currentRecitationTerm(new Date(2027,0,31)).volume,'上');
+  assert.equal(currentRecitationTerm(new Date(2027,1,1)).volume,'下');
+  assert.equal(currentRecitationTerm(new Date(2027,2,1)).volume,'下');
+  assert.equal(currentRecitationTerm(new Date(2027,7,31)).volume,'下');
+  assert.equal(currentRecitationTerm(new Date(2027,8,1)).volume,'上');
+  assert.equal(recitationSemester(samples,new Date(2027,0,31)).count,2);
+  assert.equal(recitationSemester(samples,new Date(2027,2,1)).count,0);
 }
 
 async function run() {
@@ -123,12 +129,12 @@ async function run() {
         assert.match(await text('[data-progress-grade="1"]'),/一年级 1/);
         assert.equal(await text('.progress-number'),'01');
         assert.ok(await page.$('.progress-emblem svg'));
-        assert.equal(await text('.progress-semester dt'),'本学期已背');
+        assert.equal(await text('.progress-semester dt'),'当前学期已背诵');
         assert.equal(await text('.progress-semester b'),'1');
-        assert.deepEqual(await page.$$eval('.progress-summary dt',els=>els.map(el=>el.textContent)),['累计已背','本学期已背','本学期未背']);
+        assert.deepEqual(await page.$$eval('.progress-summary dt',els=>els.map(el=>el.textContent)),['全部累计背诵','当前学期已背诵','当前学期未背诵']);
         assert.equal(await text('.topbar .back-home'),'返回首页');
-        const month = await page.evaluate(()=>new Date().getMonth()+1);
-        const volume = month>=2 && month<=7 ? '下' : '上';
+        const {currentRecitationTerm}=await import('../assets/recitation-progress.js');
+        const volume = currentRecitationTerm().volume;
         const totalRequired = handoutItems.filter(i=>i.volume===volume && !i.optional).length;
         assert.equal(Number(await text('.progress-remaining b')),totalRequired-Number(volume==='上'));
         assert.equal(await page.$('.progress-summary time'),null);
@@ -136,7 +142,15 @@ async function run() {
         assert.match(await page.$eval(progress+' path',el=>el.getAttribute('d')),/^M7 4h10/);
         assert.equal(await text('.progress-list time'),day);
         assert.equal(await overflow(),false);
-        assert.equal(await count('.progress-page input, .grade-rank'),0);
+        assert.equal(await page.$('#progress-term'),null);
+        const topStats=await page.$$eval('.progress-summary dd b',els=>els.map(e=>e.textContent));
+        await click('[data-progress-grade="3"]');
+        assert.deepEqual(await page.$$eval('.progress-summary dd b',els=>els.map(e=>e.textContent)),topStats);
+        await click('[data-progress-volume="下"]');
+        assert.deepEqual(await page.$$eval('.progress-summary dd b',els=>els.map(e=>e.textContent)),topStats);
+        assert.equal(await page.$eval('[data-progress-volume="下"]',e=>e.getAttribute('aria-pressed')),'true');
+        await click('[data-progress-grade="all"]');
+        await click('[data-progress-volume="all"]');
         if ([390,820].includes(width)) await page.screenshot({path:path.join(os.tmpdir(),`guoxue-warm-semester-${width}.png`)});
         await page.reload({waitUntil:'domcontentloaded',timeout:55000});
         assert.equal(await text('.progress-list strong'),'金木水火土');
@@ -162,7 +176,9 @@ async function run() {
           if(today.getFullYear()===2026 && today.getMonth()===10 && today.getDate()>=19) assert.equal(await text('.progress-semester b'),'2');
           assert.deepEqual(await page.$$eval('.progress-list strong', els=>els.slice(0,3).map(el=>el.textContent)),['咏鹅','燕子','金木水火土']);
           assert.match(await text('.progress-list li:last-child'),/日期未记录/);
+          const statsBeforeFilter=await page.$$eval('.progress-summary dd b',els=>els.map(e=>e.textContent));
           await click('[data-progress-grade="3"]');
+          assert.deepEqual(await page.$$eval('.progress-summary dd b',els=>els.map(e=>e.textContent)),statsBeforeFilter);
           assert.equal(await count('.progress-list li'),1);
           assert.equal(await text('.progress-number'),'01');
           assert.equal(await text('.progress-list strong'),'燕子');
@@ -187,4 +203,6 @@ async function run() {
   } finally { await browser.close(); }
 }
 run().catch(error=>{console.error(error);process.exitCode=1;});
+
+
 

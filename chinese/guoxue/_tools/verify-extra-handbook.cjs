@@ -97,6 +97,17 @@ async function run() {
         assert.match(page.url(),/#read\/idiom-extra-0$/);
         assert.match(await text('.handbook-page'),/做事之前已经有成熟的主意/);
         assert.match(await text('.handbook-page'),/他反复练习/);
+        assert.equal(await text('#handbook-original-speak'),'读原文');
+        assert.equal(await text('.handbook-original-text'),'胸有成竹');
+        await page.evaluate(() => {
+          window.__spoken = [];
+          Object.defineProperty(window, 'speechSynthesis', {configurable:true, value:{getVoices:()=>[], speak:u=>window.__spoken.push(u.text), cancel:()=>window.__spoken.push('cancel')}});
+        });
+        await click('#handbook-original-speak');
+        assert.match(await text('#handbook-original-speak'),/停止朗读/);
+        assert.deepEqual(await page.evaluate(()=>window.__spoken),['cancel','胸有成竹']);
+        await click('#handbook-original-speak');
+        assert.deepEqual(await page.evaluate(()=>window.__spoken),['cancel','胸有成竹','cancel']);
         await click('.handbook-page [data-fav="idiom-extra-0"]');
         await click('.bottom-nav [data-go="favorites"]');
         assert.match(await text('.favorite-card'),/胸有成竹/);

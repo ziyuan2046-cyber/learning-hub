@@ -3,7 +3,7 @@ import { icon } from './icons.js';
 import { glossary } from './glossary-data.js';
 import { isRecitation, examPoint } from './review-data.js';
 import { lessonStudy, publicLessonText, sharedLessonStudy } from './lesson-study.js';
-import { completionDay, recitationDay, restoreRecitation, completedRecitations, currentRecitationTerm, recitationTerm, recitationTermOptions, remainingSemesterRecitations } from './recitation-progress.js';
+import { completionDay, recitationDay, restoreRecitation, completedRecitations, currentRecitationTerm, remainingSemesterRecitations } from './recitation-progress.js';
 import { readerMeaning, distinctTexts, isTranslationLabel } from './reader-meaning.js';
 
 const app = document.querySelector('#app');
@@ -13,7 +13,7 @@ const save = (key, value) => { try { localStorage.setItem(key, JSON.stringify(va
 const savedPrefs = load(KEYS.prefs, {});
 const state = {
   view: 'home', category: 'all', grade: 'all', volume: 'all', scope: 'textbook', keyword: '', extraTheme: 'all', extraTone: 'all',
-  topQuery: '', videoOnly: false, examOnly: false, memorizedFilter: 'all', progressGrade: 'all', progressVolume: 'all', progressTerm: '', itemId: null, toastTimer: null, recalling: false,
+  topQuery: '', videoOnly: false, examOnly: false, memorizedFilter: 'all', progressGrade: 'all', progressVolume: 'all', itemId: null, toastTimer: null, recalling: false,
   favorites: new Set(load(KEYS.favorites, [])), read: new Set(load(KEYS.read, [])), history: load(KEYS.history, []), historyUndo: null,
   ...savedPrefs,
   ...restoreRecitation(load(KEYS.memorized, []), load(KEYS.completedAt, {}), reciteAliases),
@@ -36,7 +36,7 @@ const matchesCategory = (item, category) => item.category === category;
 const scopeName = scope => ({ textbook: '教材内容', recitation: '课本必背', extra: '课外拓展' })[scope];
 
 function savePrefs() {
-  save(KEYS.prefs, { category: state.category, grade: state.grade, volume: state.volume, scope: state.scope, videoOnly: state.videoOnly, examOnly: state.examOnly, memorizedFilter: state.memorizedFilter, progressGrade: state.progressGrade, progressVolume: state.progressVolume, progressTerm: state.progressTerm, extraTheme: state.extraTheme, extraTone: state.extraTone });
+  save(KEYS.prefs, { category: state.category, grade: state.grade, volume: state.volume, scope: state.scope, videoOnly: state.videoOnly, examOnly: state.examOnly, memorizedFilter: state.memorizedFilter, progressGrade: state.progressGrade, progressVolume: state.progressVolume, extraTheme: state.extraTheme, extraTone: state.extraTone });
 }
 function toast(message, iconName = 'check') {
   const el = document.querySelector('#toast'); if (!el) return;
@@ -297,10 +297,7 @@ function savePersonalText(text) {
 
 function progressView() {
   const entries = completedRecitations(recitationItems, state.memorized, state.completedAt);
-  const terms = recitationTermOptions();
-  const defaultTerm = currentRecitationTerm();
-  const term = terms.find(option => option.id === state.progressTerm) || defaultTerm;
-  state.progressTerm = term.id;
+  const term = currentRecitationTerm();
   const gradeValue = grades.some(grade => String(grade.grade) === state.progressGrade) ? state.progressGrade : 'all';
   const volumeValue = ['all', '上', '下'].includes(state.progressVolume) ? state.progressVolume : 'all';
   state.progressGrade = gradeValue;
@@ -313,7 +310,7 @@ function progressView() {
     const day = completionDay(stamp);
     return item.volume === term.volume && day >= term.start && day <= term.end && day <= today;
   }).length;
-  const termItems = recitationItems.filter(item => item.volume === term.volume);
+  const termItems = recitationItems.filter(item => item.volume === term.volume && !item.optional);
   const termRemaining = remainingSemesterRecitations(termItems, state.memorized, term.volume);
   const gradeFilters = [['all', '全部年级', entries.length], ...grades.map(grade => [String(grade.grade), grade.label,
     entries.filter(({item}) => item.grade === grade.grade).length])];
@@ -325,9 +322,7 @@ function progressView() {
   const displayScope = `${gradeLabel} · ${volumeLabel}`;
   return `<main class="page-enter mobile-page progress-page">${topbar()}
     <section class="progress-hero" aria-labelledby="progress-title">
-      <header class="progress-heading"><h1 id="progress-title">背诵榜</h1><div class="progress-emblem">${icon('trophy', 32)}</div></header>
-      <label class="progress-term-select"><span>统计学期</span><select id="progress-term" aria-label="选择统计学期">${terms.map(option =>
-        `<option value="${option.id}"${option.id === term.id ? ' selected' : ''}>${option.label} · ${option.start} 至 ${option.end}</option>`).join('')}</select></label>
+      <header class="progress-heading"><div><span class="progress-current-term">${term.label.replace(`${term.schoolYear}—${term.schoolYear + 1}学年`, '')}</span><h1 id="progress-title">背诵榜</h1></div><div class="progress-emblem">${icon('trophy', 32)}</div></header>
       <dl class="progress-summary" aria-label="背诵数据汇总">
         <div><dt>全部累计背诵</dt><dd><b>${entries.length}</b><span>篇</span></dd></div>
         <div class="progress-semester"><dt>当前学期已背诵</dt><dd><b>${termDone}</b><span>篇</span></dd></div>
@@ -478,7 +473,7 @@ function extraHandbookView(item) {
     <article class="reader-article"><header class="reader-header">
       <div class="reader-title-line"><span class="reader-category">${esc(item.categoryName)}</span><button class="icon-btn${favorite ? ' active' : ''}" data-fav="${esc(item.id)}" aria-label="收藏" aria-pressed="${favorite}">${icon('heart', 21)}</button></div>
       <h1>${esc(item.title)}</h1>${extraPinyin(item)}<div class="reader-meta">${extraBadges(item)}<span>手册第 ${item.handbookNumber} 条</span>${item.handbookSource ? `<span class="handbook-source">${esc(item.handbookSource)}</span>` : ''}</div>
-    </header><div class="reader-text">${meaningBlock({...item, sourceType: 'extra-handbook', meaning: item.handbookMeaning})}
+    </header><div class="reader-text"><div class="handbook-original-heading"><h2>原文</h2><button class="inline-audio-button" data-speak="handbook-original" id="handbook-original-speak">${icon('volume', 16)} 读原文</button></div><div class="handbook-original-text">${esc(item.title)}</div>${meaningBlock({...item, sourceType: 'extra-handbook', meaning: item.handbookMeaning})}
       ${example ? `<section class="reader-meaning reader-inline-meaning"><div class="reader-section-head"><h2>例句</h2><button class="inline-audio-button" data-speak="meaning" id="meaning-speak-btn" data-audio-label="读例句">${icon('volume', 16)} 读例句</button></div><audio id="meaning-audio" preload="none" playsinline src="audio/${encodeURIComponent(item.id)}-meaning.mp3"></audio><p>${esc(example)}</p></section>
       <details class="lesson-disclosure"><summary>原有释义与朗读</summary><p>${esc(item.excerpt)}</p><audio id="reader-audio" preload="none" playsinline src="audio/${encodeURIComponent(item.id)}.mp3"></audio><button class="inline-audio-button" data-speak="text" id="speak-btn" data-audio-label="读释义">${icon('volume', 16)} 读释义</button></details>` : ''}
       ${related ? `<p class="handbook-related"><a href="#read/${encodeURIComponent(related.id)}" data-open="${esc(related.id)}">${icon('book', 17)} 阅读原篇：${esc(related.title)}${icon('chevron', 15)}</a></p>` : ''}
@@ -504,6 +499,7 @@ function detailView() {
 }
 let currentAudio = null;
 function playAudio(kind) {
+  if (kind === 'handbook-original') return playHandbookOriginal();
   const meaning = kind === 'meaning';
   const player = document.querySelector(meaning ? '#meaning-audio' : '#reader-audio');
   const button = document.querySelector(meaning ? '#meaning-speak-btn' : '#speak-btn');
@@ -523,6 +519,41 @@ function playAudio(kind) {
   player.onpause = resetLabel;
   player.onended = resetLabel;
   player.onerror = () => { resetLabel(); toast('音频加载失败', 'volume'); };
+}
+
+let currentUtterance = null;
+function playHandbookOriginal() {
+  const button = document.querySelector('#handbook-original-speak');
+  const supported = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
+  if (!button || !supported) { toast('当前浏览器暂不支持原文朗读', 'volume'); return; }
+  const synthesis = window.speechSynthesis;
+  if (currentUtterance) {
+    synthesis.cancel();
+    currentUtterance = null;
+    button.innerHTML = icon('volume', 16) + ' 读原文';
+    button.classList.remove('playing');
+    return;
+  }
+  const text = app.querySelector('.handbook-original-text')?.textContent.trim();
+  if (!text) return;
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = 'zh-CN';
+  utterance.rate = 0.88;
+  const voice = synthesis.getVoices().find(item => /^zh(?:-|_)?(?:CN)?/i.test(item.lang) || /Chinese/i.test(item.lang));
+  if (voice) utterance.voice = voice;
+  const reset = () => {
+    if (currentUtterance !== utterance) return;
+    currentUtterance = null;
+    button.innerHTML = icon('volume', 16) + ' 读原文';
+    button.classList.remove('playing');
+  };
+  utterance.onend = reset;
+  utterance.onerror = reset;
+  currentUtterance = utterance;
+  synthesis.cancel();
+  synthesis.speak(utterance);
+  button.innerHTML = icon('volume', 16) + ' 停止朗读';
+  button.classList.add('playing');
 }
 
 function searchView() {
@@ -662,12 +693,6 @@ document.addEventListener('click', event => {
     route();
     window.scrollTo({ top: 0, behavior: 'instant' });
   }
-});
-document.addEventListener('change', event => {
-  if (event.target.id !== 'progress-term') return;
-  state.progressTerm = event.target.value;
-  savePrefs();
-  render();
 });
 document.addEventListener('input', event => {
   if (event.target.id === 'top-search-input') {
