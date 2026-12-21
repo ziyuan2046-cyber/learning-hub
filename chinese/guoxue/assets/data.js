@@ -25,9 +25,9 @@ export const categories = [
 ];
 
 export const extraCategoryOrder = ['xiehouyu', 'idiom', 'colloquial', 'proverb', 'maxim', 'quotation'];
-const tones = ['褒义', '贬义', '中性'];
-export const extraGroups = Object.fromEntries(extraCategoryOrder.map(category => [category,
-  extraCategoryOrder.indexOf(category) < 4 ? tones : [...new Set(extraHandbook.filter(row => row.category === category).map(row => row.group))],
+export const extraTones = ['褒义', '贬义', '中性'];
+export const extraThemes = Object.fromEntries(extraCategoryOrder.map(category => [category,
+  [...new Set(extraHandbook.filter(row => row.category === category).map(row => row.theme))],
 ]));
 
 const categoryById = Object.fromEntries(categories.map(c => [c.id, c]));
@@ -102,9 +102,10 @@ const fullTexts = catalog.filter(item => ['classical', 'poetry'].includes(item.c
   .map(item => [item, extraKey(item.excerpt)]);
 const merged = new Map();
 const additions = [];
-for (const row of extraHandbook) {
+for (const [index, row] of extraHandbook.entries()) {
   const existing = extraByTitle.get(`${row.category}:${extraKey(row.text)}`);
-  const metadata = { extraGroup: row.group, handbookNumber: row.number, handbookMeaning: row.meaning, handbookSource: row.source || '' };
+  const metadata = { extraTheme: row.theme, extraTone: row.tone || '', handbookNumber: row.number,
+    handbookOrder: index, handbookPinyin: row.pinyin, handbookMeaning: row.meaning, handbookSource: row.source || '' };
   if (existing) {
     merged.set(existing.id, {...existing, ...metadata});
     continue;
@@ -114,18 +115,25 @@ for (const row of extraHandbook) {
     meaning: row.meaning, sourceType: 'extra-handbook', sourceLabel: '小学生语文积累手册', relatedId: related?.id,
     ...metadata}, 4000 + row.number, true));
 }
-const existingIdiomTones = { '精益求精': '褒义', '别出心裁': '褒义', '水到渠成': '中性', '温故知新': '褒义',
-  '锲而不舍': '褒义', '手不释卷': '褒义', '饮水思源': '褒义' };
-export const items = [...catalog.map(item => merged.get(item.id) || (item.scopeType === 'extra' && item.category === 'idiom'
-  ? {...item, extraGroup: existingIdiomTones[item.title]} : item)), ...additions];
+// Older extracurricular idioms that are not in the handbook still use the same theme filters.
+const legacyIdiomLabels = {
+  '精益求精': ['学习与做事', '褒义'], '别出心裁': ['学习与做事', '褒义'], '水到渠成': ['学习与做事', '中性'],
+  '温故知新': ['学习与做事', '褒义'], '锲而不舍': ['学习与做事', '褒义'], '手不释卷': ['学习与做事', '褒义'],
+  '饮水思源': ['品质、交往与思考', '褒义'],
+};
+export const items = [...catalog.map(item => {
+  if (merged.has(item.id)) return merged.get(item.id);
+  const labels = item.scopeType === 'extra' && item.category === 'idiom' && legacyIdiomLabels[item.title];
+  return labels ? {...item, extraTheme: labels[0], extraTone: labels[1]} : item;
+}), ...additions];
 
 export const lessonItems = items.filter(i => i.scopeType === 'textbook');
 const extraOrder = (item) => {
   const position = extraCategoryOrder.indexOf(item.category);
-  return (position < 0 ? extraCategoryOrder.length : position) * 10000 + (extraGroups[item.category]?.indexOf(item.extraGroup) ?? 0) * 1000;
+  return (position < 0 ? extraCategoryOrder.length : position) * 10000 + (extraThemes[item.category]?.indexOf(item.extraTheme) ?? 0) * 1000;
 };
 export const extraItems = items.filter(i => i.scopeType === 'extra').sort((a, b) =>
-  extraOrder(a) - extraOrder(b) || (a.handbookNumber ?? Infinity) - (b.handbookNumber ?? Infinity) || a.order - b.order);
+  extraOrder(a) - extraOrder(b) || (a.handbookOrder ?? Infinity) - (b.handbookOrder ?? Infinity) || a.order - b.order);
 export const classicItems = items.filter(i => i.sourceType === 'classics');
 export const itemById = Object.fromEntries(items.map(i => [i.id, i]));
 
@@ -138,17 +146,22 @@ export function searchItems(list, options = {}) {
   const category = options.category || 'all';
   const volume = options.volume || 'all';
   const scope = options.scope || 'all';
-  const extraGroup = options.extraGroup || 'all';
+  const {extraTheme = 'all', extraTone = 'all'} = options;
   const query = String(options.keyword || '').trim().toLowerCase();
+  const plainPinyin = value => value.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replace(/[^a-z]/g, '');
+  const pinyinQuery = /^[\p{Script=Latin}\p{M}\s,.'’-]+$/u.test(query) ? plainPinyin(query) : '';
+  const normalizedQuery = extraKey(query);
   return list.filter(item => {
     if (scope !== 'all' && item.scopeType !== scope) return false;
     if (grade !== 'all' && item.grade !== Number(grade)) return false;
     if (category !== 'all' && item.category !== category) return false;
     if (volume !== 'all' && item.volume !== volume) return false;
-    if (extraGroup !== 'all' && item.extraGroup !== extraGroup) return false;
+    if (extraTheme !== 'all' && item.extraTheme !== extraTheme) return false;
+    if (extraTone !== 'all' && item.extraTone !== extraTone) return false;
     if (!query) return true;
     const haystack = [item.title, item.author, item.dynasty, item.excerpt, item.meaning, item.tags, item.sourceLabel, item.range, item.notes?.flat().join(' '),
-      item.extraGroup, item.handbookSource, item.handbookMeaning].filter(Boolean).join(' ').toLowerCase();
-    return haystack.includes(query) || Boolean(item.handbookNumber && extraKey(query) && extraKey(haystack).includes(extraKey(query)));
+      item.extraTheme, item.extraTone, item.handbookSource, item.handbookMeaning].filter(Boolean).join(' ').toLowerCase();
+    return haystack.includes(query) || Boolean(item.handbookNumber && normalizedQuery && extraKey(haystack).includes(normalizedQuery)) ||
+      Boolean(pinyinQuery && (item.handbookPinyin || item.extraTheme && item.pinyin) && plainPinyin(item.handbookPinyin || item.pinyin).includes(pinyinQuery));
   });
 }
