@@ -457,7 +457,8 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 700; }
 }
 .progress-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 4px 5px 15px; }
 .progress-heading h1 { margin: 4px 0 0; color: var(--board-ink); font: 700 clamp(30px, 5.4vw, 44px)/1.24 var(--serif); }
-.progress-term { color: var(--board-rust); font-size: 12px; font-weight: 650; letter-spacing: .06em; }
+.progress-term { display: block; color: var(--board-rust); font-size: 12px; font-weight: 650; letter-spacing: .035em; }
+.progress-date-range { display: block; margin-top: 5px; color: var(--board-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
 .progress-emblem {
   display: grid; place-items: center; flex: 0 0 auto;
   width: clamp(58px, 13vw, 84px); aspect-ratio: 1;

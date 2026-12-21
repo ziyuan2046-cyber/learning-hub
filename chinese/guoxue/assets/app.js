@@ -3,7 +3,7 @@ import { icon } from './icons.js';
 import { glossary } from './glossary-data.js';
 import { isRecitation, examPoint } from './review-data.js';
 import { lessonStudy, publicLessonText, sharedLessonStudy } from './lesson-study.js';
-import { completionDay, restoreRecitation, completedRecitations, recitationSemester, remainingSemesterRecitations } from './recitation-progress.js';
+import { completionDay, recitationDay, restoreRecitation, completedRecitations, recitationSemester, remainingSemesterRecitations } from './recitation-progress.js';
 import { readerMeaning, distinctTexts, isTranslationLabel } from './reader-meaning.js';
 
 const app = document.querySelector('#app');
@@ -306,9 +306,11 @@ function progressView() {
     (volumeValue === 'all' || item.volume === volumeValue);
   const shown = entries.filter(matchesSelection);
   const semester = recitationSemester([]);
+  const today = recitationDay();
+  const semesterEnd = semester.season === '春季' ? `${semester.year}-08-31` : `${semester.year + 1}-01-31`;
   const semesterDone = shown.filter(({item, stamp}) => {
     const day = completionDay(stamp);
-    return item.volume === semester.volume && day >= semester.start && day <= recitationDay();
+    return item.volume === semester.volume && day >= semester.start && day <= today;
   }).length;
   const semesterItems = recitationItems.filter(item => item.volume === semester.volume &&
     (gradeValue === 'all' || String(item.grade) === gradeValue));
@@ -325,11 +327,11 @@ function progressView() {
   function matchesGrade({item}) { return gradeValue === 'all' || String(item.grade) === gradeValue; }
   return `<main class="page-enter mobile-page progress-page">${topbar()}
     <section class="progress-hero" aria-labelledby="progress-title">
-      <header class="progress-heading"><div><span class="progress-term">${semester.year} 年${semester.season} · ${semester.volume}册</span><h1 id="progress-title">背诵榜</h1></div><div class="progress-emblem">${icon('trophy', 32)}</div></header>
+      <header class="progress-heading"><div><span class="progress-term">${semester.year} 学年${semester.season}学期 · 按月份估算</span><span class="progress-date-range">${semester.start} 至 ${semesterEnd} · 对应${semester.volume}册</span><h1 id="progress-title">背诵榜</h1></div><div class="progress-emblem">${icon('trophy', 32)}</div></header>
       <dl class="progress-summary" aria-label="${esc(displayScope)}背诵数据汇总">
         <div title="${esc(displayScope)}已标记背诵总数"><dt>累计已背</dt><dd><b>${shown.length}</b><span>篇</span></dd></div>
-        <div class="progress-semester" title="${esc(displayScope)}中，本学期已背的${semester.volume}册篇目；从 ${semester.start} 统计至今天"><dt>本学期已背</dt><dd><b>${semesterDone}</b><span>篇</span></dd></div>
-        <div class="progress-remaining" title="${esc(displayScope)}中，本学期未标记的必背篇目，不含选背"><dt>本学期未背</dt><dd><b>${remaining}</b><span>篇</span></dd></div>
+        <div class="progress-semester" title="${esc(displayScope)}中，按 ${semester.start} 至 ${semesterEnd} 估算的${semester.volume}册已背篇目"><dt>周期内已背</dt><dd><b>${semesterDone}</b><span>篇</span></dd></div>
+        <div class="progress-remaining" title="${esc(displayScope)}中，当前对应${semester.volume}册尚未标记的必背篇目，不含选背"><dt>本册必背未背</dt><dd><b>${remaining}</b><span>篇</span></dd></div>
       </dl>
     </section>
     ${entries.length ? `<section class="progress-filters" aria-label="筛选已背篇目">
@@ -697,3 +699,4 @@ document.addEventListener('submit', event => {
 });
 window.addEventListener('hashchange', route);
 route();
+
