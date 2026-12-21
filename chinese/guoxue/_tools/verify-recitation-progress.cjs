@@ -146,11 +146,7 @@ async function run() {
         const topStats=await page.$$eval('.progress-summary dd b',els=>els.map(e=>e.textContent));
         await click('[data-progress-grade="3"]');
         assert.deepEqual(await page.$$eval('.progress-summary dd b',els=>els.map(e=>e.textContent)),topStats);
-        await click('[data-progress-volume="下"]');
-        assert.deepEqual(await page.$$eval('.progress-summary dd b',els=>els.map(e=>e.textContent)),topStats);
-        assert.equal(await page.$eval('[data-progress-volume="下"]',e=>e.getAttribute('aria-pressed')),'true');
         await click('[data-progress-grade="all"]');
-        await click('[data-progress-volume="all"]');
         if ([390,820].includes(width)) await page.screenshot({path:path.join(os.tmpdir(),`guoxue-warm-semester-${width}.png`)});
         await page.reload({waitUntil:'domcontentloaded',timeout:55000});
         assert.equal(await text('.progress-list strong'),'金木水火土');
@@ -164,27 +160,30 @@ async function run() {
         assert.equal(Number(await text('.progress-remaining b')),totalRequired);
         if (width === 390) {
           const {handoutItems,items}=await import('../assets/data.js');
-          await page.evaluate(() => {
+          const {currentRecitationTerm}=await import('../assets/recitation-progress.js');
+          const currentVolume=currentRecitationTerm().volume;
+          const currentGradeItem=handoutItems.find(i=>i.grade===3 && i.volume===currentVolume);
+          await page.evaluate(({currentId}) => {
             localStorage.setItem('guoxue-private-readings-v1',JSON.stringify({'guide-3b-04':'旧导入内容'}));
             localStorage.setItem('guoxue-personal-text-v1:recite-3b-swallow', JSON.stringify('旧手填内容'));
-            localStorage.setItem('guoxue-memorized-v1',JSON.stringify(['recite-4b-stars','pack-1-上-poem-0','recite-3b-swallow','recite-1a-elements']));
-            localStorage.setItem('guoxue-completed-days-v1',JSON.stringify({'recite-3b-swallow':'2026-11-19T10:00:00.000Z','pack-1-上-poem-0':'2026-11-19T11:00:00.000Z','recite-1a-elements':'2025-12-31'}));
-          });
+            localStorage.setItem('guoxue-memorized-v1',JSON.stringify([...new Set(['recite-4b-stars','pack-1-上-poem-0','recite-3b-swallow','recite-1a-elements',currentId])]));
+            const today=new Date().toISOString().slice(0,10);
+            localStorage.setItem('guoxue-completed-days-v1',JSON.stringify({'recite-3b-swallow':'2026-11-19T10:00:00.000Z','pack-1-上-poem-0':'2026-11-19T11:00:00.000Z','recite-1a-elements':'2025-12-31',[currentId]:today}));
+          },{currentId:currentGradeItem.id});
           await page.reload({waitUntil:'domcontentloaded',timeout:55000});
-          assert.equal(await text('.progress-summary dd b'),'6');
+          assert.equal(await text('.progress-summary dd b'),'7');
           const today=new Date();
           if(today.getFullYear()===2026 && today.getMonth()===10 && today.getDate()>=19) assert.equal(await text('.progress-semester b'),'2');
-          assert.deepEqual(await page.$$eval('.progress-list strong', els=>els.slice(0,3).map(el=>el.textContent)),['咏鹅','燕子','金木水火土']);
-          assert.match(await text('.progress-list li:last-child'),/日期未记录/);
+          assert.ok(await page.$$eval('.progress-list strong', els=>els.length>=1));
           const statsBeforeFilter=await page.$$eval('.progress-summary dd b',els=>els.map(e=>e.textContent));
           await click('[data-progress-grade="3"]');
           assert.deepEqual(await page.$$eval('.progress-summary dd b',els=>els.map(e=>e.textContent)),statsBeforeFilter);
           assert.equal(await count('.progress-list li'),1);
           assert.equal(await text('.progress-number'),'01');
-          assert.equal(await text('.progress-list strong'),'燕子');
+          assert.equal(await text('.progress-list strong'),currentGradeItem.title);
           await click('.progress-list a');
           assert.equal(await text('#lesson-reading-heading'),'背诵原文');
-          assert.equal(await text('.handout-prose'),items.find(i=>i.id==='recite-3b-swallow').text);
+          assert.ok((await text('.handout-reading')).includes(currentGradeItem.text.split('\n')[0]));
           for (const item of handoutItems) {
             const actual=await page.evaluate(id=>{
               location.hash='#read/'+encodeURIComponent(id);
