@@ -1,6 +1,6 @@
 'use strict';
 const repoPath = new URL(self.registration.scope).pathname;
-const REV = '20261204-restore-v1';
+const REV = '20261222-study-sync-v1';
 const CACHE = 'study-hub-' + REV;
 const prefixes = ["study-hub-", "learning-hub-"];
 const legacy = () => caches.keys().then(keys => keys.reverse().filter(key => key !== CACHE && prefixes.some(prefix => key.startsWith(prefix)) && !key.startsWith('study-english-pronunciations')));
@@ -36,6 +36,8 @@ self.addEventListener('fetch', event => {
   if (url.pathname.startsWith(guoxuePath) && !(req.mode === 'navigate' && (url.pathname === guoxuePath || url.pathname === guoxuePath+'index.html'))) return;
   // The diagnostics request must see the server, not an offline copy.
   if (url.searchParams.has('update-check') || url.pathname.endsWith('/release.json')) return;
+  // Account pages/config always go to network; learning caches never receive auth traffic.
+  if (url.pathname.startsWith(repoPath+'sync/')) return;
   const nav = req.mode === 'navigate';
   const page = nav || /\.(html|webmanifest|json)$/i.test(url.pathname);
   const key = page ? keyFor(url.href) : req;

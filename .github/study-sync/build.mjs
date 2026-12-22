@@ -1,0 +1,22 @@
+import { readFile, writeFile, mkdir, copyFile } from 'node:fs/promises';
+import { build } from 'esbuild';
+const out = 'release/site';
+const version = '20261222-study-sync-v1';
+const read = path => readFile(path,'utf8');
+const write = (path, value) => writeFile(`${out}/${path}`,value);
+await mkdir(`${out}/sync`,{recursive:true});
+for (const [local,remote] of [['page.html','index.html'], ['page.css','v1.css'], ['config.json','config.json']]) await copyFile(local,`${out}/sync/${remote}`);
+await build({entryPoints:['page.mjs'],bundle:true,minify:true,target:['safari15.4','chrome100'],outfile:`${out}/sync/v1.js`,legalComments:'linked'});
+const source = await read('release/home.base.html');
+const oldLink = '<a class="qr-trigger" href="./update.html" aria-label="更新修复课程">更新</a>';
+if (!source.includes(oldLink)) throw new Error('Unexpected hub navigation; inspect before changing');
+await write('index.html',source.replace(oldLink,'<a class="qr-trigger" href="./sync/" aria-label="同步学习数据">同步</a>').replace(/(<meta name="study-release" content=")[^"]+/,`$1${version}`));
+const json = JSON.parse(await read('release/release.json'));
+json.version = version;
+json.updated = '2026-12-22';
+json.pages.find(page => page.url === '/learning-hub/').version = version;
+await write('release.json',JSON.stringify(json,null,2)+'\n');
+const sw = await read('release/sw.js');
+if (!sw.includes('const nav = req.mode')) throw new Error('Unexpected service worker');
+await write('sw.js',sw.replace(/(const REV = ')[^']+/,`$1${version}`).replace('  const nav = req.mode',"  // Account pages/config always go to network; learning caches never receive auth traffic.\n  if (url.pathname.startsWith(repoPath+'sync/')) return;\n  const nav = req.mode"));
+
