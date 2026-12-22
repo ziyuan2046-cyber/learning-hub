@@ -545,7 +545,7 @@ body .study-heading-logo{display:inline-flex;align-items:center;gap:.55em}
 .course-boot-links a{display:inline-flex;align-items:center;min-height:44px;padding:0 15px;border:1px solid #58796f;border-radius:10px;color:#173d35}
 .course-boot-links [hidden]{display:none}
 </style>
-<script defer id="courseBundle" src="./assets/course-ddc73727be4e.js"></script>
+<script defer id="courseBundle" src="./assets/course-65bc4ba19e55.js"></script>
 <style data-textbook-tablet>
 /* Tablet textbook audit: give the original text more room without enlarging the phone layout. */
 @media (min-width: 768px) and (max-width: 1180px) {
@@ -574,9 +574,8 @@ body .study-heading-logo{display:inline-flex;align-items:center;gap:.55em}
 .extra-pinyin { color: var(--muted); font: 500 15px/1.55 var(--sans); letter-spacing: .01em; overflow-wrap: anywhere; }
 .library-card .extra-pinyin { margin: 3px 0 7px; }
 .handbook-page .reader-header .extra-pinyin { margin: 5px 0 10px; font-size: 18px; }
-.extra-library .library-kicker, .extra-library .library-card-top { min-width: 0; }
-.extra-library .library-card-top { flex-wrap: wrap; }
-.library-card .extra-meaning-preview { font: 15px/1.68 var(--sans); color: var(--muted); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.library-card-top { min-width: 0; flex-wrap: wrap; }
+.library-kicker { min-width: 0; }
 .handbook-page .reader-title-line, .handbook-page .reader-meta { flex-wrap: wrap; }
 .handbook-page .reader-header h1, .handbook-page .handbook-source { overflow-wrap: anywhere; }
 .handbook-page .reader-text { padding-top: 4px; }
@@ -588,13 +587,15 @@ body .study-heading-logo{display:inline-flex;align-items:center;gap:.55em}
 .handbook-related a { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; color: var(--jade); }
 .handbook-related .icon { flex: none; }
 @media (min-width: 768px) and (max-width: 1180px) {
-  .extra-library, .handbook-page, .extra-search { max-width: 1120px; }
-  .extra-library .library-layout { grid-template-columns: minmax(0, 1fr); }
-  .extra-library .library-sidebar { position: static; }
-  .extra-library .category-hub { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .extra-library .mobile-list, .extra-search .search-results-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .extra-library .source-tab { flex-direction: row; }
+  .handbook-page, .extra-search { max-width: 1120px; }
+  .extra-search .search-results-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .handbook-page .reader-text { max-width: 760px; margin-inline: auto; }
+}
+
+/* Progress layout shared by standalone and Pages. */
+.progress-current-term { display: block; margin-top: 6px; color: var(--board-rust); font-size: 13px; font-weight: 650; }
+@media (min-width: 768px) {
+  .progress-filters { grid-template-columns: minmax(0, 1fr) minmax(220px, auto); align-items: start; gap: 16px; }
 }
 </style>
 </head>

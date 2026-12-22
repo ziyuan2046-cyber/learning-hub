@@ -9,10 +9,10 @@ export const categories = [
   { id: 'poetry', name: '古诗词', short: '诗', color: '#A94B3C', soft: '#F4E5E0', icon: 'poem', description: '诗、词、曲' },
   { id: 'idiom', name: '成语', short: '成', color: '#8A5B36', soft: '#F3E7D8', icon: 'fable', description: '释义与例句' },
   { id: 'xiehouyu', name: '歇后语', color: '#895043', soft: '#F4E4DD', icon: 'fable' },
-  { id: 'colloquial', name: '俗语和惯用语', color: '#376758', soft: '#DFEBE4', icon: 'rules' },
+  { id: 'colloquial', name: '俗语习语', color: '#376758', soft: '#DFEBE4', icon: 'rules' },
   { id: 'proverb', name: '谚语', color: '#775827', soft: '#F4EBD7', icon: 'book' },
-  { id: 'maxim', name: '名人名言与经典格言', color: '#5B5B82', soft: '#EBE8F4', icon: 'lunyu' },
-  { id: 'quotation', name: '古诗文名句', color: '#975443', soft: '#F4E6DC', icon: 'poem' },
+  { id: 'maxim', name: '名言格言', color: '#5B5B82', soft: '#EBE8F4', icon: 'lunyu' },
+  { id: 'quotation', name: '诗文名句', color: '#975443', soft: '#F4E6DC', icon: 'poem' },
   { id: 'classical', name: '文言文', short: '文', color: '#4A657D', soft: '#E2EAF0', icon: 'three', description: '古文名篇' },
   { id: 'fable', name: '寓言', short: '寓', color: '#9A6A2F', soft: '#F2E8D5', icon: 'fable', description: '寓言故事' },
   { id: 'myth', name: '神话传说', short: '神', color: '#6E6244', soft: '#EEE9DC', icon: 'rules', description: '传统故事' },
@@ -29,6 +29,16 @@ export const extraTones = ['褒义', '贬义', '中性'];
 export const extraThemes = Object.fromEntries(extraCategoryOrder.map(category => [category,
   [...new Set(extraHandbook.filter(row => row.category === category).map(row => row.theme))],
 ]));
+
+const shortThemeLabels = {
+  '动物与生活场景': '动物生活', '物件与场景': '物件场景', '谐音与典故': '谐音典故',
+  '四季与山水': '四季山水', '外貌与神态': '外貌神态', '学习与做事': '学习做事',
+  '动作、场面与声音': '场景声响', '寓言、历史与神话': '典故传说', '品质、交往与思考': '品行思考',
+  '学习与实践': '学习实践', '交往、勤俭与生活': '生活处世', '天气、节气与农事': '农时气象',
+  '学习、思考与实践': '学思实践', '立志、修身与交往': '立志修身', '文章与近现代作品': '文章名句',
+  '山水与想象': '山水想象', '亲情、友谊与家国': '亲友情怀', '劳动、志气与哲理': '劳志哲理',
+};
+export const extraThemeLabel = theme => shortThemeLabels[theme] || theme;
 
 const categoryById = Object.fromEntries(categories.map(c => [c.id, c]));
 const gradeLabels = ['一年级', '二年级', '三年级', '四年级', '五年级', '六年级'];
@@ -160,7 +170,7 @@ export function searchItems(list, options = {}) {
     if (extraTone !== 'all' && item.extraTone !== extraTone) return false;
     if (!query) return true;
     const haystack = [item.title, item.author, item.dynasty, item.excerpt, item.meaning, item.tags, item.sourceLabel, item.range, item.notes?.flat().join(' '),
-      item.extraTheme, item.extraTone, item.handbookSource, item.handbookMeaning].filter(Boolean).join(' ').toLowerCase();
+      item.extraTheme, extraThemeLabel(item.extraTheme), item.extraTone, item.handbookSource, item.handbookMeaning].filter(Boolean).join(' ').toLowerCase();
     return haystack.includes(query) || Boolean(item.handbookNumber && normalizedQuery && extraKey(haystack).includes(normalizedQuery)) ||
       Boolean(pinyinQuery && (item.handbookPinyin || item.extraTheme && item.pinyin) && plainPinyin(item.handbookPinyin || item.pinyin).includes(pinyinQuery));
   });

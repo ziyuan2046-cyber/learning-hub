@@ -457,7 +457,6 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 700; }
 }
 .progress-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 4px 5px 15px; }
 .progress-heading h1 { margin: 4px 0 0; color: var(--board-ink); font: 700 clamp(30px, 5.4vw, 44px)/1.24 var(--serif); }
-.progress-current-term { display: inline-block; margin-bottom: 2px; color: var(--board-rust); font-size: 13px; font-weight: 650; }
 .progress-emblem {
   display: grid; place-items: center; flex: 0 0 auto;
   width: clamp(58px, 13vw, 84px); aspect-ratio: 1;
@@ -508,7 +507,6 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 700; }
   .progress-list a { padding-inline: 18px; }
   .progress-heading { padding-inline: 4px; padding-bottom: 16px; }
   .progress-list { padding-inline: 8px; }
-  .progress-filters { grid-template-columns: minmax(0, 1.5fr) minmax(190px, 1fr); align-items: start; gap: 16px; }
   .progress-filter-group { grid-template-columns: 1fr; gap: 4px; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -541,9 +539,8 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 700; }
 .extra-pinyin { color: var(--muted); font: 500 15px/1.55 var(--sans); letter-spacing: .01em; overflow-wrap: anywhere; }
 .library-card .extra-pinyin { margin: 3px 0 7px; }
 .handbook-page .reader-header .extra-pinyin { margin: 5px 0 10px; font-size: 18px; }
-.extra-library .library-kicker, .extra-library .library-card-top { min-width: 0; }
-.extra-library .library-card-top { flex-wrap: wrap; }
-.library-card .extra-meaning-preview { font: 15px/1.68 var(--sans); color: var(--muted); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.library-card-top { min-width: 0; flex-wrap: wrap; }
+.library-kicker { min-width: 0; }
 .handbook-page .reader-title-line, .handbook-page .reader-meta { flex-wrap: wrap; }
 .handbook-page .reader-header h1, .handbook-page .handbook-source { overflow-wrap: anywhere; }
 .handbook-page .reader-text { padding-top: 4px; }
@@ -555,11 +552,13 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 700; }
 .handbook-related a { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; color: var(--jade); }
 .handbook-related .icon { flex: none; }
 @media (min-width: 768px) and (max-width: 1180px) {
-  .extra-library, .handbook-page, .extra-search { max-width: 1120px; }
-  .extra-library .library-layout { grid-template-columns: minmax(0, 1fr); }
-  .extra-library .library-sidebar { position: static; }
-  .extra-library .category-hub { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .extra-library .mobile-list, .extra-search .search-results-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .extra-library .source-tab { flex-direction: row; }
+  .handbook-page, .extra-search { max-width: 1120px; }
+  .extra-search .search-results-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .handbook-page .reader-text { max-width: 760px; margin-inline: auto; }
+}
+
+/* Progress layout shared by standalone and Pages. */
+.progress-current-term { display: block; margin-top: 6px; color: var(--board-rust); font-size: 13px; font-weight: 650; }
+@media (min-width: 768px) {
+  .progress-filters { grid-template-columns: minmax(0, 1fr) minmax(220px, auto); align-items: start; gap: 16px; }
 }

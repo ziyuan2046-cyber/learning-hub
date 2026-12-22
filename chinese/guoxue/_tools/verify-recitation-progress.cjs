@@ -8,7 +8,7 @@ const widths = process.argv.length > 3 ? process.argv.slice(3).map(Number) : [32
 
 async function auditData() {
   const {handoutItems,items,lessonItems,extraItems,reciteAliases} = await import('../assets/data.js');
-  const {restoreRecitation,completedRecitations,completionDay,recitationSemester,currentRecitationTerm,recitationTerm,remainingSemesterRecitations} = await import('../assets/recitation-progress.js');
+  const {restoreRecitation,completedRecitations,completionDay,currentRecitationTerm,recitationTerm,recitationTermStats} = await import('../assets/recitation-progress.js');
   assert.equal(items.length, new Set(items.map(i=>i.id)).size);
   assert.equal(lessonItems.length,171);
   assert.equal(extraItems.length,453);
@@ -39,20 +39,28 @@ async function auditData() {
   const entries=completedRecitations(handoutItems,state.memorized,state.completedAt);
   assert.deepEqual(entries.slice(0,3).map(({item})=>item.title),['燕子','咏鹅','金木水火土']);
   assert.equal(completionDay(entries[2].stamp),'2025-01-01');
-  const required = [{id:'old',volume:'上'},{id:'next',volume:'下'},{id:'todo',volume:'上'},{id:'bonus',volume:'上',optional:true}];
-  assert.equal(remainingSemesterRecitations(required,new Set(['old']),'上'),1);
-  assert.equal(remainingSemesterRecitations(required,new Set(),'下'),1);
-  const samples = ['2026-07-31','2026-08-01','2026-11-18','2027-01-31','2027-02-01',''].map(stamp => ({stamp}));
-  assert.deepEqual(recitationTerm(2026,'上'),{id:'2026-upper',schoolYear:2026,volume:'上',start:'2026-09-01',end:'2027-01-31',label:'2026—2027学年上学期'});
-  assert.deepEqual(recitationTerm(2026,'下'),{id:'2026-lower',schoolYear:2026,volume:'下',start:'2027-03-01',end:'2027-07-31',label:'2026—2027学年下学期'});
-  assert.equal(currentRecitationTerm(new Date(2026,8,1)).volume,'上');
-  assert.equal(currentRecitationTerm(new Date(2027,0,31)).volume,'上');
-  assert.equal(currentRecitationTerm(new Date(2027,1,1)).volume,'下');
-  assert.equal(currentRecitationTerm(new Date(2027,2,1)).volume,'下');
+  assert.equal(currentRecitationTerm(new Date(2026,7,31)),null);
+  assert.deepEqual(currentRecitationTerm(new Date(2026,8,1)),{...recitationTerm(2026,'上'),grade:1});
+  assert.deepEqual(currentRecitationTerm(new Date(2027,0,31)),{...recitationTerm(2026,'上'),grade:1});
+  assert.equal(currentRecitationTerm(new Date(2027,1,28)).volume,'上');
+  const spring = currentRecitationTerm(new Date(2027,2,1));
+  assert.deepEqual(spring,{...recitationTerm(2026,'下'),grade:1});
+  assert.equal(spring.start,'2027-03-01');
+  assert.equal(spring.end,'2027-07-31');
   assert.equal(currentRecitationTerm(new Date(2027,7,31)).volume,'下');
-  assert.equal(currentRecitationTerm(new Date(2027,8,1)).volume,'上');
-  assert.equal(recitationSemester(samples,new Date(2027,0,31)).count,2);
-  assert.equal(recitationSemester(samples,new Date(2027,2,1)).count,0);
+  assert.deepEqual(currentRecitationTerm(new Date(2027,8,1)),{...recitationTerm(2027,'上'),grade:2});
+  assert.equal(currentRecitationTerm(new Date(2032,6,31)).grade,6);
+  const scenarios = [
+    ['start',1,'下','2027-03-01'], ['end',1,'下','2027-07-31'], ['earlier',1,'下','2027-02-28'],
+    ['after',1,'下','2027-08-01'], ['undated',1,'下'], ['other-grade',2,'下','2027-03-01'],
+    ['other-book',1,'上','2027-03-01'], ['pending',1,'下'], ['optional',1,'下',null,true], ['unmarked-grade',2,'下'], ['unmarked-book',1,'上'],
+  ];
+  const testItems = scenarios.map(([id,grade,volume,_day,optional])=>({id,grade,volume,optional}));
+  const dates = new Map(scenarios.filter(([, , ,day])=>day).map(([id,,,day])=>[id,day]));
+  const marked = new Set([...dates.keys(),'undated']);
+  assert.deepEqual(recitationTermStats(testItems,marked,dates,spring,new Date(2027,2,1)),{done:1,remaining:1});
+  assert.deepEqual(recitationTermStats(testItems,marked,dates,spring,new Date(2027,7,1)),{done:2,remaining:1});
+
 }
 
 async function run() {
@@ -67,6 +75,13 @@ async function run() {
         page.on('pageerror',error=>errors.push(error.message));
         await page.setViewport({width,height:950,isMobile:width<600,hasTouch:width<1000});
         await page.emulateMediaFeatures([{name:'prefers-reduced-motion',value:'reduce'}]);
+        await page.evaluateOnNewDocument(() => {
+          const RealDate = Date;
+          window.Date = class extends RealDate {
+            constructor(...args) { super(...(args.length ? args : [2026, 11, 8, 12])); }
+            static now() { return new Date().getTime(); }
+          };
+        });
         await page.goto(target,{waitUntil:'domcontentloaded',timeout:55000});
         await page.waitForSelector('.library-card',{timeout:12000});
         const click = async s=>{await page.$eval(s,e=>e.scrollIntoView({block:'center',behavior:'instant'}));await page.click(s);};
@@ -133,10 +148,10 @@ async function run() {
         assert.equal(await text('.progress-semester b'),'1');
         assert.deepEqual(await page.$$eval('.progress-summary dt',els=>els.map(el=>el.textContent)),['全部累计背诵','当前学期已背诵','当前学期未背诵']);
         assert.equal(await text('.topbar .back-home'),'返回首页');
-        const {currentRecitationTerm}=await import('../assets/recitation-progress.js');
-        const volume = currentRecitationTerm().volume;
-        const totalRequired = handoutItems.filter(i=>i.volume===volume && !i.optional).length;
-        assert.equal(Number(await text('.progress-remaining b')),totalRequired-Number(volume==='上'));
+        assert.equal(await text('.progress-current-term'),'当前学期：一年级上学期');
+        assert.equal(await page.$eval('[data-progress-volume="上"]',e=>e.getAttribute('aria-pressed')),'true');
+        const totalRequired = handoutItems.filter(i=>i.grade===1 && i.volume==='上' && !i.optional).length;
+        assert.equal(Number(await text('.progress-remaining b')),totalRequired-1);
         assert.equal(await page.$('.progress-summary time'),null);
         assert.doesNotMatch(await text('.progress-summary'),/最近背诵/);
         assert.match(await page.$eval(progress+' path',el=>el.getAttribute('d')),/^M7 4h10/);
@@ -160,20 +175,18 @@ async function run() {
         assert.equal(Number(await text('.progress-remaining b')),totalRequired);
         if (width === 390) {
           const {handoutItems,items}=await import('../assets/data.js');
-          const {currentRecitationTerm}=await import('../assets/recitation-progress.js');
-          const currentVolume=currentRecitationTerm().volume;
-          const currentGradeItem=handoutItems.find(i=>i.grade===3 && i.volume===currentVolume);
+          const currentGradeItem=handoutItems.find(i=>i.grade===3 && i.volume==='上');
           await page.evaluate(({currentId}) => {
             localStorage.setItem('guoxue-private-readings-v1',JSON.stringify({'guide-3b-04':'旧导入内容'}));
             localStorage.setItem('guoxue-personal-text-v1:recite-3b-swallow', JSON.stringify('旧手填内容'));
             localStorage.setItem('guoxue-memorized-v1',JSON.stringify([...new Set(['recite-4b-stars','pack-1-上-poem-0','recite-3b-swallow','recite-1a-elements',currentId])]));
             const today=new Date().toISOString().slice(0,10);
-            localStorage.setItem('guoxue-completed-days-v1',JSON.stringify({'recite-3b-swallow':'2026-11-19T10:00:00.000Z','pack-1-上-poem-0':'2026-11-19T11:00:00.000Z','recite-1a-elements':'2025-12-31',[currentId]:today}));
+            localStorage.setItem('guoxue-completed-days-v1',JSON.stringify({'recite-3b-swallow':'2027-03-01','pack-1-上-poem-0':'2026-11-19T11:00:00.000Z','recite-1a-elements':'2025-12-31',[currentId]:today}));
           },{currentId:currentGradeItem.id});
           await page.reload({waitUntil:'domcontentloaded',timeout:55000});
           assert.equal(await text('.progress-summary dd b'),'7');
-          const today=new Date();
-          if(today.getFullYear()===2026 && today.getMonth()===10 && today.getDate()>=19) assert.equal(await text('.progress-semester b'),'2');
+          assert.equal(await text('.progress-semester b'),'1');
+          assert.equal(Number(await text('.progress-remaining b')),totalRequired-2);
           assert.ok(await page.$$eval('.progress-list strong', els=>els.length>=1));
           const statsBeforeFilter=await page.$$eval('.progress-summary dd b',els=>els.map(e=>e.textContent));
           await click('[data-progress-grade="3"]');
@@ -181,6 +194,12 @@ async function run() {
           assert.equal(await count('.progress-list li'),1);
           assert.equal(await text('.progress-number'),'01');
           assert.equal(await text('.progress-list strong'),currentGradeItem.title);
+          await click('[data-progress-volume="下"]');
+          assert.equal(await text('.progress-list strong'),'燕子');
+          assert.deepEqual(await page.$$eval('.progress-summary dd b',els=>els.map(e=>e.textContent)),statsBeforeFilter);
+          await click('[data-progress-volume="all"]');
+          assert.equal(await count('.progress-list li'),2);
+          await click('[data-progress-volume="上"]');
           await click('.progress-list a');
           assert.equal(await text('#lesson-reading-heading'),'背诵原文');
           assert.ok((await text('.handout-reading')).includes(currentGradeItem.text.split('\n')[0]));

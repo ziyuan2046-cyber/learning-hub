@@ -43,7 +43,7 @@ const htmlPatched = replaceOne(html.replaceAll(oldName, name), /<style data-extr
 const swPatched = replaceOne(sw.replaceAll(oldName, name), /const REV = '[^']+';/,
   `const REV = 'extra-handbook-339-${hash(bundle + css).slice(0,10)}';`);
 const files = new Map(Object.entries({'index.html': htmlPatched, 'sw.js': swPatched, [`assets/${name}`]: bundle}));
-for (const file of ['assets/app.js', 'assets/data.js', 'assets/extra-handbook.js', 'assets/styles.css', 'README.md',
+for (const file of ['assets/app.js', 'assets/data.js', 'assets/recitation-progress.js', 'assets/extra-handbook.js', 'assets/styles.css', 'README.md',
   '_tools/import-extra-handbook.py', '_tools/verify-extra-handbook.cjs', '_tools/verify-recitation-progress.cjs', '_tools/stage-extra-handbook.mjs']) {
   files.set(file, fs.readFileSync(file));
 }
@@ -59,7 +59,7 @@ const writeRequest = (file, headline, files) => {
       expectedHeadOid:read('head').trim(), message:{headline}, fileChanges:{additions}}}};
   fs.writeFileSync(path.join(dir,file),JSON.stringify(request));
 };
-writeRequest('publish-site.json', 'Organize 339 Chinese handbook entries by theme and tone', files);
+writeRequest('publish-site.json', 'Scope Chinese study progress by school term and unify reading cards', files);
 writeRequest('publish-portable.json', 'Refresh the standalone Chinese learning page', [['Guoxue-Portable.html',standalone]]);
 writeRequest('publish-bundle.json', 'Refresh the standalone Chinese learning bundle', [['assets/app.bundle.js',local]]);
 fs.writeFileSync(path.join(dir,'new-bundle'),name);

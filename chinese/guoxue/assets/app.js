@@ -1,9 +1,9 @@
-import { categories, grades, items, lessonItems, extraItems, itemById, searchItems, handoutItems, reciteAliases, extraCategoryOrder, extraThemes, extraTones } from './data.js';
+import { categories, grades, items, lessonItems, extraItems, itemById, searchItems, handoutItems, reciteAliases, extraCategoryOrder, extraThemes, extraTones, extraThemeLabel } from './data.js';
 import { icon } from './icons.js';
 import { glossary } from './glossary-data.js';
 import { isRecitation, examPoint } from './review-data.js';
 import { lessonStudy, publicLessonText, sharedLessonStudy } from './lesson-study.js';
-import { completionDay, recitationDay, restoreRecitation, completedRecitations, currentRecitationTerm, remainingSemesterRecitations } from './recitation-progress.js';
+import { completionDay, restoreRecitation, completedRecitations, currentRecitationTerm, recitationTermStats } from './recitation-progress.js';
 import { readerMeaning, distinctTexts, isTranslationLabel } from './reader-meaning.js';
 
 const app = document.querySelector('#app');
@@ -13,7 +13,7 @@ const save = (key, value) => { try { localStorage.setItem(key, JSON.stringify(va
 const savedPrefs = load(KEYS.prefs, {});
 const state = {
   view: 'home', category: 'all', grade: 'all', volume: 'all', scope: 'textbook', keyword: '', extraTheme: 'all', extraTone: 'all',
-  topQuery: '', videoOnly: false, examOnly: false, memorizedFilter: 'all', progressGrade: 'all', itemId: null, toastTimer: null, recalling: false,
+  topQuery: '', videoOnly: false, examOnly: false, memorizedFilter: 'all', progressGrade: 'all', progressVolume: '', itemId: null, toastTimer: null, recalling: false,
   favorites: new Set(load(KEYS.favorites, [])), read: new Set(load(KEYS.read, [])), history: load(KEYS.history, []), historyUndo: null,
   ...savedPrefs,
   ...restoreRecitation(load(KEYS.memorized, []), load(KEYS.completedAt, {}), reciteAliases),
@@ -36,7 +36,7 @@ const matchesCategory = (item, category) => item.category === category;
 const scopeName = scope => ({ textbook: '教材内容', recitation: '课本必背', extra: '课外拓展' })[scope];
 
 function savePrefs() {
-  save(KEYS.prefs, { category: state.category, grade: state.grade, volume: state.volume, scope: state.scope, videoOnly: state.videoOnly, examOnly: state.examOnly, memorizedFilter: state.memorizedFilter, progressGrade: state.progressGrade, extraTheme: state.extraTheme, extraTone: state.extraTone });
+  save(KEYS.prefs, { category: state.category, grade: state.grade, volume: state.volume, scope: state.scope, videoOnly: state.videoOnly, examOnly: state.examOnly, memorizedFilter: state.memorizedFilter, progressGrade: state.progressGrade, progressVolume: state.progressVolume, extraTheme: state.extraTheme, extraTone: state.extraTone });
 }
 function toast(message, iconName = 'check') {
   const el = document.querySelector('#toast'); if (!el) return;
@@ -63,7 +63,7 @@ function isExamFocus(item) { return Boolean(examPoint(item) || attachmentExams(i
 function filteredItems(ignoreMemorized = false) {
   const result = searchItems(scopePool(), { category: state.category, grade: state.grade, volume: state.volume, keyword: state.keyword,
     extraTheme: state.scope === 'extra' ? state.extraTheme : 'all', extraTone: state.scope === 'extra' ? state.extraTone : 'all' });
-  return result.filter(item => (!state.videoOnly || item.video) && (!state.examOnly || isExamFocus(item)) &&
+  return result.filter(item => (state.scope === 'extra' || ((!state.videoOnly || item.video) && (!state.examOnly || isExamFocus(item)))) &&
     (ignoreMemorized || state.view !== 'home' || state.scope !== 'recitation' || state.memorizedFilter === 'all' ||
       (state.memorizedFilter === 'done') === state.memorized.has(item.id)));
 }
@@ -124,14 +124,14 @@ function extraFilters() {
   if (state.scope !== 'extra') return '';
   const renderFilter = (label, values, field, selected) => values?.length ?
     `<div class="extra-group-filters" role="group" aria-label="${label}"><span>${label}</span><div class="quick-chips">${['all', ...values].map(value =>
-      `<button class="quick-chip${selected === value ? ' active' : ''}" data-${field}="${esc(value)}" aria-pressed="${selected === value}">${value === 'all' ? '全部' : esc(value)}</button>`).join('')}</div></div>` : '';
+      `<button class="quick-chip${selected === value ? ' active' : ''}" data-${field}="${esc(value)}" aria-pressed="${selected === value}">${value === 'all' ? '全部' : esc(field === 'extra-theme' ? extraThemeLabel(value) : value)}</button>`).join('')}</div></div>` : '';
   const hasTones = state.category === 'all' || extraItems.some(item => item.category === state.category && item.extraTone);
   return renderFilter('主题', extraThemes[state.category], 'extra-theme', state.extraTheme) +
     renderFilter('感情色彩', hasTones ? extraTones : [], 'extra-tone', state.extraTone);
 }
 function extraBadges(item) {
   const toneKind = {'褒义': 'positive', '贬义': 'negative', '中性': 'neutral'};
-  return (item.extraTheme ? `<span class="extra-group-tag">${esc(item.extraTheme)}</span>` : '') +
+  return (item.extraTheme ? `<span class="extra-group-tag">${esc(extraThemeLabel(item.extraTheme))}</span>` : '') +
     (item.extraTone ? `<span class="extra-tone-tag ${toneKind[item.extraTone] || ''}">${esc(item.extraTone)}</span>` : '');
 }
 function extraPinyin(item) {
@@ -191,12 +191,12 @@ function libraryCard(item) {
   const learned = isRecitation(item) && state.memorized.has(item.id);
   const compact = item.sourceType === 'extra-handbook';
   const attribution = [item.dynasty, item.author].filter(Boolean).join(' · ');
-  return `<article class="library-card${item.scopeType !== 'extra' ? ' textbook-preview' : ''}" style="--cat-color:${c.color}" data-open="${id}">
+  return `<article class="library-card textbook-preview" style="--cat-color:${c.color}" data-open="${id}">
     <div class="library-card-top"><div class="library-kicker"><span class="cat-dot"></span>${esc(item.categoryName)}</div>${(item.extraTheme || item.extraTone) ? `<div class="extra-card-tags">${extraBadges(item)}</div>` : examBadge(item)}</div>
     <h3><a href="#read/${encodeURIComponent(item.id)}">${esc(item.title)}</a></h3>
     ${extraPinyin(item)}
     ${compact ? (item.handbookSource ? `<p class="library-author">${esc(item.handbookSource)}</p>` : '') : `<p class="library-author">${item.handout ? esc([attribution, item.range].filter(Boolean).join(' · ')) : item.range ? `${esc(item.gradeLabel)} · 第 ${item.page} 页 · ${esc(item.range)}` : esc(attribution)}</p>`}
-    <p class="library-excerpt${item.handbookNumber ? ' extra-meaning-preview' : ''}">${esc(item.handbookMeaning || item.excerpt)}</p>
+    <p class="library-excerpt">${esc(item.handbookMeaning || item.excerpt)}</p>
     <div class="library-footer"><div class="card-metadata"><span class="grade-pill">${esc(item.gradeLabel)}</span>${item.optional ? '<span class="learning-badge optional-badge">选背／待核对</span>' : ''}${isRecitation(item) ? `<span class="learning-badge ${learned ? 'memorized-badge' : 'study-badge'}">${learned ? '已背' : item.optional ? '未背' : '必背'}</span>` : ''}</div>
     <div class="library-actions">${video}<button class="card-fav ${favorite ? 'active' : ''}" data-fav="${id}" aria-pressed="${favorite}" aria-label="收藏">${icon('heart', 17)}</button></div></div>
   </article>`;
@@ -215,7 +215,7 @@ function libraryResults(list) {
       previousTheme = '';
     }
     if (state.extraTheme === 'all' && item.extraTheme && item.extraTheme !== previousTheme) {
-      heading += `<h3 class="extra-section-heading extra-theme-heading">${esc(item.extraTheme)}</h3>`;
+      heading += `<h3 class="extra-section-heading extra-theme-heading">${esc(extraThemeLabel(item.extraTheme))}</h3>`;
       previousTheme = item.extraTheme;
     }
     return heading + libraryCard(item);
@@ -236,18 +236,18 @@ function homeView() {
   const showGrade = state.scope !== 'extra';
   const progress = state.scope === 'recitation'
     ? `<span class="recitation-progress">已背 ${recitationItems.filter(item => !item.optional && state.memorized.has(item.id)).length} / ${recitationItems.filter(item => !item.optional).length} 篇必背</span>` : '';
-  return `<main class="page-enter mobile-page library-page${state.scope === 'extra' ? ' extra-library' : ''}">${topbar()}${topSearch()}
+  return `<main class="page-enter mobile-page library-page">${topbar()}${topSearch()}
     <div class="library-layout">
       <aside class="library-sidebar" aria-label="篇目筛选">
         ${sourceTabs()}
         <section class="library-categories" aria-labelledby="category-heading"><div class="mobile-section-head"><h2 id="category-heading">分类</h2><button class="text-action" aria-pressed="${state.category === 'all'}" data-category="all">全部</button></div>${categoryHub()}</section>
-        <section class="mobile-filters" id="filters-panel" aria-label="筛选条件">
-          ${showGrade ? `<div class="filter-summary"><b>${gradeLabel} · ${volumeLabel}</b><button type="button" data-reset-grade>重置</button></div><div class="mobile-filter-row"><span>年级</span>${gradeChips()}</div><div class="mobile-filter-row"><span>册次</span>${volumeChips()}</div>` : ''}
+        ${showGrade ? `<section class="mobile-filters" id="filters-panel" aria-label="筛选条件">
+          <div class="filter-summary"><b>${gradeLabel} · ${volumeLabel}</b><button type="button" data-reset-grade>重置</button></div><div class="mobile-filter-row"><span>年级</span>${gradeChips()}</div><div class="mobile-filter-row"><span>册次</span>${volumeChips()}</div>
           <div class="filter-toggles">
-            ${state.scope !== 'extra' ? `<button class="exam-filter ${state.examOnly ? 'active' : ''}" data-exam-only aria-pressed="${state.examOnly}">${icon('star', 15)} 只看考点</button>` : ''}
+            <button class="exam-filter ${state.examOnly ? 'active' : ''}" data-exam-only aria-pressed="${state.examOnly}">${icon('star', 15)} 只看考点</button>
             <button class="video-filter ${state.videoOnly ? 'active' : ''}" data-video-only aria-pressed="${state.videoOnly}">${icon('play', 15)} 只看有视频</button>
           </div>
-        </section>
+        </section>` : ''}
       </aside>
       <section class="library-content" aria-labelledby="library-heading">
         <header class="library-heading"><div><h1 id="library-heading">${title}</h1>${progress}</div><span id="result-count" aria-live="polite">${current.length} 项</span></header>
@@ -297,36 +297,38 @@ function savePersonalText(text) {
 
 function progressView() {
   const entries = completedRecitations(recitationItems, state.memorized, state.completedAt);
-  const term = currentRecitationTerm();
-  const gradeValue = grades.some(grade => String(grade.grade) === state.progressGrade) ? state.progressGrade : 'all';
-  state.progressGrade = gradeValue;
-  const matchesGrade = ({item}) => gradeValue === 'all' || String(item.grade) === gradeValue;
-  const shown = entries.filter(entry => matchesGrade(entry) && entry.item.volume === term.volume);
-  const today = recitationDay();
-  const termDone = entries.filter(({item, stamp}) => {
-    const day = completionDay(stamp);
-    return item.volume === term.volume && day >= term.start && day <= term.end && day <= today;
-  }).length;
-  const termItems = recitationItems.filter(item => item.volume === term.volume && !item.optional);
-  const termRemaining = remainingSemesterRecitations(termItems, state.memorized, term.volume);
-  const gradeFilters = [['all', '全部年级', entries.filter(({item}) => item.volume === term.volume).length], ...grades.map(grade => [String(grade.grade), grade.label,
-    entries.filter(({item}) => item.grade === grade.grade && item.volume === term.volume).length])];
-  const gradeLabel = grades.find(grade => String(grade.grade) === gradeValue)?.label || '全部年级';
-  const displayScope = `${gradeLabel} · ${term.volume}册`;
+  const now = new Date();
+  const term = currentRecitationTerm(now);
+  const {done, remaining} = recitationTermStats(recitationItems, state.memorized, state.completedAt, term, now);
+  const grade = grades.find(option => String(option.grade) === state.progressGrade);
+  const gradeValue = grade ? String(grade.grade) : 'all';
+  const volumeValue = ['all', '上', '下'].includes(state.progressVolume) ? state.progressVolume : term?.volume || 'all';
+  const matchesGrade = ({item}) => !grade || item.grade === grade.grade;
+  const matchesVolume = ({item}) => volumeValue === 'all' || item.volume === volumeValue;
+  const shown = entries.filter(entry => matchesGrade(entry) && matchesVolume(entry));
+  const gradeFilters = [['all', '全部年级', entries.filter(matchesVolume).length], ...grades.map(option => [String(option.grade), option.label,
+    entries.filter(entry => matchesVolume(entry) && entry.item.grade === option.grade).length])];
+  const gradeEntries = entries.filter(matchesGrade);
+  const volumeFilters = [['all', '全册', gradeEntries.length], ...['上', '下'].map(volume =>
+    [volume, `${volume}册`, gradeEntries.filter(({item}) => item.volume === volume).length])];
+  const displayScope = `${grade?.label || '全部年级'} · ${volumeValue === 'all' ? '全册' : `${volumeValue}册`}`;
+  const termLabel = term ? `${grades[term.grade - 1].label}${term.volume}学期` : '暂无';
+  const progressFilters = (label, key, options, selected) =>
+    `<div class="progress-filter-group" role="group" aria-label="按${label}筛选"><span>${label}</span><div class="progress-grades">${options.map(([id, name, count]) =>
+      `<button class="segment${id === selected ? ' active' : ''}" data-progress-${key}="${id}" aria-pressed="${id === selected}">${name} <b>${count}</b></button>`).join('')}</div></div>`;
   return `<main class="page-enter mobile-page progress-page">${topbar()}
     <section class="progress-hero" aria-labelledby="progress-title">
-      <header class="progress-heading"><div><span class="progress-current-term">${term.label.replace(`${term.schoolYear}—${term.schoolYear + 1}学年`, '')}</span><h1 id="progress-title">背诵榜</h1></div><div class="progress-emblem">${icon('trophy', 32)}</div></header>
+      <header class="progress-heading"><div><h1 id="progress-title">背诵榜</h1><span class="progress-current-term">当前学期：${termLabel}</span></div><div class="progress-emblem">${icon('trophy', 32)}</div></header>
       <dl class="progress-summary" aria-label="背诵数据汇总">
         <div><dt>全部累计背诵</dt><dd><b>${entries.length}</b><span>篇</span></dd></div>
-        <div class="progress-semester"><dt>当前学期已背诵</dt><dd><b>${termDone}</b><span>篇</span></dd></div>
-        <div class="progress-remaining"><dt>当前学期未背诵</dt><dd><b>${termRemaining}</b><span>篇</span></dd></div>
+        <div class="progress-semester"><dt>当前学期已背诵</dt><dd><b>${done}</b><span>篇</span></dd></div>
+        <div class="progress-remaining"><dt>当前学期未背诵</dt><dd><b>${remaining}</b><span>篇</span></dd></div>
       </dl>
     </section>
-    ${entries.length ? `<section class="progress-filters" aria-label="筛选已背篇目">
-      <div class="progress-filter-group" role="group" aria-label="按年级筛选"><span>年级</span><div class="progress-grades">${gradeFilters.map(([id, label, count]) =>
-        `<button class="segment${gradeValue === id ? ' active' : ''}" data-progress-grade="${id}" aria-pressed="${gradeValue === id}">${label} <b>${count}</b></button>`).join('')}</div></div>
-
-    </section>` : ''}
+    <section class="progress-filters" aria-label="筛选已背篇目">
+      ${progressFilters('年级', 'grade', gradeFilters, gradeValue)}
+      ${progressFilters('册次', 'volume', volumeFilters, volumeValue)}
+    </section>
     <div class="progress-list-heading"><h2>${esc(displayScope)}</h2><span aria-live="polite">${shown.length} 篇</span></div>
     ${shown.length ? `<ol class="progress-list" aria-label="已背篇目">${shown.map(({item, stamp}, index) => {
       const day = completionDay(stamp);
@@ -559,7 +561,7 @@ function searchView() {
         <div class="mobile-filter-row"><span>分类</span><div class="quick-chips">${[{ id: 'all', name: '全部' }, ...availableCategories()].map(category => `<button data-category="${category.id}" class="quick-chip ${state.category === category.id ? 'active' : ''}" aria-pressed="${state.category === category.id}">${category.name}</button>`).join('')}</div></div>
         ${extraFilters()}
         ${state.scope !== 'extra' ? `<div class="mobile-filter-row"><span>年级</span>${gradeChips()}</div><div class="mobile-filter-row"><span>册次</span>${volumeChips()}</div>` : ''}
-        <div class="filter-toggles">${state.scope !== 'extra' ? `<button class="exam-filter ${state.examOnly ? 'active' : ''}" data-exam-only aria-pressed="${state.examOnly}">${icon('star', 15)} 只看考点</button>` : ''}<button class="video-filter ${state.videoOnly ? 'active' : ''}" data-video-only aria-pressed="${state.videoOnly}">${icon('play', 15)} 只看有视频</button></div>
+        ${state.scope !== 'extra' ? `<div class="filter-toggles"><button class="exam-filter ${state.examOnly ? 'active' : ''}" data-exam-only aria-pressed="${state.examOnly}">${icon('star', 15)} 只看考点</button><button class="video-filter ${state.videoOnly ? 'active' : ''}" data-video-only aria-pressed="${state.videoOnly}">${icon('play', 15)} 只看有视频</button></div>` : ''}
       </div>
       <div class="search-results-heading"><h2>查询结果</h2><span>${results.length} 项</span></div>
       <div class="search-results-list">${libraryResults(results)}</div>
@@ -620,11 +622,13 @@ document.addEventListener('click', event => {
 
   const el = event.target.closest('[data-go],[data-grade],[data-category],[data-extra-theme],[data-extra-tone],[data-volume],[data-scope],[data-fav],[data-open],[data-clear-search],[data-reset-filters],[data-speak],[data-video-only],[data-exam-only],[data-history-remove],[data-history-clear],[data-history-undo],[data-reset-grade],[data-favorite-remove],[data-favorites-clear],[data-jump-exam],[data-recall],[data-memorized],[data-remove-personal-text],[data-memorized-filter],[data-progress-grade],[data-progress-volume]');
   if (!el) return;
-  if ('progressGrade' in el.dataset) {
-    state.progressGrade = el.dataset.progressGrade;
+  if ('progressGrade' in el.dataset || 'progressVolume' in el.dataset) {
+    const key = 'progressGrade' in el.dataset ? 'grade' : 'volume';
+    const field = key === 'grade' ? 'progressGrade' : 'progressVolume';
+    state[field] = el.dataset[field];
     savePrefs();
     render();
-    app.querySelector('[data-progress-grade][aria-pressed="true"]')?.focus({ preventScroll: true });
+    app.querySelector(`[data-progress-${key}][aria-pressed="true"]`)?.focus({ preventScroll: true });
     return;
   }
   if ('removePersonalText' in el.dataset) return savePersonalText('');

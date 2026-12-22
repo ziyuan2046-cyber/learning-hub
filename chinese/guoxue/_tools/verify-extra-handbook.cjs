@@ -48,14 +48,24 @@ async function run() {
         const text=s=>page.$eval(s,e=>e.textContent.trim());
         const selected=s=>page.$eval(s,e=>e.getAttribute('aria-pressed'));
         const fits=()=>page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1);
+        const cardStyle = () => page.evaluate(() => ['.library-card h3', '.library-card .library-excerpt'].map(selector => {
+          const cs = getComputedStyle(document.querySelector(selector));
+          return [cs.fontFamily, cs.fontSize, cs.lineHeight, cs.color];
+        }));
+        const textbookStyle = await cardStyle();
+        const textbookLayout = await page.$eval('.library-layout',el=>getComputedStyle(el).gridTemplateColumns);
         await click('[data-scope="extra"]');
         assert.equal(await count(),453);
+        assert.equal(await page.$('#filters-panel, [data-video-only]'),null);
+        assert.ok(await page.$$eval('.hub-main b,.extra-section-heading',els=>els.every(el=>[...el.textContent.trim()].length<=4)));
+        assert.deepEqual(await cardStyle(),textbookStyle);
+        assert.equal(await page.$eval('.library-layout',el=>getComputedStyle(el).gridTemplateColumns),textbookLayout);
         assert.equal(await text('#library-heading'),'课外拓展');
         assert.equal(await page.$$('.extra-theme-heading').then(x=>x.length),22);
         assert.equal(await fits(),true);
         await click('[data-category="xiehouyu"]');
         assert.equal(await count(),44);
-        assert.deepEqual(await page.$$eval('.extra-theme-heading',els=>els.map(el=>el.textContent)),['动物与生活场景','物件与场景','谐音与典故']);
+        assert.deepEqual(await page.$$eval('.extra-theme-heading',els=>els.map(el=>el.textContent)),['动物生活','物件场景','谐音典故']);
         await click('[data-extra-theme="动物与生活场景"]');
         assert.equal(await count(),16);
         await click('[data-extra-tone="贬义"]');
@@ -82,7 +92,6 @@ async function run() {
         assert.equal(await fits(),true);
         if(width>=768&&width<=1180) {
           assert.equal(await page.$eval('#library-list',e=>getComputedStyle(e).gridTemplateColumns.split(/\s+/).length),2);
-          assert.equal(await page.$eval('.library-layout',e=>getComputedStyle(e).gridTemplateColumns.split(/\s+/).length),1);
         }
         if(width===820) {
           await page.evaluate(()=>window.scrollTo(0,0));

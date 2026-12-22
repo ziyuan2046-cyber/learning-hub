@@ -24,22 +24,40 @@ export function completionDay(stamp) {
   return stamp.length === 10 ? stamp : recitationDay(new Date(stamp));
 }
 
-// The board uses fixed semester cutoffs rather than any particular school's calendar.
-export function recitationSemester(entries, date = new Date()) {
-  const month = date.getMonth() + 1;
-  const year = date.getFullYear() - Number(month === 1);
-  const spring = month >= 2 && month <= 7;
-  const start = `${year}-${spring ? '02' : '08'}-01`;
-  const today = recitationDay(date);
-  const count = entries.filter(({stamp}) => {
-    const day = completionDay(stamp);
-    return day >= start && day <= today;
-  }).length;
-  return {year, season: spring ? '春季' : '秋季', volume: spring ? '下' : '上', start, count};
+// School year starts in September; upper and lower terms use the supplied fixed dates.
+export function recitationTerm(schoolYear, volume) {
+  const year = Number(schoolYear);
+  if (!Number.isInteger(year) || !['上', '下'].includes(volume)) throw new TypeError('Invalid school term');
+  const upper = volume === '上';
+  const start = upper ? `${year}-09-01` : `${year + 1}-03-01`;
+  const end = upper ? `${year + 1}-01-31` : `${year + 1}-07-31`;
+  return {id: `${year}-${upper ? 'upper' : 'lower'}`, schoolYear: year, volume, start, end,
+    label: `${year}—${year + 1}学年${upper ? '上学期' : '下学期'}`};
 }
 
-export function remainingSemesterRecitations(items, memorized, volume) {
-  return items.filter(item => item.volume === volume && !item.optional && !memorized.has(item.id)).length;
+export function currentRecitationTerm(date = new Date()) {
+  const month = date.getMonth() + 1;
+  const schoolYear = date.getFullYear() - Number(month < 9);
+  const grade = schoolYear - 2026 + 1;
+  if (grade < 1 || grade > 6) return null;
+  // Keep the preceding book visible during the February and August school breaks.
+  return {...recitationTerm(schoolYear, month >= 3 && month <= 8 ? '下' : '上'), grade};
+}
+
+export function recitationTermStats(items, memorized, completedAt, term, date = new Date()) {
+  if (!term) return {done: 0, remaining: 0};
+  const today = recitationDay(date);
+  let done = 0, remaining = 0;
+  for (const item of items) {
+    if (item.grade !== term.grade || item.volume !== term.volume) continue;
+    if (memorized.has(item.id)) {
+      const day = completionDay(completedAt.get(item.id));
+      if (day >= term.start && day <= term.end && day <= today) done++;
+    } else if (!item.optional) {
+      remaining++;
+    }
+  }
+  return {done, remaining};
 }
 
 export function completedRecitations(items, memorized, completedAt) {
