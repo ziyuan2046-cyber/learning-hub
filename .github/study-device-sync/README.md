@@ -9,3 +9,5 @@
 ## 开发与测试
 
 `npm ci`，将当前网站的 `index.html`、`sw.js` 和 `release.json` 作为 `release/home.base.html`、`release/sw.js`、`release/release.json`。然后运行 `npm run build`、`npm test`、`npm run test:browser`；构建结果在 `release/site/`。端到端测试用两个独立浏览器存储环境及本机 PeerServer，不发送真实学习记录。`npm run test:browser -- --live` 使用公共信令和线上页面，数据是测试样本，浏览器环境独立于用户日常浏览器。
+
+连接提示区分「对方暂未回应」和「已经找到设备，但网络不能直连」。后一种情况下，生成码的设备继续保留原来的 3 分钟有效期；在输入码的一端重新点「连接设备」即可重试，不需要两边刷新。`node diagnose.mjs` 可复现必须走中继的网络，并验证恢复直连后同一个码仍能用；附加 `--live` 测试线上版本。

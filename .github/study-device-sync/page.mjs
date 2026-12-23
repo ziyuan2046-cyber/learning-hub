@@ -130,7 +130,11 @@ function shortPair(role,pin){
     localStorage.setItem(PAIRS,JSON.stringify(next));formBusy(false);$('code').value='';$('pair-code').value='';await start(next);
    }catch{cancelShort('未能保存设备配对，请检查浏览器存储设置后再试。');}
   },
-  failed:message=>{if(epoch===current)cancelShort(message);},
+  failed:(message,{keepCode=false}={})=>{
+   if(epoch!==current)return;
+   if(keepCode){verifyAction=null;show('waiting',message);return;}
+   cancelShort(message);
+  },
  });}catch{cancelShort('无法启动连接，请刷新同步页后重试。');}
 }
 $('create').addEventListener('click',wrap(()=>shortPair('host',createPin())));
@@ -148,15 +152,15 @@ $('code').addEventListener('paste',event=>{
  // When clipboard text is unavailable, leave the browser's normal paste untouched.
 });
 $('paste').addEventListener('click',wrap(async()=>{
- const input=$('code');input.focus();
+ const input=$('code'), attempt=epoch;input.focus();
  if(!navigator.clipboard?.readText){text('此浏览器不允许按钮读取剪贴板。请长按输入框，选择「粘贴」。');return;}
  text('正在读取剪贴板…');
  try{
-  const raw=await navigator.clipboard.readText();if(input.disabled)return;
+  const raw=await navigator.clipboard.readText();if(attempt!==epoch||input.disabled)return;
   const code=pinFromText(raw);
   if(!code){text('剪贴板里没有 6 位配对码。请先在另一台设备点「复制配对码」。');return;}
   input.value=code;input.removeAttribute('aria-invalid');text('配对码已粘贴，点「连接设备」。');
- }catch{text('系统未允许读取剪贴板。请长按输入框，选择「粘贴」。');}
+ }catch{if(attempt===epoch&&!input.disabled)text('系统未允许读取剪贴板。请长按输入框，选择「粘贴」。');}
 }));
 $('copy').addEventListener('click',wrap(async()=>{
  const code=$('pair-code').value;

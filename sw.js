@@ -1,6 +1,6 @@
 'use strict';
 const repoPath = new URL(self.registration.scope).pathname;
-const REV = '20261222-device-sync-v3';
+const REV = '20261222-device-sync-v4';
 const CACHE = 'study-hub-' + REV;
 const prefixes = ["study-hub-", "learning-hub-"];
 const legacy = () => caches.keys().then(keys => keys.reverse().filter(key => key !== CACHE && prefixes.some(prefix => key.startsWith(prefix)) && !key.startsWith('study-english-pronunciations')));

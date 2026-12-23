@@ -1,9 +1,9 @@
 import {readFile,writeFile,mkdir,copyFile} from 'node:fs/promises';
 import {build} from 'esbuild';
-const out='release/site',version='20261222-device-sync-v3';
+const out='release/site',version='20261222-device-sync-v4';
 await mkdir(`${out}/sync`,{recursive:true});
-await copyFile('page.html',`${out}/sync/index.html`);await copyFile('page.css',`${out}/sync/v3.css`);
-await build({entryPoints:['page.mjs'],bundle:true,minify:true,target:['safari15.4','chrome100'],outfile:`${out}/sync/v3.js`,legalComments:'linked'});
+await copyFile('page.html',`${out}/sync/index.html`);await copyFile('page.css',`${out}/sync/v4.css`);
+await build({entryPoints:['page.mjs'],bundle:true,minify:true,target:['safari15.4','chrome100'],outfile:`${out}/sync/v4.js`,legalComments:'linked'});
 const source=await readFile('release/home.base.html','utf8');
 const old='<a class="qr-trigger" href="./sync/" aria-label="双向同步">同步</a>';
 if(!source.includes(old))throw new Error('Unexpected homepage navigation');
