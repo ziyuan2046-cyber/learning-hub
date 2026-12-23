@@ -1,15 +1,23 @@
 <!doctype html><html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#071018"><meta name="color-scheme" content="dark"><meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com ws://127.0.0.1:*; object-src 'none'; base-uri 'none'; form-action 'none'">
-<title>双向同步 · 学习空间</title><link rel="icon" href="../assets/launch-v4/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="./v2.css"><script defer src="./v2.js"></script>
+<title>双向同步 · 学习空间</title><link rel="icon" href="../assets/launch-v4/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="./v3.css"><script defer src="./v3.js"></script>
 </head><body><main class="layout">
 <a class="back" href="../">← 学习空间</a><h1>双向同步</h1><p class="sub">不用账号，一次配对，手机和平板互传学习记录。</p>
 <section class="panel" aria-label="设备同步"><p id="status" class="status" role="status" aria-live="polite">正在准备同步…</p>
-<div id="setup" hidden><button id="create" class="primary">生成配对码</button><form id="join" aria-label="输入配对码"><label for="code">另一台设备的配对码</label><input id="code" maxlength="40" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="粘贴或输入配对码" required><button class="secondary">连接设备</button></form></div>
-<div id="waiting" hidden><label for="pair-code">在另一台设备输入这个码</label><input id="pair-code" readonly><button id="copy" class="secondary">复制配对码</button><button id="retry-waiting" class="secondary">重新连接</button><button id="cancel-pair" class="secondary">取消配对</button></div>
+<div id="setup" hidden>
+<p class="instructions">一台设备生成 6 位码，另一台粘贴或输入后点「连接设备」。对照两边的设备校验，确认一致后即可配对。</p>
+<button id="create" class="primary" type="button">生成 6 位配对码</button>
+<form id="join" aria-label="输入配对码" novalidate>
+<label for="code">6 位配对码</label><div class="entry"><input id="code" type="text" inputmode="numeric" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="输入或粘贴 6 位数字" aria-describedby="code-help"><button id="paste" type="button" class="secondary">粘贴</button></div>
+<p class="hint" id="code-help">也可长按输入框，选择系统菜单里的「粘贴」。</p>
+<button id="join-button" class="primary" type="submit">连接设备</button><button id="cancel-join" class="secondary" type="button" hidden>取消连接</button>
+</form></div>
+<div id="waiting" hidden><label for="pair-code">把这 6 位码填到另一台设备</label><input id="pair-code" type="text" readonly><button id="copy" class="secondary" type="button">复制配对码</button><button id="cancel-pair" class="secondary" type="button">取消配对</button></div>
+<div id="verify" hidden><h2>确认是你的另一台设备</h2><p class="instructions">核对两台设备显示的校验字符。完全一致时，两边都点「一致，确认配对」。校验字符不用输入。</p><p id="verification-code" class="verification-code" aria-label="设备校验"></p><button id="confirm-pair" class="primary" type="button">一致，确认配对</button><button id="cancel-verify" class="secondary" type="button">取消配对</button></div>
 <div id="paired" hidden><button id="sync" class="primary" disabled>开始双向同步</button><button id="retry" class="secondary">重新连接</button><button id="forget" class="secondary">解除本机配对</button></div>
 <div id="incoming" hidden><h2>另一台设备请求同步</h2><p>同意后交换本机学习记录。确认处理结果前，两台设备都不会修改记录。</p><button id="accept" class="primary">同意同步</button><button id="decline" class="secondary">拒绝</button></div>
 <form id="review" hidden><h2 id="summary"></h2><p id="detail"></p><div id="conflicts"></div><button class="primary">确认同步</button><button type="button" id="cancel-sync" class="secondary">取消本次同步</button></form>
-</section><p class="note">两台设备都需停留在本页并保持屏幕开启。建议先接同一个普通 Wi-Fi；不同网络可能需要额外的中继服务。同步前请先关闭同一设备上的课程页面；同步后重新打开课程。不会传输课件、视频和国学自定义原文。每次同步都需要对方同意。</p>
+</section><p class="note">两台设备都需停留在本页并保持屏幕开启。建议两台设备连同一个普通 Wi-Fi。配对后，任一台点「开始双向同步」，另一台同意。同步前先关闭课程页面，完成后重新打开。</p>
 <a class="back" href="../update.html">课程连接检查</a><noscript><p>请启用 JavaScript 后使用同步。</p></noscript>
 </main></body></html>

@@ -7,14 +7,15 @@ const opposite=role=>role==='host'?'guest':'host';
 const waitMessage='等待另一台设备打开同步页…';
 const networkMessage='找到了另一台设备，但网络未能建立直连。请把两台设备连到同一个普通 Wi-Fi（不要用访客网络），再点「重新连接」。';
 
+export function openPeer(id){
+ const loopback=location.hostname==='127.0.0.1';
+ return new Peer(id,loopback?{host:location.hostname,port:Number(location.port),path:'/peers/',secure:false,config:{iceServers:[]}}:{config:{iceServers:[{urls:['stun:stun.cloudflare.com:3478','stun:stun.l.google.com:19302']}]}});
+}
 export async function connect(pair,{status,ready,closed,message}){
  const key=await crypto.subtle.importKey('raw',encoding.encode(pair.code),{name:'HMAC',hash:'SHA-256'},false,['sign','verify']);
  const id=async role=>'study-v1-'+hex(await crypto.subtle.digest('SHA-256',encoding.encode(`learning-hub:device-id:${role}:${pair.code}`)));
  const [ours,theirs]=await Promise.all([id(pair.role),id(opposite(pair.role))]);
- const loopback=location.hostname==='127.0.0.1';
- // PeerJS 1.5.5's default TURN endpoints no longer resolve in our verification.
- // STUN can help establish direct paths but is not a substitute for a TURN relay.
- const peer=new Peer(ours,loopback?{host:location.hostname,port:Number(location.port),path:'/peers/',secure:false,config:{iceServers:[]}}:{config:{iceServers:[{urls:['stun:stun.cloudflare.com:3478','stun:stun.l.google.com:19302']} ]}});
+ const peer=openPeer(ours);
  let current, stopped=false, retry, attemptsDeadline, opening, attemptsEnded=false;
  const report=(s)=>{if(!stopped)status(s);};
  function halt(reason){attemptsEnded=true;clearTimeout(retry);retry=undefined;clearTimeout(attemptsDeadline);current?.abort(reason,false);report(reason);}

@@ -1,3 +1,4 @@
+import {beginShortPair, createPin, pinFromText} from './short-pair.mjs';
 import { connect, random, validPair } from './peer-link.mjs';
 import { PAIRS, scan, flatten, reconcile, resolve, rebuild, unchanged, applyLocal } from './core.mjs';
 import { describeStudyKey } from './legacy-inventory.mjs';
@@ -5,11 +6,11 @@ const $=id=>document.getElementById(id);
 const names={hanzi:'汉字',guoxue:'国学',waiyan:'外研英语',xiaoyuan:'小猿英语',math:'数学'};
 const kinds={'wrong-answers':'错题',recognition:'识字记录',favorites:'收藏',read:'已读',history:'阅读历史',recitation:'背诵','recitation-dates':'背诵日期',preferences:'学习偏好',review:'复习记录','selected-book':'教材选择','reading-progress':'绘本进度','video-position':'视频位置'};
 const text=notice=>$('status').textContent=notice;
-const show=(view,notice)=>{for(const id of ['setup','waiting','paired','incoming','review'])$(id).hidden=id!==view;if(notice)text(notice);$('sync').disabled=!send||!!tx;$('retry').hidden=!!send||!!tx;$('forget').textContent=persisted?'解除本机配对':'取消配对';};
-let pair, persisted=false, send, closeLink, tx, pairingTimer, timeout, epoch=0;
+const show=(view,notice)=>{for(const id of ['setup','waiting','verify','paired','incoming','review'])$(id).hidden=id!==view;if(notice)text(notice);$('sync').disabled=!send||!!tx;$('retry').hidden=!!send||!!tx;$('forget').textContent=persisted?'解除本机配对':'取消配对';};
+let pair, persisted=false, send, closeLink, closeShort, verifyAction, tx, timeout, epoch=0;
 const baseKey=()=>`${PAIRS}:seen:${pair.role}:${pair.code}`;
 function reset(){clearTimeout(timeout);tx=null;$('conflicts').replaceChildren();}
-function stop(){epoch++;clearTimeout(pairingTimer);closeLink?.();closeLink=null;send=null;reset();}
+function stop(){epoch++;closeShort?.();closeShort=null;verifyAction=null;closeLink?.();closeLink=null;send=null;reset();}
 function back(message){reset();show(persisted?'paired':'setup',message);}
 function end(message){if(tx&&send){try{send({type:'cancel',id:tx.id});}catch{}}back(message);}
 function expire(){clearTimeout(timeout);timeout=setTimeout(()=>end('本次同步超时，请重新发起并核对记录。'),300000);}
@@ -93,40 +94,91 @@ function receive(input){
  }
 }
 function wrap(fn){return async e=>{e.preventDefault();try{await fn(e);}catch(error){end(error.message||'操作暂未完成，请重试。');}};}
-async function start(next,alreadySaved){
- stop();pair=next;persisted=alreadySaved;const current=epoch;
- if(alreadySaved)show('paired','正在寻找已配对的设备…');
- else{
-  $('pair-code').value=next.code.match(/.{1,4}/g).join('-').toUpperCase();
-  show(next.role==='host'?'waiting':'paired','正在连接设备…');
-  pairingTimer=setTimeout(()=>{stop();pair=null;back('配对已超时，请重新生成配对码。');},300000);
- }
+function formBusy(busy){
+ const btn=$('join-button');btn.disabled=busy;btn.textContent=busy?'正在连接…':'连接设备';
+ $('cancel-join').hidden=!busy;for(const id of ['create','code','paste'])$(id).disabled=busy;
+}
+function cancelShort(message){stop();formBusy(false);$('pair-code').value='';back(message);}
+async function start(next){
+ stop();pair=next;persisted=true;const current=epoch;
+ show('paired','正在寻找已配对的设备…');
  const close=await connect(next,{
   status:message=>{if(current===epoch&&!send&&!tx)text(message);},
-  ready:transport=>{
-   if(current!==epoch)return;
-   if(!persisted){try{localStorage.setItem(PAIRS,JSON.stringify(next));}catch{stop();back('浏览器存储不可用，无法记住配对。');return;}persisted=true;}
-   clearTimeout(pairingTimer);$('pair-code').value='';send=transport;show('paired','另一台设备已连接。两边都可以发起同步。');
-  },
-  closed:()=>{if(current!==epoch)return;send=null;const had=!!tx;reset();if(persisted)show('paired',had?'连接中断，请重新打开同步页核对记录。':'等待另一台设备打开同步页…');},
+  ready:transport=>{if(current!==epoch)return;send=transport;show('paired','另一台设备已连接。两边都可以发起同步。');},
+  closed:()=>{if(current!==epoch)return;send=null;const had=!!tx;reset();show('paired',had?'连接中断，请重新打开同步页核对记录。':'等待另一台设备打开同步页…');},
   message:data=>current===epoch?receive(data):undefined,
  });
  if(current===epoch)closeLink=close;else close();
 }
-$('create').addEventListener('click',wrap(()=>start({role:'host',code:random()},false)));
+function shortPair(role,pin){
+ stop();const current=epoch;
+ formBusy(true);
+ $('pair-code').value=role==='host'?pin:'';
+ show(role==='host'?'waiting':'setup',role==='host'?'正在登记配对码…':'正在连接配对服务…');
+ try{closeShort=beginShortPair(role,pin,{
+  status:message=>{if(epoch===current)text(message);},
+  verify:(mark,confirm)=>{
+   if(epoch!==current)return;
+   verifyAction=confirm;
+   const btn=$('confirm-pair'); btn.disabled=false;btn.textContent='一致，确认配对';
+   $('verification-code').replaceChildren(...mark.match(/.{4}/g).map(group=>Object.assign(document.createElement('span'),{textContent:group})));
+   show('verify','请在两台设备上核对校验字符。');
+  },
+  success:async next=>{
+   if(epoch!==current)return;
+   try{
+    localStorage.setItem(PAIRS,JSON.stringify(next));formBusy(false);$('code').value='';$('pair-code').value='';await start(next);
+   }catch{cancelShort('未能保存设备配对，请检查浏览器存储设置后再试。');}
+  },
+  failed:message=>{if(epoch===current)cancelShort(message);},
+ });}catch{cancelShort('无法启动连接，请刷新同步页后重试。');}
+}
+$('create').addEventListener('click',wrap(()=>shortPair('host',createPin())));
 $('join').addEventListener('submit',wrap(()=>{
- const code=$('code').value.toLowerCase().replace(/[\s-]/g,'');if(!/^[a-f0-9]{24}$/.test(code))throw new Error('请检查另一台设备上的配对码。');
- $('code').value='';return start({role:'guest',code},false);
+ if($('join-button').disabled)return;
+ const code=pinFromText($('code').value);
+ if(!code){text('请输入或粘贴 6 位数字。');$('code').setAttribute('aria-invalid','true');$('code').focus();return;}
+ $('code').value=code;$('code').removeAttribute('aria-invalid');shortPair('guest',code);
+}));
+$('code').addEventListener('input',()=>{$('code').removeAttribute('aria-invalid');});
+$('code').addEventListener('paste',event=>{
+ const pasted=event.clipboardData?.getData('text');
+ const pin=typeof pasted==='string'?pinFromText(pasted):null;
+ if(pin){event.preventDefault();$('code').value=pin;$('code').removeAttribute('aria-invalid');text('配对码已粘贴，点「连接设备」。');}
+ // When clipboard text is unavailable, leave the browser's normal paste untouched.
+});
+$('paste').addEventListener('click',wrap(async()=>{
+ const input=$('code');input.focus();
+ if(!navigator.clipboard?.readText){text('此浏览器不允许按钮读取剪贴板。请长按输入框，选择「粘贴」。');return;}
+ text('正在读取剪贴板…');
+ try{
+  const raw=await navigator.clipboard.readText();if(input.disabled)return;
+  const code=pinFromText(raw);
+  if(!code){text('剪贴板里没有 6 位配对码。请先在另一台设备点「复制配对码」。');return;}
+  input.value=code;input.removeAttribute('aria-invalid');text('配对码已粘贴，点「连接设备」。');
+ }catch{text('系统未允许读取剪贴板。请长按输入框，选择「粘贴」。');}
 }));
 $('copy').addEventListener('click',wrap(async()=>{
- try{await navigator.clipboard.writeText($('pair-code').value);text('已复制配对码。仅分享给自己的另一台设备。');}
- catch{$('pair-code').select();text('请长按配对码选择“复制”。');}
+ const code=$('pair-code').value;
+ if(!code)return;
+ try{await navigator.clipboard.writeText(code);if($('pair-code').value===code)text('已复制 6 位配对码。');}
+ catch{if($('pair-code').value===code){$('pair-code').select();text('请长按配对码选择「复制」。');}}
 }));
-for(const id of ['retry','retry-waiting'])$(id).addEventListener('click',wrap(()=>{if(pair&&!tx)return start(pair,persisted);}));
-$('cancel-pair').addEventListener('click',wrap(()=>{stop();pair=null;back('配对已取消。');}));
+for(const id of ['cancel-pair','cancel-join','cancel-verify'])$(id).addEventListener('click',wrap(()=>cancelShort('已取消配对，没有更改学习记录。')));
+$('confirm-pair').addEventListener('click',wrap(()=>{
+ if(!verifyAction)return;
+ const confirm=verifyAction;verifyAction=null;
+ $('confirm-pair').disabled=true;$('confirm-pair').textContent='已确认，等待另一台…';text('本机已确认，请在另一台设备上确认。');confirm();
+}));
+$('retry').addEventListener('click',wrap(()=>{if(pair&&!tx)return start(pair);}));
+document.querySelector('.panel').addEventListener('click',event=>{
+ const button=event.target.closest('button');if(!button||button.disabled)return;
+ button.setAttribute('data-pressed','');setTimeout(()=>button.removeAttribute('data-pressed'),170);
+},true);
 $('forget').addEventListener('click',wrap(()=>{
  if(!persisted){stop();pair=null;return back('配对已取消。');}
- if(tx||!window.confirm('解除本机配对？不会清除学习记录，下次需重新配对。'))return;
+ if(tx)return;
+ if(!window.confirm('解除本机配对？不会清除学习记录，下次需重新配对。')){text('已取消，仍保留当前配对。');return;}
  localStorage.removeItem(baseKey());localStorage.removeItem(PAIRS);stop();pair=null;persisted=false;back('本机配对已解除。也可以在另一台设备解除。');
 }));
 $('sync').addEventListener('click',wrap(()=>{
@@ -150,5 +202,5 @@ window.addEventListener('storage',e=>{if(e.key===PAIRS&&!e.newValue&&persisted){
 (async()=>{
  if(!globalThis.RTCPeerConnection||!crypto.subtle)return show(null,'此环境不支持设备连接。请用 Safari 或 Chrome 打开 HTTPS 学习空间。');
  let saved;try{saved=JSON.parse(localStorage.getItem(PAIRS)||'null');}catch{saved=null;}
- if(validPair(saved))await start(saved,true);else show('setup','首次配对：一台生成配对码，另一台输入。');
+ if(validPair(saved))await start(saved);else show('setup','两台设备都打开本页，即可开始配对。');
 })().catch(()=>show(null,'浏览器存储不可用，未读取或改动任何学习记录。'));

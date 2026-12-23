@@ -23,17 +23,16 @@ try {
   const page=await context.newPage();await page.goto(root+'sync/?diagnostics=2',{waitUntil:'domcontentloaded',timeout:35000});
   await page.evaluate(()=>localStorage.setItem('math-book','g3-up'));return page;
  }));
- await a.getByRole('button',{name:'生成配对码',exact:true}).click();await b.locator('#code').fill(await a.locator('#pair-code').inputValue());await b.getByRole('button',{name:'连接设备',exact:true}).click();
+ await a.getByRole('button',{name:'生成 6 位配对码',exact:true}).click();await b.locator('#code').fill(await a.locator('#pair-code').inputValue());await b.getByRole('button',{name:'连接设备',exact:true}).click();
  for(const page of [a,b]){
-  await page.getByText('网络未能建立直连',{exact:false}).waitFor({timeout:29000});
-  await page.getByRole('button',{name:'重新连接',exact:true}).waitFor({state:'visible'});
+  await page.locator('#status').getByText(/没能建立连接|没找到这组配对码/).waitFor({timeout:29000});
+  await page.getByRole('button',{name:'连接设备',exact:true}).waitFor({state:'visible'});
   const value=await page.evaluate(()=>[localStorage.getItem('math-book'),localStorage.getItem('learning-hub:device-pair:v1')]);
   assert.deepEqual(value,['g3-up',null]);
   console.log(await page.locator('#status').textContent());
  }
- // Reconnect keeps the original code without writing any learning data.
- const code=await a.locator('#pair-code').inputValue();
- await a.getByRole('button',{name:'重新连接',exact:true}).click();
- assert.equal(await a.locator('#pair-code').inputValue(),code);
- console.log('Relay-only error, unchanged data and retry verified');
+ await b.getByRole('button',{name:'连接设备',exact:true}).click();
+ await b.getByRole('button',{name:'取消连接',exact:true}).click();
+ await b.getByText('已取消配对，没有更改学习记录。').waitFor();
+ console.log('Relay-only error, unchanged data, retry and cancel verified');
 }finally{await browser.close();if(!live){server.close();server.closeAllConnections();}}
