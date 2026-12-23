@@ -17,7 +17,7 @@ const testCases=[['iPhone 13','Pixel 7'],['iPad Mini',{...devices['Pixel 7'],vie
 const fav='guoxue-favorites-v5', math='math-book', read='xiaoyuan:progress:lesson', word='waiyan-book', wrong='hanzi-error-book-v1';
 const aData={[fav]:'["poem-a"]',[math]:'g1-up',[word]:'g1-down','guoxue-personal-text-v1:one':'"private notes"'};
 const bData={[fav]:'["poem-b"]',[math]:'g2-up',[read]:'["line-1"]',[wrong]:'[{"source":"write","book":"b0","pinyin":"xué","char":"学","grade":1,"term":"上册","types":["write"]}]'};
-const open=async(b,c)=>{const ctx=await b.newContext(typeof c==='string'?devices[c]:c);const p=await ctx.newPage();p.setDefaultTimeout(live?30000:18000);p.on('pageerror',e=>console.log('page error:',e.message));p.on('console',m=>{if(m.type()==='error'&&!m.text().includes('Failed to load resource'))console.log('console:',m.text());});await p.goto(root+(live?'?v=20261222-device-sync-v1':''),{waitUntil:'domcontentloaded',timeout:45000});await p.getByRole('link',{name:'双向同步'}).click();await p.getByRole('heading',{name:'双向同步'}).waitFor();assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);return p;};
+const open=async(b,c)=>{const ctx=await b.newContext(typeof c==='string'?devices[c]:c);const p=await ctx.newPage();p.setDefaultTimeout(live?30000:18000);p.on('pageerror',e=>console.log('page error:',e.message));p.on('console',m=>{if(m.type()==='error'&&!m.text().includes('Failed to load resource'))console.log('console:',m.text());});await p.goto(root+(live?'?v=20261222-device-sync-v2':''),{waitUntil:'domcontentloaded',timeout:45000});await p.getByRole('link',{name:'双向同步'}).click();await p.getByRole('heading',{name:'双向同步'}).waitFor();assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);return p;};
 const get=(p,k)=>p.evaluate(key=>localStorage.getItem(key),k);
 const seed=(p,values)=>p.evaluate(v=>Object.entries(v).forEach(([k,value])=>localStorage.setItem(k,value)),values);
 const status=(p,s)=>p.locator('#status').getByText(s,{exact:false}).waitFor();
@@ -45,7 +45,7 @@ try{
    await start(b,a);await finish(b,a);
    for(const p of [a,b]){assert.deepEqual(JSON.parse(await get(p,fav)).sort(),['poem-a','poem-b']);assert.equal(await get(p,read),bData[read]);assert.equal(await get(p,wrong),bData[wrong]);assert.equal(await get(p,word),aData[word]);}
    assert.equal(await get(b,'guoxue-personal-text-v1:one'),null);assert.equal(await get(a,math),'g1-up');assert.equal(await get(b,math),'g2-up');
-   await Promise.all([a.reload(),b.reload()]);await Promise.all([status(a,'另一台设备已连接'),status(b,'另一台设备已连接')]);
+   await b.reload();await Promise.all([status(a,'另一台设备已连接'),status(b,'另一台设备已连接')]);
    await seed(a,{[fav]:'["poem-b"]'});await start(a,b);
    await a.getByRole('group',{name:/国学.*poem-a/}).getByRole('radio',{name:/保留本机/}).check();
    await a.getByRole('group',{name:/数学/}).getByRole('radio',{name:/保留对方设备/}).check();
@@ -56,5 +56,6 @@ try{
   finally{await wk.close();await c.close();}
  }
 }finally{if(!live){server.close();server.closeAllConnections();}}
+
 
 

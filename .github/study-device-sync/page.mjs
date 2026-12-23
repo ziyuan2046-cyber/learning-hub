@@ -5,7 +5,7 @@ const $=id=>document.getElementById(id);
 const names={hanzi:'汉字',guoxue:'国学',waiyan:'外研英语',xiaoyuan:'小猿英语',math:'数学'};
 const kinds={'wrong-answers':'错题',recognition:'识字记录',favorites:'收藏',read:'已读',history:'阅读历史',recitation:'背诵','recitation-dates':'背诵日期',preferences:'学习偏好',review:'复习记录','selected-book':'教材选择','reading-progress':'绘本进度','video-position':'视频位置'};
 const text=notice=>$('status').textContent=notice;
-const show=(view,notice)=>{for(const id of ['setup','waiting','paired','incoming','review'])$(id).hidden=id!==view;if(notice)text(notice);$('sync').disabled=!send||!!tx;$('forget').textContent=persisted?'解除本机配对':'取消配对';};
+const show=(view,notice)=>{for(const id of ['setup','waiting','paired','incoming','review'])$(id).hidden=id!==view;if(notice)text(notice);$('sync').disabled=!send||!!tx;$('retry').hidden=!!send||!!tx;$('forget').textContent=persisted?'解除本机配对':'取消配对';};
 let pair, persisted=false, send, closeLink, tx, pairingTimer, timeout, epoch=0;
 const baseKey=()=>`${PAIRS}:seen:${pair.role}:${pair.code}`;
 function reset(){clearTimeout(timeout);tx=null;$('conflicts').replaceChildren();}
@@ -122,6 +122,7 @@ $('copy').addEventListener('click',wrap(async()=>{
  try{await navigator.clipboard.writeText($('pair-code').value);text('已复制配对码。仅分享给自己的另一台设备。');}
  catch{$('pair-code').select();text('请长按配对码选择“复制”。');}
 }));
+for(const id of ['retry','retry-waiting'])$(id).addEventListener('click',wrap(()=>{if(pair&&!tx)return start(pair,persisted);}));
 $('cancel-pair').addEventListener('click',wrap(()=>{stop();pair=null;back('配对已取消。');}));
 $('forget').addEventListener('click',wrap(()=>{
  if(!persisted){stop();pair=null;return back('配对已取消。');}
@@ -148,6 +149,6 @@ window.addEventListener('pageshow',e=>{if(e.persisted)location.reload();});
 window.addEventListener('storage',e=>{if(e.key===PAIRS&&!e.newValue&&persisted){stop();persisted=false;pair=null;back('本机配对已在其他页面解除。');}});
 (async()=>{
  if(!globalThis.RTCPeerConnection||!crypto.subtle)return show(null,'此环境不支持设备连接。请用 Safari 或 Chrome 打开 HTTPS 学习空间。');
- const saved=JSON.parse(localStorage.getItem(PAIRS)||'null');
+ let saved;try{saved=JSON.parse(localStorage.getItem(PAIRS)||'null');}catch{saved=null;}
  if(validPair(saved))await start(saved,true);else show('setup','首次配对：一台生成配对码，另一台输入。');
 })().catch(()=>show(null,'浏览器存储不可用，未读取或改动任何学习记录。'));

@@ -1,11 +1,11 @@
 {
-  "version": "20261222-device-sync-v1",
+  "version": "20261222-device-sync-v2",
   "updated": "2026-12-22",
   "pages": [
     {
       "name": "学习空间",
       "url": "/learning-hub/",
-      "version": "20261222-device-sync-v1"
+      "version": "20261222-device-sync-v2"
     },
     {
       "name": "汉字笔顺",
