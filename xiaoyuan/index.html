@@ -343,7 +343,8 @@ button, a { touch-action: manipulation; }
 .media-clock { font-size: 12px; font-variant-numeric: tabular-nums; flex-shrink: 0; }
 .media-error { margin: 0; padding: 10px 16px; background: #fff4ec; color: #804320; font-size: 13px; }
 .media-options { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; }
-.media-options > button, .media-options > label { min-height: 44px; padding: 9px 12px; background: #fff; border: 1px solid var(--line); border-radius: 12px; font-size: 13px; font-weight: 700; }
+.media-options > button, .media-options > label, .media-source-link { min-height: 44px; padding: 9px 12px; background: #fff; border: 1px solid var(--line); border-radius: 12px; font-size: 13px; font-weight: 700; }
+.media-source-link { display: inline-flex; align-items: center; color: var(--pine); text-decoration: none; }
 .media-options > button[aria-pressed='true'] { color: #fff; background: var(--pine); border-color: var(--pine); }
 .media-options > label { display: flex; align-items: center; gap: 5px; padding-block: 5px; }
 .media-options select { color: var(--ink); background: #fff; border: 0; min-height: 32px; font-size: 13px; }
@@ -414,10 +415,9 @@ body.media-theatre-open { overflow: hidden; }
 .media-player-shell:fullscreen .media-screen-toggle,.media-player-shell:-webkit-full-screen .media-screen-toggle,.media-player-shell.is-theatre .media-screen-toggle { bottom:max(74px,calc(64px + env(safe-area-inset-bottom))); }
 
 /* HLS adaptive streams: keep only a short network buffer in memory. */
-
 </style>
 
-<meta name="study-release" content="20261204-study-v3"><link rel="icon" type="image/svg+xml" href="/learning-hub/assets/study-v3/xiaoyuan.svg"><style data-study-theme>/* Study Space: common transparent logo and course header treatments. */
+<meta name="study-release" content="20261228-xiaoyuan-video-v1"><link rel="icon" type="image/svg+xml" href="/learning-hub/assets/study-v3/xiaoyuan.svg"><style data-study-theme>/* Study Space: common transparent logo and course header treatments. */
 :root{--study-ink:#132e28;--study-green:#126556;--study-pale:#e9f4ee;--study-line:#dce9e0;--study-radius:14px}
 .study-glyph{display:inline-block;width:2rem;height:2rem;object-fit:contain;vertical-align:middle;background:transparent;border:0;flex:none}
 body .study-brand-mark{width:36px;height:36px;flex:0 0 36px;background:none!important;border:none!important;box-shadow:none!important;padding:2px!important;border-radius:0!important;display:inline-grid!important;place-items:center;color:var(--study-green)}
@@ -427,7 +427,7 @@ body .study-return{min-height:44px;padding:6px 10px;gap:6px;border:1px solid var
 body .study-heading-logo{display:inline-flex;align-items:center;gap:.55em}
 @media(max-width:375px){body .study-brand-mark{width:30px;height:30px;flex-basis:30px}body .study-return{padding-inline:7px;font-size:12px}}
 </style>
-<style>.media-retry:not([hidden]){display:inline-flex;min-height:44px;margin:8px 0;padding:5px 12px;border:1px solid #6f9e85;border-radius:10px;background:#eaf8f0;color:#126556;font-weight:700}</style>
+<style>.media-retry:not([hidden]){display:inline-flex;position:relative;z-index:3;min-height:44px;margin:8px 0;padding:5px 12px;border:1px solid #6f9e85;border-radius:10px;background:#eaf8f0;color:#126556;font-weight:700}</style>
 </head>
 <body>
   <a class="skip-link" href="#mainContent">跳到主要内容</a>
@@ -451,6 +451,8 @@ body .study-heading-logo{display:inline-flex;align-items:center;gap:.55em}
           <button type="button" data-catalog-track="phonics" aria-pressed="false" aria-controls="phonicsPanel">自然拼读 <span>8 课</span></button>
           <button type="button" data-catalog-track="rosie" aria-pressed="false" aria-controls="rosiePanel">罗西历险记 <span>20 集</span></button>
           <button type="button" data-catalog-track="cambridge" aria-pressed="false" aria-controls="cambridgePanel">外教口语绘本 <span>40 节</span></button>
+          <button type="button" data-catalog-track="review" aria-pressed="false" aria-controls="reviewPanel">复习视频 <span>15 节</span></button>
+          <button type="button" data-catalog-track="readaloud" aria-pressed="false" aria-controls="readaloudPanel">绘本带读 <span>15 节</span></button>
         </nav>
         <section data-track-panel="reading" id="readingPanel" aria-labelledby="readingTitle">
           <div class="catalog-section-heading"><h2 id="readingTitle">绘本精读</h2><span>12 本</span></div>
@@ -462,6 +464,8 @@ body .study-heading-logo{display:inline-flex;align-items:center;gap:.55em}
         </section>
         <section id="rosiePanel" data-track-panel="rosie" hidden aria-labelledby="rosieTitle"><div class="catalog-section-heading"><h2 id="rosieTitle">罗西历险记动画</h2><span>20 集</span></div><div class="media-grid" id="rosieGrid"></div></section>
         <section id="cambridgePanel" data-track-panel="cambridge" hidden aria-labelledby="cambridgeTitle"><div class="catalog-section-heading"><h2 id="cambridgeTitle">外教口语剑桥绘本</h2><span>40 节</span></div><div class="media-grid" id="cambridgeGrid"></div></section>
+        <section id="reviewPanel" data-track-panel="review" hidden aria-labelledby="reviewTitle"><div class="catalog-section-heading"><h2 id="reviewTitle">复习视频</h2><span>15 节</span></div><div class="media-grid" id="reviewGrid"></div></section>
+        <section id="readaloudPanel" data-track-panel="readaloud" hidden aria-labelledby="readaloudTitle"><div class="catalog-section-heading"><h2 id="readaloudTitle">绘本带读</h2><span>15 节</span></div><div class="media-grid" id="readaloudGrid"></div></section>
       </div>
     </section>
 
@@ -15335,7 +15339,7 @@ function updateCatalogTrack() {
   document.querySelectorAll("[data-track-panel]").forEach((panel) => { panel.hidden = panel.dataset.trackPanel !== catalogTrack; });
   $$("[data-catalog-track]").forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.catalogTrack === catalogTrack)));
   const count = $("#headerCourseCount");
-  const counts = { reading: READINGS.length + " 本", phonics: COURSES.filter((c) => c.available).length + " 课", rosie: "20 集", cambridge: "40 节" };
+  const counts = { reading: READINGS.length + " 本", phonics: COURSES.filter((c) => c.available).length + " 课", rosie: "20 集", cambridge: "40 节", review: "15 节", readaloud: "15 节" };
   if (count) { count.textContent = counts[catalogTrack] || ""; }
 }
 
@@ -16238,6 +16242,9 @@ function bindEvents() {
 function init() {
   audio = $("#audio");
   renderCatalog();
+  const requestedTrack = location.hash.slice(1);
+  if (requestedTrack === "review" || requestedTrack === "readaloud") { catalogTrack = requestedTrack; }
+  updateCatalogTrack();
   STEPS = getCourseSteps(COURSE);
   if (COURSE) {
     renderLesson();
@@ -20264,12 +20271,56 @@ window.XIAOYUAN_MEDIA = [
   }
 ];
 
+// Yuanfudao share links and their public MP4 sources; no video files are mirrored.
+for (const [group, title, items] of [
+  ["review", "复习视频", [
+    ["https://yfdurl.com/CrBVWO", "https://video.fbcontent.cn/sv/1339e3fe-19f51cac044/1339e3fe-19f51cac044.mp4"],
+    ["https://yfdurl.com/CqOoCp", "https://video.fbcontent.cn/sv/5dbd9786-19f5a19ab22/5dbd9786-19f5a19ab22.mp4"],
+    ["https://yfdurl.com/CqXhoc", "https://video.fbcontent.cn/sv/5fb9a62f-19f5ebfd591/5fb9a62f-19f5ebfd591.mp4"],
+    ["https://yfdurl.com/CqXJvx", "https://video.fbcontent.cn/sv/6f9c98e-19f63f26911/6f9c98e-19f63f26911.mp4"],
+    ["https://yfdurl.com/Crplpt", "https://video.fbcontent.cn/sv/cedb2bc-19f7d97f590/cedb2bc-19f7d97f590.mp4"],
+    ["https://yfdurl.com/Cr8zaZ", "https://video.fbcontent.cn/sv/2f51ac11-19f7da03f52/2f51ac11-19f7da03f52.mp4"],
+    ["https://yfdurl.com/Cr0QmH", "https://video.fbcontent.cn/sv/4e91186f-19f83489254/4e91186f-19f83489254.mp4"],
+    ["https://yfdurl.com/CryFuC", "https://video.fbcontent.cn/sv/5198b61d-19f87e2cad5/5198b61d-19f87e2cad5.mp4"],
+    ["https://yfdurl.com/Dxraek", "https://video.fbcontent.cn/f030cfb7d9d071f18058f6e7f5690102/e176ef9e8818457f937d250cee678680-S00000001-200000.mp4"],
+    ["https://yfdurl.com/DxB7Ih", "https://video.fbcontent.cn/c0d1611cdc1671f180aaf6e7f5690102/e9c9a1c5bcf8481f8b21f6707f351a3d-S00000001-200000.mp4"],
+    ["https://yfdurl.com/Dz9xFD", "https://video.fbcontent.cn/d09372c8e27171f180ece7f6d4480102/227d4ca46b4542579b28c14e97272a81-S00000001-200000.mp4"],
+    ["https://yfdurl.com/DJJDxF", "https://video.fbcontent.cn/40e48a3aebcd71f18155e7f6c5490102/4ff87ad273b64c8c9976081f087d8eff-S00000001-200000.mp4"],
+    ["https://yfdurl.com/DJVTF7", "https://video.fbcontent.cn/a085651eefcd71f18f8ce6f6c74a0102/f519828a6e484aca9030ca3021fa3052-S00000001-200000.mp4"],
+    ["https://yfdurl.com/DMasSQ", "https://video.fbcontent.cn/0025a976f56371f190e8e6f6c74a0102/3122c4f00d5343dfb43c6a7a88138738-S00000001-200000.mp4"],
+    ["https://yfdurl.com/DMdA0G", "https://video.fbcontent.cn/f033f63df9dd71f18a49e6f7d57a0102/8f1649301bcc4961b8d560de2e822963-S00000001-200000.mp4"],
+  ]],
+  ["readaloud", "绘本带读", [
+    ["https://yfdurl.com/CQurMk", "https://maple-online.fbcontent.cn/public/release/trans/app-TUTOR_REPLAY_VIDEO_MP4/760011f2-ea35-4643-a49b-ce47a105e88c.mp4"],
+    ["https://yfdurl.com/CP07SG", "https://maple-online.fbcontent.cn/public/release/trans/app-TUTOR_REPLAY_VIDEO_MP4/122272c2-3190-40f9-bbfc-3f530206eb97.mp4"],
+    ["https://yfdurl.com/CQCTj7", "https://maple-online.fbcontent.cn/public/release/trans/app-TUTOR_REPLAY_VIDEO_MP4/5771f687-5ffb-428b-a9f3-d5152b1a97a9.mp4"],
+    ["https://yfdurl.com/CPpowV", "https://maple-online.fbcontent.cn/public/release/trans/app-TUTOR_REPLAY_VIDEO_MP4/48c44e57-3511-4f61-a060-04cf21b9e8b6.mp4"],
+    ["https://yfdurl.com/CP8ARl", "https://maple-online.fbcontent.cn/public/release/trans/app-TUTOR_REPLAY_VIDEO_MP4/295a66b9-77c6-4b21-aaf1-dec3bb711346.mp4"],
+    ["https://yfdurl.com/CP8BKG", "https://maple-online.fbcontent.cn/public/release/trans/app-TUTOR_REPLAY_VIDEO_MP4/d2eea550-6156-4d83-bd04-16e418e79134.mp4"],
+    ["https://yfdurl.com/CQm25V", "https://maple-online.fbcontent.cn/public/release/trans/app-TUTOR_REPLAY_VIDEO_MP4/834be2fc-6e81-4938-8f33-08f951543c15.mp4"],
+    ["https://yfdurl.com/CP8uLG", "https://maple-online.fbcontent.cn/public/release/trans/app-TUTOR_REPLAY_VIDEO_MP4/db90f248-a960-4a4a-94c3-5fa43c32d455.mp4"],
+    ["https://yfdurl.com/CQCOrc", "https://maple-online.fbcontent.cn/public/release/trans/app-TUTOR_REPLAY_VIDEO_MP4/53b0b3a7-99d7-46d6-8272-7d167e13bdcc.mp4"],
+    ["https://yfdurl.com/wIUuqj", "https://video.fbcontent.cn/90799dbd70cf71ef9d074531858c0102/4d0f214a58df4e57928fe12f72827e00-S00000001-200000.mp4"],
+    ["https://yfdurl.com/CPgSD2", "https://maple-online.fbcontent.cn/public/release/trans/app-TUTOR_REPLAY_VIDEO_MP4/a23b0107-283f-4cf1-82cc-28daee6396ea.mp4"],
+    ["https://yfdurl.com/CQuqZx", "https://maple-online.fbcontent.cn/public/release/trans/app-TUTOR_REPLAY_VIDEO_MP4/e22b2126-98fb-4b75-9562-80831cb637aa.mp4"],
+    ["https://yfdurl.com/CQm1IW", "https://maple-online.fbcontent.cn/public/release/trans/app-TUTOR_REPLAY_VIDEO_MP4/d2558fb5-140c-4fd4-84a2-2188a5d48d96.mp4"],
+    ["https://yfdurl.com/xfBGwk", "https://video.fbcontent.cn/0019ca8cb7a071efbfc66723a78f0102/4dd9de464f9f4bb48f5671dfe7027ddd-S00000001-200000.mp4"],
+    ["https://yfdurl.com/wKvKbu", "https://video.fbcontent.cn/6015cb75886671ef802e6732b68e0102/4297bc8fb69744ecb845919a1665ab2a-S00000001-200000.mp4"],
+  ]],
+]) {
+  window.XIAOYUAN_MEDIA.push(...items.map(([sourceUrl, mp4], index) => {
+    const number = index + 1;
+    return { id: `${group}-${String(number).padStart(2, "0")}`, group, number,
+      title: `第 ${number} 节${title}`, mp4, sourceUrl };
+  }));
+}
+
 </script>
 <script data-inlined-source="xiaoyuan/media.js">
 "use strict";
 (() => {
   const courses = Array.isArray(window.XIAOYUAN_MEDIA) ? window.XIAOYUAN_MEDIA : [];
-  const names = { rosie: "罗西历险记动画", cambridge: "外教口语剑桥绘本" };
+  const names = { rosie: "罗西历险记动画", cambridge: "外教口语剑桥绘本", review: "复习视频", readaloud: "绘本带读" };
   const $m = (selector) => document.querySelector(selector);
   const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const fmt = (seconds) => { const s = Math.max(0, Number.isFinite(seconds) ? Math.floor(seconds) : 0); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
@@ -20295,6 +20346,7 @@ window.XIAOYUAN_MEDIA = [
     }).catch(error => {hlsLibrary=null;throw error;});
     return hlsLibrary;
   }
+  let startupTimer = null;
   let hlsReady = false;
   let hlsPlayPending = false;
   let repeat = false;
@@ -20307,20 +20359,19 @@ window.XIAOYUAN_MEDIA = [
   try { showZh = localStorage.getItem("xiaoyuan:media-show-chinese") !== "false"; } catch {}
 
   function catalog() {
-    for (const group of ["rosie", "cambridge"]) {
+    for (const group of Object.keys(names)) {
       const grid = $m(`#${group}Grid`);
       if (!grid) { continue; }
-      grid.innerHTML = courses.filter((c) => c.group === group).sort((a,b)=>a.number-b.number).map((c) => `<button class="media-card" type="button" data-media-id="${esc(c.id)}" aria-label="打开第 ${c.number} 节 ${esc(c.title)}"><span class="media-card-index">${String(c.number).padStart(2,"0")}</span><span class="media-card-copy"><strong>${esc(c.title)}</strong>${c.titleCn && c.titleCn !== c.title ? `<span>${esc(c.titleCn)}</span>` : ""}<small>${fmt(c.duration)} · ${group === "rosie" ? "片尾总结" : c.sentences.length + " 段绘本句子"}</small></span><span class="media-card-play" aria-hidden="true">▶</span></button>`).join("");
+      grid.innerHTML = courses.filter((c) => c.group === group).sort((a,b)=>a.number-b.number).map((c) => `<button class="media-card" type="button" data-media-id="${esc(c.id)}" aria-label="打开第 ${c.number} 节 ${esc(c.title)}"><span class="media-card-index">${String(c.number).padStart(2,"0")}</span><span class="media-card-copy"><strong>${esc(c.title)}</strong>${c.titleCn && c.titleCn !== c.title ? `<span>${esc(c.titleCn)}</span>` : ""}<small>${c.mp4 ? "在线播放" : `${fmt(c.duration)} · ${group === "rosie" ? "片尾总结" : c.sentences.length + " 段绘本句子"}`}</small></span><span class="media-card-play" aria-hidden="true">▶</span></button>`).join("");
     }
   }
 
   function open(id, options = {}) {
     const next = courses.find((c) => c.id === id);
     if (!next) { return; }
-    savePosition();
-    stop();
     stopAllMedia();
     current = next;
+    const isExternal = Boolean(current.mp4);
     selectedLine = -1;
     rowLimit = null;
     catalogTrack = current.group;
@@ -20333,14 +20384,14 @@ window.XIAOYUAN_MEDIA = [
         <button class="back-link" type="button" data-media-back>← 返回${names[current.group]}</button>
         <header class="media-heading"><p class="eyebrow">${names[current.group]} · 第 ${current.number} 节</p><h1 id="mediaTitle">${esc(current.title)}</h1>${current.titleCn && current.titleCn !== current.title ? `<p>${esc(current.titleCn)}</p>` : ""}</header>
         <div class="media-player-shell" id="mediaPlayerShell" role="region" aria-label="视频播放器">
-          <video id="lessonMediaVideo" poster="${esc(current.poster)}" preload="metadata" playsinline controls aria-label="${esc(current.title)}"></video>
+          <video id="lessonMediaVideo" ${current.poster ? `poster="${esc(current.poster)}"` : ""} preload="${isExternal ? "none" : "metadata"}" playsinline controls aria-label="${esc(current.title)}"></video>
           <button class="media-screen-toggle" type="button" data-media-toggle data-paused="true" aria-label="播放视频"><span>${svg("play")}</span></button>
           <button class="media-maximize" type="button" data-media-fullscreen aria-label="全屏播放">${svg("fullscreen")}</button>
           <div class="media-player-controls" aria-label="播放控制">
             <button class="media-play-toggle" type="button" data-media-toggle aria-label="播放视频">${svg("play")}</button>
             <span id="mediaCurrentTime" class="media-clock">0:00</span>
-            <input id="mediaSeek" type="range" min="0" max="1000" value="0" step="1" aria-label="视频进度" aria-valuetext="0:00">
-            <span id="mediaDuration" class="media-clock">${fmt(current.duration)}</span>
+            <input id="mediaSeek" ${isExternal ? "disabled" : ""} type="range" min="0" max="1000" value="0" step="1" aria-label="视频进度" aria-valuetext="0:00">
+            <span id="mediaDuration" class="media-clock">${isExternal ? "–:––" : fmt(current.duration)}</span>
             <button type="button" data-media-fullscreen aria-label="全屏播放">${svg("fullscreen")}</button>
           </div>
           <button type="button" class="media-retry" data-media-retry hidden>重试视频</button>
@@ -20351,19 +20402,22 @@ window.XIAOYUAN_MEDIA = [
           <button type="button" data-media-repeat aria-pressed="${repeat}">重复播放</button>
           <button type="button" data-media-autonext aria-pressed="${autoNext}">自动下一节</button>
           <label>倍速<select id="mediaPlaybackRate" aria-label="播放速度"><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label>
+          ${isExternal ? `<a class="media-source-link" href="${esc(current.sourceUrl)}" target="_blank" rel="noopener noreferrer">打开猿辅导原链接</a>` : ""}
         </div>
-        <p id="mediaPlaybackStatus" class="media-playback-status" role="status">${fmt(current.duration)} · ${current.group === "rosie" ? "动画与片尾总结" : "视频与绘本句子"}</p>
+        <p id="mediaPlaybackStatus" class="media-playback-status" role="status">${isExternal ? "猿辅导原站视频 · 需联网播放" : `${fmt(current.duration)} · ${current.group === "rosie" ? "动画与片尾总结" : "视频与绘本句子"}`}</p>
         ${current.group === "rosie" ? summaryMarkup() : ""}
-        <section class="media-text-section" aria-labelledby="mediaTextTitle">
+        ${current.sentences?.length ? `<section class="media-text-section" aria-labelledby="mediaTextTitle">
           <div class="media-text-heading"><h2 id="mediaTextTitle">${current.group === "rosie" ? "总结例句" : "绘本全文"}</h2><button type="button" id="mediaTranslationToggle" aria-controls="mediaSentenceList" aria-pressed="${showZh}" aria-label="显示中文翻译">${showZh ? "隐藏中文" : "显示中文"}</button></div>
           <p class="media-source-note">${current.group === "rosie" ? "例句据片尾整理；点击可回看总结。" : "据视频画面整理，点击句子可定位回看；中文为学习译文。"}</p>
           <ol id="mediaSentenceList" class="media-sentence-list">${current.sentences.map((line, i) => `<li class="media-sentence" data-media-line="${i}"><div class="media-sentence-copy"><p class="media-sentence-en" lang="en">${esc(line.text)}</p><p class="media-sentence-cn" data-media-cn ${showZh ? "" : "hidden"}>${esc(line.cn)}</p></div><button type="button" data-media-seek-line="${i}" aria-label="回看：${esc(line.text)}">▶<small>${fmt(line.time)}</small></button></li>`).join("")}</ol>
-        </section>
+        </section>` : ""}
         <nav class="media-lesson-nav" aria-label="课程翻页"><button type="button" data-media-open="${esc(siblings[index-1]?.id || "")}" ${index === 0 ? "disabled" : ""}>← 上一节</button><span>${index+1} / ${siblings.length}</span><button type="button" data-media-open="${esc(siblings[index+1]?.id || "")}" ${index === siblings.length-1 ? "disabled" : ""}>下一节 →</button></nav>
       </div>`;
     video = $m("#lessonMediaVideo");
     video.controls = Boolean(video.canPlayType("application/vnd.apple.mpegurl"));
-    if (video.canPlayType("application/vnd.apple.mpegurl")) {
+    if (isExternal) {
+      video.src = current.mp4;
+    } else if (video.canPlayType("application/vnd.apple.mpegurl")) {
       video.src = current.stream;
     } else {
       const player = video, stream = current.stream;
@@ -20392,8 +20446,12 @@ window.XIAOYUAN_MEDIA = [
     video.addEventListener("play", () => { audio?.pause(); window.speechSynthesis?.cancel(); updatePlayback(); });
     video.addEventListener("pause", () => { savePosition(); updatePlayback(); });
     video.addEventListener("timeupdate", timeUpdate);
+    const activeVideo = video;
+    const playbackError = isExternal ? "视频暂未加载，请检查网络后重试，或打开猿辅导原链接。" : "视频暂未加载，请检查网络后重试；下方文字仍可阅读。";
     video.addEventListener("loadedmetadata", () => {
+      if (video !== activeVideo || !Number.isFinite(video.duration)) return;
       $m("#mediaDuration").textContent = fmt(video.duration);
+      $m("#mediaSeek").disabled = false;
       if (options.start != null) { video.currentTime = Math.min(video.duration-.05, Math.max(0, options.start)); }
       else {
         try {
@@ -20404,9 +20462,17 @@ window.XIAOYUAN_MEDIA = [
     });
     video.addEventListener("ended", onEnded);
     video.addEventListener("error", () => {
-      const message = $m("#mediaPlayerError");
-      if (message) { message.hidden = false; $m("[data-media-retry]").hidden=false; message.textContent = "视频暂未加载，请检查网络后重试；下方文字仍可阅读。"; }
+      if (video === activeVideo) showPlayerError(playbackError);
     });
+    if (isExternal) {
+      video.addEventListener("playing", () => {
+        if (video !== activeVideo) return;
+        clearTimeout(startupTimer);
+        startupTimer = null;
+        $m("#mediaPlayerError").hidden = true;
+        $m("[data-media-retry]").hidden = true;
+      });
+    }
     video.addEventListener("webkitbeginfullscreen", syncFullscreen);
     video.addEventListener("webkitendfullscreen", syncFullscreen);
     video.addEventListener("ratechange", updatePlayback);
@@ -20420,20 +20486,50 @@ window.XIAOYUAN_MEDIA = [
     return `<section class="media-summary" aria-labelledby="mediaSummaryTitle"><div class="media-text-heading"><h2 id="mediaSummaryTitle">片尾总结</h2><button type="button" data-media-summary>回看总结 ${fmt(current.summaryTime)}</button></div><h3>${esc(s.heading)}</h3><ul>${s.points.map(point=>`<li>${esc(point)}</li>`).join("")}</ul><p class="media-memory"><strong>记一记</strong> ${esc(s.memory)}</p><details class="media-summary-original"><summary>查看片尾原图</summary><img src="${esc(current.summaryImage)}" alt="第 ${current.number} 集最后完整显示的总结画面" loading="lazy" decoding="async"></details></section>`;
   }
 
+  function showPlayerError(text) {
+    const message = $m("#mediaPlayerError");
+    if (!message) return;
+    clearTimeout(startupTimer);
+    startupTimer = null;
+    message.textContent = text;
+    message.hidden = false;
+    $m("[data-media-retry]").hidden = false;
+  }
   function play() {
     if (!video) { return; }
-    video.play().catch(() => { const status = $m("#mediaPlaybackStatus"); if (status) { status.textContent = "点击播放器开始播放"; } });
+    const activeVideo = video;
+    const sourceError = "视频暂未加载，请检查网络后重试，或打开猿辅导原链接。";
+    if (current.mp4 && video.readyState < 2 && startupTimer === null) {
+      startupTimer = setTimeout(() => {
+        startupTimer = null;
+        if (video === activeVideo && video.readyState < 2) showPlayerError(sourceError);
+      }, 12000);
+    }
+    video.play().catch((error) => {
+      if (activeVideo !== video || video.error) return;
+      if (current.mp4 && error.name === "NotSupportedError") { showPlayerError(sourceError); return; }
+      const status = $m("#mediaPlaybackStatus");
+      if (status && error.name !== "AbortError") status.textContent = "点击播放器开始播放";
+    });
   }
   function stop() {
+    clearTimeout(startupTimer);
+    startupTimer = null;
     savePosition();
-    video?.pause();
+    const oldVideo = video;
+    video = null;
+    oldVideo?.pause();
+    if (current?.mp4 && oldVideo) {
+      oldVideo.removeAttribute("src");
+      oldVideo.load();
+    }
     hls?.destroy(); hls = null; hlsLoading = false; hlsReady = false; hlsPlayPending = false;
     rowLimit = null;
     if (theatre) { exitTheatre(); }
-    if (document.fullscreenElement === $m("#mediaPlayerShell")) { document.exitFullscreen?.().catch(()=>{}); }
+    if (document.fullscreenElement && document.fullscreenElement === $m("#mediaPlayerShell")) { document.exitFullscreen?.().catch(()=>{}); }
   }
   function savePosition() {
-    if (!video || !current || !Number.isFinite(video.currentTime)) { return; }
+    if (!video || !current || video.readyState === 0 || !Number.isFinite(video.currentTime)) { return; }
     try { localStorage.setItem("xiaoyuan:video-position:"+current.id,String(video.currentTime)); } catch {}
   }
   function timeUpdate() {
@@ -20485,9 +20581,22 @@ window.XIAOYUAN_MEDIA = [
   function syncFullscreen() { if (theatre && document.fullscreenElement) { theatre=false; $m("#mediaPlayerShell")?.classList.remove("is-theatre"); document.body.classList.remove("media-theatre-open"); } const active=theatre||Boolean(document.fullscreenElement||document.webkitFullscreenElement||video?.webkitDisplayingFullscreen);document.querySelectorAll("[data-media-fullscreen]").forEach(button=>{button.setAttribute("aria-label",active?"退出全屏":"全屏播放");button.innerHTML=svg(active?"minimize":"fullscreen");}); }
   function seek(time, shouldPlay=false) {
     if (!video || !current) { return; }
-    const next=Math.max(0,Math.min(time,(video.duration||current.duration)-.05));
-    if (video.readyState) { video.currentTime=next; if (shouldPlay) { play(); } }
-    else { video.addEventListener("loadedmetadata",()=>{video.currentTime=next;if(shouldPlay)play();},{once:true});video.load(); }
+    if (!current.mp4) {
+      const next = Math.max(0, Math.min(time, (video.duration || current.duration) - .05));
+      if (video.readyState) { video.currentTime = next; if (shouldPlay) play(); }
+      else { video.addEventListener("loadedmetadata", () => { video.currentTime = next; if (shouldPlay) play(); }, {once:true}); video.load(); }
+      return;
+    }
+    const activeVideo = video;
+    const applySeek = () => {
+      if (video !== activeVideo) return;
+      const duration = Number.isFinite(video.duration) ? video.duration : current.duration;
+      const target = Number.isFinite(duration) ? Math.min(time, duration - .05) : time;
+      video.currentTime = Math.max(0, target);
+    };
+    if (video.readyState) applySeek();
+    else video.addEventListener("loadedmetadata", applySeek, {once:true});
+    if (shouldPlay) play();
   }
   document.addEventListener("click",event=>{
     const target=event.target;

@@ -107,7 +107,7 @@ function updateCatalogTrack() {
   document.querySelectorAll("[data-track-panel]").forEach((panel) => { panel.hidden = panel.dataset.trackPanel !== catalogTrack; });
   $$("[data-catalog-track]").forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.catalogTrack === catalogTrack)));
   const count = $("#headerCourseCount");
-  const counts = { reading: READINGS.length + " 本", phonics: COURSES.filter((c) => c.available).length + " 课", rosie: "20 集", cambridge: "40 节" };
+  const counts = { reading: READINGS.length + " 本", phonics: COURSES.filter((c) => c.available).length + " 课", rosie: "20 集", cambridge: "40 节", review: "15 节", readaloud: "15 节" };
   if (count) { count.textContent = counts[catalogTrack] || ""; }
 }
 
@@ -1010,6 +1010,9 @@ function bindEvents() {
 function init() {
   audio = $("#audio");
   renderCatalog();
+  const requestedTrack = location.hash.slice(1);
+  if (requestedTrack === "review" || requestedTrack === "readaloud") { catalogTrack = requestedTrack; }
+  updateCatalogTrack();
   STEPS = getCourseSteps(COURSE);
   if (COURSE) {
     renderLesson();

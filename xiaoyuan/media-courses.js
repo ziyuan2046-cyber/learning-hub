@@ -3858,3 +3858,47 @@ window.XIAOYUAN_MEDIA = [
     "stream": "./assets/hls/rosie/20/index.m3u8"
   }
 ];
+
+// Yuanfudao share links and their public MP4 sources; no video files are mirrored.
+for (const [group, title, items] of [
+  ["review", "复习视频", [
+    ["https://yfdurl.com/CrBVWO", "https://video.fbcontent.cn/sv/1339e3fe-19f51cac044/1339e3fe-19f51cac044.mp4"],
+    ["https://yfdurl.com/CqOoCp", "https://video.fbcontent.cn/sv/5dbd9786-19f5a19ab22/5dbd9786-19f5a19ab22.mp4"],
+    ["https://yfdurl.com/CqXhoc", "https://video.fbcontent.cn/sv/5fb9a62f-19f5ebfd591/5fb9a62f-19f5ebfd591.mp4"],
+    ["https://yfdurl.com/CqXJvx", "https://video.fbcontent.cn/sv/6f9c98e-19f63f26911/6f9c98e-19f63f26911.mp4"],
+    ["https://yfdurl.com/Crplpt", "https://video.fbcontent.cn/sv/cedb2bc-19f7d97f590/cedb2bc-19f7d97f590.mp4"],
+    ["https://yfdurl.com/Cr8zaZ", "https://video.fbcontent.cn/sv/2f51ac11-19f7da03f52/2f51ac11-19f7da03f52.mp4"],
+    ["https://yfdurl.com/Cr0QmH", "https://video.fbcontent.cn/sv/4e91186f-19f83489254/4e91186f-19f83489254.mp4"],
+    ["https://yfdurl.com/CryFuC", "https://video.fbcontent.cn/sv/5198b61d-19f87e2cad5/5198b61d-19f87e2cad5.mp4"],
+    ["https://yfdurl.com/Dxraek", "https://video.fbcontent.cn/f030cfb7d9d071f18058f6e7f5690102/e176ef9e8818457f937d250cee678680-S00000001-200000.mp4"],
+    ["https://yfdurl.com/DxB7Ih", "https://video.fbcontent.cn/c0d1611cdc1671f180aaf6e7f5690102/e9c9a1c5bcf8481f8b21f6707f351a3d-S00000001-200000.mp4"],
+    ["https://yfdurl.com/Dz9xFD", "https://video.fbcontent.cn/d09372c8e27171f180ece7f6d4480102/227d4ca46b4542579b28c14e97272a81-S00000001-200000.mp4"],
+    ["https://yfdurl.com/DJJDxF", "https://video.fbcontent.cn/40e48a3aebcd71f18155e7f6c5490102/4ff87ad273b64c8c9976081f087d8eff-S00000001-200000.mp4"],
+    ["https://yfdurl.com/DJVTF7", "https://video.fbcontent.cn/a085651eefcd71f18f8ce6f6c74a0102/f519828a6e484aca9030ca3021fa3052-S00000001-200000.mp4"],
+    ["https://yfdurl.com/DMasSQ", "https://video.fbcontent.cn/0025a976f56371f190e8e6f6c74a0102/3122c4f00d5343dfb43c6a7a88138738-S00000001-200000.mp4"],
+    ["https://yfdurl.com/DMdA0G", "https://video.fbcontent.cn/f033f63df9dd71f18a49e6f7d57a0102/8f1649301bcc4961b8d560de2e822963-S00000001-200000.mp4"],
+  ]],
+  ["readaloud", "绘本带读", [
+    ["https://yfdurl.com/CQurMk", "https://maple-online.fbcontent.cn/public/release/trans/app-TUTOR_REPLAY_VIDEO_MP4/760011f2-ea35-4643-a49b-ce47a105e88c.mp4"],
+    ["https://yfdurl.com/CP07SG", "https://maple-online.fbcontent.cn/public/release/trans/app-TUTOR_REPLAY_VIDEO_MP4/122272c2-3190-40f9-bbfc-3f530206eb97.mp4"],
+    ["https://yfdurl.com/CQCTj7", "https://maple-online.fbcontent.cn/public/release/trans/app-TUTOR_REPLAY_VIDEO_MP4/5771f687-5ffb-428b-a9f3-d5152b1a97a9.mp4"],
+    ["https://yfdurl.com/CPpowV", "https://maple-online.fbcontent.cn/public/release/trans/app-TUTOR_REPLAY_VIDEO_MP4/48c44e57-3511-4f61-a060-04cf21b9e8b6.mp4"],
+    ["https://yfdurl.com/CP8ARl", "https://maple-online.fbcontent.cn/public/release/trans/app-TUTOR_REPLAY_VIDEO_MP4/295a66b9-77c6-4b21-aaf1-dec3bb711346.mp4"],
+    ["https://yfdurl.com/CP8BKG", "https://maple-online.fbcontent.cn/public/release/trans/app-TUTOR_REPLAY_VIDEO_MP4/d2eea550-6156-4d83-bd04-16e418e79134.mp4"],
+    ["https://yfdurl.com/CQm25V", "https://maple-online.fbcontent.cn/public/release/trans/app-TUTOR_REPLAY_VIDEO_MP4/834be2fc-6e81-4938-8f33-08f951543c15.mp4"],
+    ["https://yfdurl.com/CP8uLG", "https://maple-online.fbcontent.cn/public/release/trans/app-TUTOR_REPLAY_VIDEO_MP4/db90f248-a960-4a4a-94c3-5fa43c32d455.mp4"],
+    ["https://yfdurl.com/CQCOrc", "https://maple-online.fbcontent.cn/public/release/trans/app-TUTOR_REPLAY_VIDEO_MP4/53b0b3a7-99d7-46d6-8272-7d167e13bdcc.mp4"],
+    ["https://yfdurl.com/wIUuqj", "https://video.fbcontent.cn/90799dbd70cf71ef9d074531858c0102/4d0f214a58df4e57928fe12f72827e00-S00000001-200000.mp4"],
+    ["https://yfdurl.com/CPgSD2", "https://maple-online.fbcontent.cn/public/release/trans/app-TUTOR_REPLAY_VIDEO_MP4/a23b0107-283f-4cf1-82cc-28daee6396ea.mp4"],
+    ["https://yfdurl.com/CQuqZx", "https://maple-online.fbcontent.cn/public/release/trans/app-TUTOR_REPLAY_VIDEO_MP4/e22b2126-98fb-4b75-9562-80831cb637aa.mp4"],
+    ["https://yfdurl.com/CQm1IW", "https://maple-online.fbcontent.cn/public/release/trans/app-TUTOR_REPLAY_VIDEO_MP4/d2558fb5-140c-4fd4-84a2-2188a5d48d96.mp4"],
+    ["https://yfdurl.com/xfBGwk", "https://video.fbcontent.cn/0019ca8cb7a071efbfc66723a78f0102/4dd9de464f9f4bb48f5671dfe7027ddd-S00000001-200000.mp4"],
+    ["https://yfdurl.com/wKvKbu", "https://video.fbcontent.cn/6015cb75886671ef802e6732b68e0102/4297bc8fb69744ecb845919a1665ab2a-S00000001-200000.mp4"],
+  ]],
+]) {
+  window.XIAOYUAN_MEDIA.push(...items.map(([sourceUrl, mp4], index) => {
+    const number = index + 1;
+    return { id: `${group}-${String(number).padStart(2, "0")}`, group, number,
+      title: `第 ${number} 节${title}`, mp4, sourceUrl };
+  }));
+}
