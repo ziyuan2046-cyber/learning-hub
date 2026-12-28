@@ -1,6 +1,6 @@
 'use strict';
 const repoPath = new URL(self.registration.scope).pathname;
-const REV = '20261222-device-sync-v4';
+const REV = 'youxue-cool-v1';
 const CACHE = 'study-hub-' + REV;
 const prefixes = ["study-hub-", "learning-hub-"];
 const legacy = () => caches.keys().then(keys => keys.reverse().filter(key => key !== CACHE && prefixes.some(prefix => key.startsWith(prefix)) && !key.startsWith('study-english-pronunciations')));
@@ -23,7 +23,7 @@ async function cached(cache, request, url, key, page) {
   return null;
 }
 function offline(nav) {
-  const body = '<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>课程暂未加载</title><main style="max-width:520px;margin:40px auto;padding:24px;color:#183d33;font:17px/1.8 sans-serif"><h1>课程暂未加载</h1><p>网络暂未返回这门课，且本机没有它的缓存。联网后请重试，不需要清除学习记录。</p><p><button onclick="location.reload()">重试本页</button></p><a href="/learning-hub/update.html">检查课程连接</a> · <a href="/learning-hub/">返回学习空间</a></main></html>';
+  const body = '<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>课程暂未加载</title><main style="max-width:520px;margin:40px auto;padding:24px;color:#183d33;font:17px/1.8 sans-serif"><h1>课程暂未加载</h1><p>网络暂未返回这门课，且本机没有它的缓存。联网后请重试，不需要清除学习记录。</p><p><button onclick="location.reload()">重试本页</button></p><a href="/learning-hub/update.html">检查课程连接</a> · <a href="/learning-hub/">返回柚学</a></main></html>';
   return new Response(nav ? body : 'Resource temporarily unavailable', {status:503,headers:{'Content-Type':nav?'text/html; charset=utf-8':'text/plain; charset=utf-8','Cache-Control':'no-store'}});
 }
 self.addEventListener('fetch', event => {
