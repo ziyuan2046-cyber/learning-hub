@@ -23,3 +23,21 @@ body{background:radial-gradient(ellipse at 90% 0,#e5efff,transparent 50%),var(--
   .overview-trigger{font-size:12px;gap:4px;padding-inline:7px}
   .wrap #mainTabs .main-tab{min-height:44px}
 }
+
+/* Names reference: match the main navigation and use one example-chip style in both views. */
+#viewRef #refTabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:5px;overflow:visible;background:#e8f0fb;border:1px solid var(--line);border-radius:14px}
+#viewRef #refTabs .main-tab{width:100%;min-width:0;min-height:48px;padding:4px;white-space:nowrap;background:var(--card);border:1px solid var(--line);border-radius:10px;color:var(--ink);box-shadow:none;font-size:clamp(13px,2vw,15px)}
+#viewRef #refTabs .main-tab.on{background:#dceaff;border-color:#76a4d9;color:var(--accent-dark);box-shadow:inset 0 -2px #729bd0}
+#viewRef .ref-row{border-bottom-color:var(--line)}
+#viewRef .ref-row:last-child{border-bottom:0}
+#viewRef .ref-row.head{background:#e9f2fd}
+#viewRef .ref-row>div{color:var(--ink);min-width:0}
+#viewRef .ref-row .ex,#viewRef .ref-result .ex{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+#viewRef .ref-row .ex [data-ch],#viewRef .ref-result .ex [data-ch]{display:inline-grid;place-items:center;min-width:44px;min-height:44px;padding:2px 5px;margin:0;border:1px solid #b9cfea;border-radius:9px;background:#edf5ff;color:#21477a;line-height:1.15;font-size:22px;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#viewRef .ex [data-ch]:active{background:#d9eaff;border-color:#78a4dd;color:var(--accent-dark)}
+#viewRef :is(.ex [data-ch],#refTabs .main-tab):focus-visible{outline:2px solid #255eae;outline-offset:-3px}
+#viewRef #refSearch{min-height:44px;border-radius:10px;background:var(--card);font-size:16px}
+#viewRef .ref-result .hit{flex-wrap:wrap;row-gap:5px;background:var(--card)}
+#viewRef .ref-result .hit .n,#viewRef .ref-result .hit .n small{color:var(--sub)}
+@media(hover:hover) and (pointer:fine){#viewRef .ex [data-ch]:hover{background:#dcecff;border-color:#87addc}}
+@media(max-width:520px){#viewRef .ref-row{grid-template-columns:minmax(48px,.58fr) minmax(75px,1fr) minmax(0,1.63fr)}#viewRef .ref-row>div{padding-inline:4px}#viewRef .ref-row .name-cell{font-size:16px;overflow-wrap:anywhere}#viewRef .ref-row .ex{gap:4px}#viewRef .ref-result .ex{flex-basis:100%}}
