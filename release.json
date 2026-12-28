@@ -1,36 +1,36 @@
 {
-  "version": "youxue-cool-v2",
+  "version": "youxue-cool-v3",
   "updated": "2026-12-28",
   "pages": [
     {
       "name": "柚学",
       "url": "/learning-hub/",
-      "version": "youxue-cool-v2"
+      "version": "youxue-cool-v3"
     },
     {
       "name": "汉字笔顺",
       "url": "/learning-hub/chinese/index.html",
-      "version": "youxue-hanzi-cool-v1"
+      "version": "youxue-hanzi-cool-v2"
     },
     {
       "name": "柚学国学",
       "url": "/learning-hub/chinese/guoxue/index.html",
-      "version": "youxue-guoxue-v3"
+      "version": "youxue-guoxue-v4"
     },
     {
       "name": "外研英语",
       "url": "/english-grade1/",
-      "version": "youxue-english-cool-v1"
+      "version": "youxue-english-cool-v2"
     },
     {
       "name": "小猿英语",
       "url": "/learning-hub/xiaoyuan/",
-      "version": "youxue-xiaoyuan-cool-v1"
+      "version": "youxue-xiaoyuan-cool-v2"
     },
     {
       "name": "小学数学",
       "url": "/learning-hub/math/",
-      "version": "youxue-math-cool-v1"
+      "version": "youxue-math-cool-v2"
     }
   ]
 }

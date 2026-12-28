@@ -1,11 +1,11 @@
 'use strict';
 const repoPath = new URL(self.registration.scope).pathname;
-const REV = 'youxue-guoxue-v3';
+const REV = 'youxue-guoxue-v4';
 const CACHE = 'study-guoxue-' + REV;
 const start = new URL('index.html', self.registration.scope);
-const bundle = new URL('assets/course-65bc4ba19e55.js?v=youxue2', self.registration.scope);
+const bundle = new URL('assets/course-65bc4ba19e55.js?v=youxue3', self.registration.scope);
 const brandPath = new URL('../../assets/youxue/', self.registration.scope).pathname;
-const themeAssets = ['guoxue.css?v=3', 'tokens.css', 'mark.png', 'guoxue-scroll.svg'].map(file => new URL(brandPath + file, self.location.origin).href);
+const themeAssets = ['guoxue.css?v=4', 'tokens.css', 'mark.png', 'guoxue-scroll.svg'].map(file => new URL(brandPath + file, self.location.origin).href);
 const prefixes = ["study-guoxue-", "guoxue-"];
 const legacy = () => caches.keys().then(keys => keys.reverse().filter(key => key !== CACHE && prefixes.some(prefix => key.startsWith(prefix)) && !key.startsWith('study-english-pronunciations')));
 self.addEventListener('install', event => event.waitUntil(self.skipWaiting()));
