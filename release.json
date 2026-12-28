@@ -1,11 +1,11 @@
 {
-  "version": "youxue-cool-v3",
+  "version": "youxue-home-press-v1",
   "updated": "2026-12-28",
   "pages": [
     {
       "name": "柚学",
       "url": "/learning-hub/",
-      "version": "youxue-cool-v3"
+      "version": "youxue-home-press-v1"
     },
     {
       "name": "汉字笔顺",

@@ -19,8 +19,24 @@
 :root{--yx-muted:#405e78;--yx-line:#c3d7eb;--yx-shadow:0 8px 25px #254d7b10}
 body{background:radial-gradient(ellipse at 82% 0,#e6f0fe,transparent 53%),#f2f7fe}
 .top{gap:7px}.brand{min-width:max-content}.brand .logo,.hero-art{display:block;object-fit:contain}.qr-trigger,.copy{border-radius:10px}.top .qr-trigger{min-height:44px}.top .qr-trigger:active{background:#dceaff}
-.layout{gap:22px}.heading{grid-template-columns:minmax(0,1fr) minmax(80px,35%);min-height:0;padding:clamp(18px,3.4vw,40px);background:linear-gradient(126deg,#f0f7ff,#cce2fb)}.heading h1{max-width:100%;font-size:clamp(25px,4.1vw,50px);text-wrap:balance}.hero-art{width:100%;height:auto;max-width:208px;max-height:180px}.hero-button{margin-top:13px}.tile{min-width:0;border-color:color-mix(in srgb,var(--accent) 25%,#f2f7fe);gap:10px}.tile-sub{overflow-wrap:anywhere}.tile .chevron{opacity:.85}.tile:hover,.tile:focus-visible{background:linear-gradient(135deg,#fff,var(--tile))}.dialog{max-height:calc(100dvh - 36px);padding:21px}.dialog:has(.qr-image) .copy{display:flex;width:100%}.dialog .qr-url{margin-block:12px 14px}.dialog-close:hover{background:#e8f1fc}.qr-wrap{border-color:#cdddee}
+.layout{gap:22px}.heading{grid-template-columns:minmax(0,1fr) minmax(80px,35%);min-height:0;padding:clamp(18px,3.4vw,40px);background:linear-gradient(126deg,#f0f7ff,#cce2fb)}.heading h1{max-width:100%;font-size:clamp(25px,4.1vw,50px);text-wrap:balance}.hero-art{width:100%;height:auto;max-width:208px;max-height:180px}.hero-button{margin-top:13px}.tile{min-width:0;border-color:color-mix(in srgb,var(--accent) 25%,#f2f7fe);gap:10px}.tile-sub{overflow-wrap:anywhere}.tile .chevron{opacity:.85}.dialog{max-height:calc(100dvh - 36px);padding:21px}.dialog:has(.qr-image) .copy{display:flex;width:100%}.dialog .qr-url{margin-block:12px 14px}.dialog-close:hover{background:#e8f1fc}.qr-wrap{border-color:#cdddee}
 @media(min-width:920px){.layout{grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr);align-items:stretch;gap:22px;margin-top:28px}.heading{min-height:300px}.subjects{align-self:center}}
 @media(min-width:700px) and (max-width:919px){.heading{min-height:180px}.hero-art{max-height:130px}}
 @media(max-width:520px){.top{gap:4px}.top .qr-trigger{font-size:12px;min-width:44px;padding-inline:7px}.layout{gap:18px}.heading{min-height:144px;padding:15px 12px 15px 16px}.heading h1{font-size:clamp(22px,5.7vw,30px);line-height:1.2}.hero-art{max-height:112px}.tile{gap:7px}.tile-sub{font-size:12px}.dialog{padding:19px}}
 @media(max-width:350px){.top .qr-trigger{font-size:11px;padding-inline:5px}.brand{font-size:18px}.brand .logo{width:30px;height:30px}.hero-button{margin-top:9px}}
+
+/* Subject cards: a tinted press state instead of the platform tap halo. */
+.subjects .group-head h2{font-size:clamp(24px,3.2vw,30px);line-height:1.25}
+.heading h1{font-size:clamp(26px,4.4vw,54px)}
+.subjects .tile{--tile-rest:color-mix(in srgb,var(--tile) 58%,#f7fbff);-webkit-tap-highlight-color:transparent;touch-action:manipulation;background:var(--tile-rest);transition:background-color .15s,border-color .15s,transform .15s,box-shadow .15s}
+.subjects .tile-title{font-size:clamp(18px,2.38vw,25px);line-height:1.25}
+.subjects .tile-sub{font-size:clamp(13px,1.38vw,15px);line-height:1.4}
+.subjects .tile:hover{transform:none;border-color:color-mix(in srgb,var(--accent) 25%,#f2f7fe);box-shadow:none}
+@media(hover:hover) and (pointer:fine){.subjects .tile:hover{background:var(--tile);border-color:color-mix(in srgb,var(--accent) 44%,#dce9f4);box-shadow:var(--yx-shadow)}}
+.subjects .tile:active{transform:translateY(1px);background:color-mix(in srgb,var(--tile) 89%,var(--accent));border-color:color-mix(in srgb,var(--accent) 58%,#dce9f4);box-shadow:none}
+.subjects .tile:focus:not(:focus-visible){outline:none}
+.subjects .tile:focus-visible{outline:2px solid transparent;outline-offset:-3px;box-shadow:inset 0 0 0 2px var(--accent)}
+@media(max-width:520px){.heading h1{font-size:clamp(24px,6.5vw,32px)}.subjects .tile{min-height:92px}}
+@media(max-width:350px){.subjects .tile{padding-inline:7px;gap:6px}.subjects .tile-title{font-size:18px}}
+@media(forced-colors:active){.subjects .tile:focus-visible{outline-color:Highlight;box-shadow:none}}
+.subjects .tile-unit{white-space:nowrap}
