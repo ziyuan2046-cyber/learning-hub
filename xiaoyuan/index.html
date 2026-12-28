@@ -4,13 +4,13 @@
 <script data-study-worker>if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register("/learning-hub/xiaoyuan/sw.js",{updateViaCache:'none'}).catch(function(){});</script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5,viewport-fit=cover">
-  <meta name="theme-color" content="#f5faff">
+  <meta name="theme-color" content="#edf7fb">
   <meta name="color-scheme" content="light">
-  <meta name="description" content="小猿英语课程学习空间：按课程目录和学习步骤，逐步学习字母、单词、句子、歌谣与故事。">
+  <meta name="description" content="小猿英语：按课程目录和学习步骤，逐步学习字母、单词、句子、歌谣与故事。">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   
-  <title>小猿英语</title>
+  <title>柚学 · 小猿英语</title>
   
   
   
@@ -310,10 +310,10 @@ button, a { touch-action: manipulation; }
 
 </style>
 
-<link rel="manifest" href="./manifest.webmanifest">
+<link rel="manifest" href="./manifest.webmanifest?v=youxue-cool-1">
 
-<link rel="apple-touch-icon" href="./assets/img/xiaoyuan-192.png">
-<meta name="apple-mobile-web-app-title" content="小猿英语">
+<link rel="apple-touch-icon" href="/learning-hub/assets/youxue/clearglass-180.png">
+<meta name="apple-mobile-web-app-title" content="柚学小猿英语">
 
 <style data-inlined-source="xiaoyuan/media.css">
 /* New media modules only; existing lesson styles are unchanged. */
@@ -417,7 +417,7 @@ body.media-theatre-open { overflow: hidden; }
 /* HLS adaptive streams: keep only a short network buffer in memory. */
 </style>
 
-<meta name="study-release" content="20261228-xiaoyuan-video-v2"><link rel="icon" type="image/svg+xml" href="/learning-hub/assets/study-v3/xiaoyuan.svg"><style data-study-theme>/* Study Space: common transparent logo and course header treatments. */
+<meta name="study-release" content="youxue-xiaoyuan-cool-v1"><link rel="icon" href="/learning-hub/assets/youxue/clearglass-192.png"><style data-study-theme>/* Study Space: common transparent logo and course header treatments. */
 :root{--study-ink:#132e28;--study-green:#126556;--study-pale:#e9f4ee;--study-line:#dce9e0;--study-radius:14px}
 .study-glyph{display:inline-block;width:2rem;height:2rem;object-fit:contain;vertical-align:middle;background:transparent;border:0;flex:none}
 body .study-brand-mark{width:36px;height:36px;flex:0 0 36px;background:none!important;border:none!important;box-shadow:none!important;padding:2px!important;border-radius:0!important;display:inline-grid!important;place-items:center;color:var(--study-green)}
@@ -428,6 +428,7 @@ body .study-heading-logo{display:inline-flex;align-items:center;gap:.55em}
 @media(max-width:375px){body .study-brand-mark{width:30px;height:30px;flex-basis:30px}body .study-return{padding-inline:7px;font-size:12px}}
 </style>
 <style>.media-retry:not([hidden]){display:inline-flex;position:relative;z-index:3;min-height:44px;margin:8px 0;padding:5px 12px;border:1px solid #6f9e85;border-radius:10px;background:#eaf8f0;color:#126556;font-weight:700}</style>
+<link rel="stylesheet" href="./youxue.css?v=1">
 </head>
 <body>
   <a class="skip-link" href="#mainContent">跳到主要内容</a>
@@ -435,8 +436,8 @@ body .study-heading-logo{display:inline-flex;align-items:center;gap:.55em}
 
   <header class="site-header" id="siteHeader">
     <div class="header-primary">
-      <a class="hub-back study-return" href="https://ziyuan2046-cyber.github.io/learning-hub/" aria-label="返回学习主页"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg>返回</a>
-      <a class="brand" href="#catalog" data-view-link="catalog" aria-label="小猿英语课程目录"><span class="brand-symbol study-brand-mark" aria-hidden="true"><img class="glyph study-glyph" src="/learning-hub/assets/study-v3/xiaoyuan-ink.svg" width="32" height="32" alt="" aria-hidden="true"></span><span class="brand-text">小猿英语</span></a>
+      <a class="hub-back study-return" href="https://ziyuan2046-cyber.github.io/learning-hub/" aria-label="返回柚学"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg>返回</a>
+      <a class="brand" href="#catalog" data-view-link="catalog" aria-label="小猿英语课程目录"><span class="brand-symbol study-brand-mark" aria-hidden="true"><img class="glyph study-glyph" src="/learning-hub/assets/youxue/mark.png" width="32" height="32" alt="" aria-hidden="true"></span><span class="brand-text">柚学 · 小猿英语</span></a>
       <nav class="header-nav"><a href="#catalog" data-view-link="catalog" id="currentLessonLink">课程目录</a></nav>
       <button class="header-catalog-button" type="button" id="headerCatalogButton">课程 <em id="headerCourseCount">12 本</em></button>
     </div>
@@ -444,7 +445,7 @@ body .study-heading-logo{display:inline-flex;align-items:center;gap:.55em}
 
   <main id="mainContent">
     <section class="catalog-view view-wrap" id="catalogView" aria-labelledby="catalogTitle">
-      <div class="catalog-hero content-wrap"><h1 id="catalogTitle">小猿英语</h1><p>绘本 · 拼读 · 全文跟读</p></div>
+      <div class="catalog-hero content-wrap"><h1 id="catalogTitle">小猿英语</h1><img class="subject-art brand-art" src="/learning-hub/assets/youxue/xiaoyuan-porcelain.svg" width="150" height="115" alt="" aria-hidden="true"></div>
       <div class="catalog-main content-wrap" id="catalog">
         <nav class="catalog-switch" aria-label="选择课程类型">
           <button type="button" data-catalog-track="reading" aria-pressed="true" aria-controls="readingPanel">绘本精读 <span>12 本</span></button>
@@ -499,7 +500,7 @@ body .study-heading-logo{display:inline-flex;align-items:center;gap:.55em}
     <section id="mediaView" hidden aria-label="视频与学习内容"></section>
   </main>
 
-  <footer class="site-footer"><div class="content-wrap"><p>小猿英语 · 合成朗读</p><a href="https://ziyuan2046-cyber.github.io/learning-hub/">返回学习主页 →</a></div></footer>
+  <footer class="site-footer"><div class="content-wrap"><p>小猿英语 · 合成朗读</p><a href="https://ziyuan2046-cyber.github.io/learning-hub/">返回柚学 →</a></div></footer>
 
   <div class="player-bar" id="playerBar" aria-live="polite">
     <div class="player-progress"><span id="playerProgress"></span></div>

@@ -10,7 +10,7 @@
     {
       "name": "汉字笔顺",
       "url": "/learning-hub/chinese/index.html",
-      "version": "20261204-hanzi-fast-v1"
+      "version": "youxue-hanzi-cool-v1"
     },
     {
       "name": "柚学国学",
@@ -20,17 +20,17 @@
     {
       "name": "外研英语",
       "url": "/english-grade1/",
-      "version": "20261204-restore-v1"
+      "version": "youxue-english-cool-v1"
     },
     {
       "name": "小猿英语",
       "url": "/learning-hub/xiaoyuan/",
-      "version": "20261228-xiaoyuan-video-v2"
+      "version": "youxue-xiaoyuan-cool-v1"
     },
     {
       "name": "小学数学",
       "url": "/learning-hub/math/",
-      "version": "20261204-study-v3"
+      "version": "youxue-math-cool-v1"
     }
   ]
 }
