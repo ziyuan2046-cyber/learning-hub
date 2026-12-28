@@ -15,21 +15,21 @@
   let current = null;
   let video = null;
   let hls = null;
-  let hlsLoading = false, hlsLibrary = null;
+  let hlsWaiting = false, hlsLibrary = null;
   function loadHls() {
     if (window.Hls) return Promise.resolve(window.Hls);
     if (hlsLibrary) return hlsLibrary;
     hlsLibrary = new Promise((resolve,reject) => {
       const script=document.createElement('script');script.src='./assets/vendor/hls.light.min.js';script.async=true;
-      const timer=setTimeout(() => {script.remove();reject(Error('timeout'));},12000);
+      const timer=setTimeout(() => {script.remove();reject(Error('timeout'));},30000);
       script.onload=()=>{clearTimeout(timer);window.Hls?resolve(window.Hls):reject(Error('missing HLS'));};
       script.onerror=()=>{clearTimeout(timer);script.remove();reject(Error('load error'));};document.head.append(script);
     }).catch(error => {hlsLibrary=null;throw error;});
     return hlsLibrary;
   }
   let startupTimer = null;
-  let hlsReady = false;
   let hlsPlayPending = false;
+  let pendingSeek = null;
   let repeat = false;
   let autoNext = false;
   let showZh = true;
@@ -55,6 +55,7 @@
     const isExternal = Boolean(current.mp4);
     selectedLine = -1;
     rowLimit = null;
+    pendingSeek = options.start ?? null;
     catalogTrack = current.group;
     updateCatalogTrack();
     showView("media");
@@ -65,7 +66,7 @@
         <button class="back-link" type="button" data-media-back>← 返回${names[current.group]}</button>
         <header class="media-heading"><p class="eyebrow">${names[current.group]} · 第 ${current.number} 节</p><h1 id="mediaTitle">${esc(current.title)}</h1>${current.titleCn && current.titleCn !== current.title ? `<p>${esc(current.titleCn)}</p>` : ""}</header>
         <div class="media-player-shell" id="mediaPlayerShell" role="region" aria-label="视频播放器">
-          <video id="lessonMediaVideo" ${current.poster ? `poster="${esc(current.poster)}"` : ""} preload="${isExternal ? "none" : "metadata"}" playsinline controls aria-label="${esc(current.title)}"></video>
+          <video id="lessonMediaVideo" ${current.poster ? `poster="${esc(current.poster)}"` : ""} preload="${isExternal ? "none" : "metadata"}" playsinline aria-label="${esc(current.title)}"></video>
           <button class="media-screen-toggle" type="button" data-media-toggle data-paused="true" aria-label="播放视频"><span>${svg("play")}</span></button>
           <button class="media-maximize" type="button" data-media-fullscreen aria-label="全屏播放">${svg("fullscreen")}</button>
           <div class="media-player-controls" aria-label="播放控制">
@@ -94,69 +95,54 @@
         </section>` : ""}
         <nav class="media-lesson-nav" aria-label="课程翻页"><button type="button" data-media-open="${esc(siblings[index-1]?.id || "")}" ${index === 0 ? "disabled" : ""}>← 上一节</button><span>${index+1} / ${siblings.length}</span><button type="button" data-media-open="${esc(siblings[index+1]?.id || "")}" ${index === siblings.length-1 ? "disabled" : ""}>下一节 →</button></nav>
       </div>`;
-    video = $m("#lessonMediaVideo");
-    video.controls = Boolean(video.canPlayType("application/vnd.apple.mpegurl"));
-    if (isExternal) {
-      video.src = current.mp4;
-    } else if (video.canPlayType("application/vnd.apple.mpegurl")) {
-      video.src = current.stream;
-    } else {
-      const player = video, stream = current.stream;
-      hlsReady = false; hlsPlayPending = false; hlsLoading = true;
-      loadHls().then(Hls => {
-      if (video !== player) return;
-      hlsLoading = false;
-      if (!Hls.isSupported()) throw Error("no MSE");
-      hls = new window.Hls({ enableWorker: true, lowLatencyMode: false, maxBufferLength: 14, maxMaxBufferLength: 28, maxBufferSize: 18 * 1024 * 1024, startLevel: 0 });
-      hls.attachMedia(video);
-      hls.on(window.Hls.Events.MEDIA_ATTACHED, () => hls.loadSource(stream));
-      hls.on(window.Hls.Events.MANIFEST_PARSED, () => { hlsReady = true; if (hlsPlayPending) { hlsPlayPending = false; play(); } });
-      let recoveryAttempts = 0;
-      hls.on(window.Hls.Events.ERROR, (_event, data) => {
-        if (!data.fatal) { return; } if (data.details?.response?.code === 404 || data.response?.code === 404) { const message = $m("#mediaPlayerError"); if (message) { message.hidden=false; $m("[data-media-retry]").hidden=false; message.textContent="本节视频资源暂不可用，请重试；下方文字仍可阅读。"; } hlsPlayPending=false; video.pause(); return; }
-        if (data.type === window.Hls.ErrorTypes.NETWORK_ERROR && recoveryAttempts++ < 2) { hls.startLoad(); return; }
-        if (data.type === window.Hls.ErrorTypes.MEDIA_ERROR && recoveryAttempts++ < 2) { hls.recoverMediaError(); return; }
-        const message = $m("#mediaPlayerError"); if (message) { message.hidden = false; $m("[data-media-retry]").hidden=false; message.textContent = "视频暂未加载，请检查网络后重试；下方文字仍可阅读。"; }
-      });
-      }).catch(() => {
-       if (video !== player) return;
-       hlsLoading = false; hlsPlayPending = false;
-       const message = $m("#mediaPlayerError"); if (message) { message.hidden = false; $m("[data-media-retry]").hidden = false; message.textContent = "视频暂未连接，请重试；下方文字仍可阅读。"; }
-      });
-    }
-    video.addEventListener("play", () => { audio?.pause(); window.speechSynthesis?.cancel(); updatePlayback(); });
-    video.addEventListener("pause", () => { savePosition(); updatePlayback(); });
-    video.addEventListener("timeupdate", timeUpdate);
-    const activeVideo = video;
-    const playbackError = isExternal ? "视频暂未加载，请检查网络后重试，或打开猿辅导原链接。" : "视频暂未加载，请检查网络后重试；下方文字仍可阅读。";
-    video.addEventListener("loadedmetadata", () => {
-      if (video !== activeVideo || !Number.isFinite(video.duration)) return;
-      $m("#mediaDuration").textContent = fmt(video.duration);
+    const player = $m("#lessonMediaVideo");
+    video = player;
+    const active = (fn) => () => { if (video === player) fn(); };
+    player.addEventListener("play", active(() => { audio?.pause(); window.speechSynthesis?.cancel(); updatePlayback(); }));
+    player.addEventListener("pause", active(() => { savePosition(); updatePlayback(); }));
+    player.addEventListener("timeupdate", active(timeUpdate));
+    player.addEventListener("loadedmetadata", active(() => {
+      if (!Number.isFinite(player.duration)) return;
+      $m("#mediaDuration").textContent = fmt(player.duration);
       $m("#mediaSeek").disabled = false;
-      if (options.start != null) { video.currentTime = Math.min(video.duration-.05, Math.max(0, options.start)); }
-      else {
+      let start = pendingSeek;
+      pendingSeek = null;
+      if (start === null) {
         try {
           const saved = Number(localStorage.getItem("xiaoyuan:video-position:" + current.id));
-          if (saved > 3 && saved < video.duration-4) { video.currentTime = saved; $m("#mediaPlaybackStatus").textContent = "已恢复到 " + fmt(saved); }
+          if (saved > 3 && saved < player.duration - 4) start = saved;
         } catch {}
       }
-    });
-    video.addEventListener("ended", onEnded);
-    video.addEventListener("error", () => {
-      if (video === activeVideo) showPlayerError(playbackError);
-    });
+      if (start !== null) seek(start);
+    }));
+    player.addEventListener("ended", active(onEnded));
+    player.addEventListener("error", active(() => {
+      hlsWaiting = hlsPlayPending = false;
+      showPlayerError();
+      updatePlayback();
+    }));
+    player.addEventListener("playing", active(() => {
+      clearStartupTimer();
+      $m("#mediaPlayerError").hidden = true;
+      $m("[data-media-retry]").hidden = true;
+      setPlaybackStatus("正在播放");
+    }));
+    player.addEventListener("waiting", active(() => {
+      if (!player.paused && $m("#mediaPlayerError").hidden) {
+        setPlaybackStatus("正在缓冲…");
+        watchStartup(player);
+      }
+    }));
+    player.addEventListener("webkitbeginfullscreen", active(syncFullscreen));
+    player.addEventListener("webkitendfullscreen", active(syncFullscreen));
+    player.addEventListener("ratechange", active(updatePlayback));
     if (isExternal) {
-      video.addEventListener("playing", () => {
-        if (video !== activeVideo) return;
-        clearTimeout(startupTimer);
-        startupTimer = null;
-        $m("#mediaPlayerError").hidden = true;
-        $m("[data-media-retry]").hidden = true;
-      });
+      player.src = current.mp4;
+    } else if (player.canPlayType("application/vnd.apple.mpegurl")) {
+      player.src = current.stream;
+    } else {
+      attachHls(player, current.stream);
     }
-    video.addEventListener("webkitbeginfullscreen", syncFullscreen);
-    video.addEventListener("webkitendfullscreen", syncFullscreen);
-    video.addEventListener("ratechange", updatePlayback);
     document.title = current.title + " · 小猿英语";
     if (options.play) { play(); }
     window.scrollTo({top:0,behavior:"instant"});
@@ -167,45 +153,122 @@
     return `<section class="media-summary" aria-labelledby="mediaSummaryTitle"><div class="media-text-heading"><h2 id="mediaSummaryTitle">片尾总结</h2><button type="button" data-media-summary>回看总结 ${fmt(current.summaryTime)}</button></div><h3>${esc(s.heading)}</h3><ul>${s.points.map(point=>`<li>${esc(point)}</li>`).join("")}</ul><p class="media-memory"><strong>记一记</strong> ${esc(s.memory)}</p><details class="media-summary-original"><summary>查看片尾原图</summary><img src="${esc(current.summaryImage)}" alt="第 ${current.number} 集最后完整显示的总结画面" loading="lazy" decoding="async"></details></section>`;
   }
 
-  function showPlayerError(text) {
-    const message = $m("#mediaPlayerError");
-    if (!message) return;
+  function attachHls(player, stream) {
+    // Keep the first play click queued until the newly attached HLS stream is ready.
+    hlsWaiting = true;
+    const failed = (message) => {
+      if (video !== player) return;
+      hlsWaiting = hlsPlayPending = false;
+      player.pause();
+      showPlayerError(message);
+      updatePlayback();
+    };
+    loadHls().then((Hls) => {
+      if (video !== player) return;
+      if (!Hls.isSupported()) {
+        failed("当前浏览器不支持此视频格式；请改用 Safari、Chrome 或 Edge。下方文字仍可阅读。");
+        return;
+      }
+      const streamPlayer = new Hls({ enableWorker: true, lowLatencyMode: false, maxBufferLength: 14, maxMaxBufferLength: 28, maxBufferSize: 18 * 1024 * 1024, startLevel: 0 });
+      hls = streamPlayer;
+      const active = () => video === player && hls === streamPlayer;
+      streamPlayer.on(Hls.Events.MEDIA_ATTACHED, () => { if (active()) streamPlayer.loadSource(stream); });
+      streamPlayer.on(Hls.Events.MANIFEST_PARSED, () => {
+        if (!active()) return;
+        const shouldPlay = hlsPlayPending;
+        hlsWaiting = hlsPlayPending = false;
+        if (shouldPlay) play();
+      });
+      let recoveryAttempts = 0;
+      streamPlayer.on(Hls.Events.ERROR, (_event, data) => {
+        if (!active() || !data.fatal) return;
+        if ((data.response?.code ?? data.details?.response?.code) === 404) {
+          failed("本节视频资源暂不可用，请重试；下方文字仍可阅读。");
+        } else if (data.type === Hls.ErrorTypes.NETWORK_ERROR && recoveryAttempts++ < 2) {
+          streamPlayer.startLoad();
+        } else if (data.type === Hls.ErrorTypes.MEDIA_ERROR && recoveryAttempts++ < 2) {
+          streamPlayer.recoverMediaError();
+        } else {
+          failed();
+        }
+      });
+      streamPlayer.attachMedia(player);
+    }).catch(() => failed("播放器暂未连接，请重试；下方文字仍可阅读。"));
+  }
+  function setPlaybackStatus(text) {
+    $m("#mediaPlaybackStatus").textContent = text;
+  }
+  function clearStartupTimer() {
     clearTimeout(startupTimer);
     startupTimer = null;
+  }
+  function showPlayerError(text = current?.mp4
+    ? "视频暂未加载，请检查网络后重试，或打开猿辅导原链接。"
+    : "视频暂未加载，请检查网络后重试；下方文字仍可阅读。") {
+    clearStartupTimer();
+    const message = $m("#mediaPlayerError");
     message.textContent = text;
     message.hidden = false;
     $m("[data-media-retry]").hidden = false;
+    setPlaybackStatus("视频加载遇到问题");
+  }
+  function watchStartup(player) {
+    if (startupTimer !== null) return;
+    startupTimer = setTimeout(() => {
+      startupTimer = null;
+      if (video === player && (hlsPlayPending || (!player.paused && player.readyState < 3))) showPlayerError();
+    }, 18000);
   }
   function play() {
-    if (!video) { return; }
-    const activeVideo = video;
-    const sourceError = "视频暂未加载，请检查网络后重试，或打开猿辅导原链接。";
-    if (current.mp4 && video.readyState < 2 && startupTimer === null) {
-      startupTimer = setTimeout(() => {
-        startupTimer = null;
-        if (video === activeVideo && video.readyState < 2) showPlayerError(sourceError);
-      }, 12000);
+    const player = video;
+    if (!player) return;
+    setPlaybackStatus("正在加载视频…");
+    watchStartup(player);
+    if (hlsWaiting) {
+      hlsPlayPending = true;
+      updatePlayback();
+      return;
     }
-    video.play().catch((error) => {
-      if (activeVideo !== video || video.error) return;
-      if (current.mp4 && error.name === "NotSupportedError") { showPlayerError(sourceError); return; }
-      const status = $m("#mediaPlaybackStatus");
-      if (status && error.name !== "AbortError") status.textContent = "点击播放器开始播放";
+    player.play().catch((error) => {
+      if (video !== player || player.error || error.name === "AbortError") return;
+      clearStartupTimer();
+      if (error.name === "NotSupportedError") { showPlayerError(); return; }
+      setPlaybackStatus("请点击播放按钮开始播放");
+      updatePlayback();
     });
   }
+  function togglePlayback() {
+    if (!video) return;
+    if (hlsPlayPending || !video.paused) {
+      hlsPlayPending = false;
+      clearStartupTimer();
+      video.pause();
+      setPlaybackStatus("已暂停");
+      updatePlayback();
+    } else if (video.error || (!hlsWaiting && !$m("#mediaPlayerError").hidden)) {
+      retryPlayback();
+    } else {
+      play();
+    }
+  }
+  function retryPlayback() {
+    if (current) open(current.id, {play: true, start: pendingSeek ?? (video?.readyState ? video.currentTime : null)});
+  }
   function stop() {
-    clearTimeout(startupTimer);
-    startupTimer = null;
+    clearStartupTimer();
     savePosition();
     const oldVideo = video;
     video = null;
     oldVideo?.pause();
-    if (current?.mp4 && oldVideo) {
+    const oldHls = hls;
+    hls = null;
+    oldHls?.destroy();
+    if (oldVideo && !oldHls && oldVideo.hasAttribute("src")) {
       oldVideo.removeAttribute("src");
       oldVideo.load();
     }
-    hls?.destroy(); hls = null; hlsLoading = false; hlsReady = false; hlsPlayPending = false;
-    rowLimit = null;
+    hlsWaiting = hlsPlayPending = false;
+    pendingSeek = rowLimit = null;
     if (theatre) { exitTheatre(); }
     if (document.fullscreenElement && document.fullscreenElement === $m("#mediaPlayerShell")) { document.exitFullscreen?.().catch(()=>{}); }
   }
@@ -228,7 +291,12 @@
   }
   function updatePlayback() {
     if (!video) { return; }
-    document.querySelectorAll("[data-media-toggle]").forEach(button=>{if(button.classList.contains("media-screen-toggle")){button.dataset.paused=String(video.paused);}else{button.innerHTML=svg(video.paused?"play":"pause");}button.setAttribute("aria-label",video.paused?"播放视频":"暂停视频");});
+    const paused = video.paused && !hlsPlayPending;
+    document.querySelectorAll("[data-media-toggle]").forEach((button) => {
+      if (button.classList.contains("media-screen-toggle")) button.dataset.paused = String(paused);
+      else button.innerHTML = svg(paused ? "play" : "pause");
+      button.setAttribute("aria-label", paused ? "播放视频" : "暂停视频");
+    });
   }
   function onEnded() {
     savePosition();
@@ -237,12 +305,15 @@
       const next = courses.find(c=>c.group===current.group && c.number===current.number+1);
       if (next) { open(next.id,{play:true,start:0}); return; }
     }
+    clearStartupTimer();
+    setPlaybackStatus("播放结束");
     updatePlayback();
   }
   async function fullscreen() {
     const shell=$m("#mediaPlayerShell"), doc=document;
     if (!shell || !video) { return; }
     if (theatre) { exitTheatre(); return; }
+    if (video.webkitDisplayingFullscreen) { video.webkitExitFullscreen?.(); return; }
     if (doc.fullscreenElement || doc.webkitFullscreenElement) { if (doc.exitFullscreen) { await doc.exitFullscreen().catch(()=>{}); } else { doc.webkitExitFullscreen?.(); } return; }
     try {
       if (shell.requestFullscreen) {
@@ -260,34 +331,33 @@
   function enterTheatre() { theatre=true; $m("#mediaPlayerShell")?.classList.add("is-theatre");document.body.classList.add("media-theatre-open");syncFullscreen(); }
   function exitTheatre() { theatre=false;$m("#mediaPlayerShell")?.classList.remove("is-theatre");document.body.classList.remove("media-theatre-open");syncFullscreen(); }
   function syncFullscreen() { if (theatre && document.fullscreenElement) { theatre=false; $m("#mediaPlayerShell")?.classList.remove("is-theatre"); document.body.classList.remove("media-theatre-open"); } const active=theatre||Boolean(document.fullscreenElement||document.webkitFullscreenElement||video?.webkitDisplayingFullscreen);document.querySelectorAll("[data-media-fullscreen]").forEach(button=>{button.setAttribute("aria-label",active?"退出全屏":"全屏播放");button.innerHTML=svg(active?"minimize":"fullscreen");}); }
-  function seek(time, shouldPlay=false) {
-    if (!video || !current) { return; }
-    if (!current.mp4) {
-      const next = Math.max(0, Math.min(time, (video.duration || current.duration) - .05));
-      if (video.readyState) { video.currentTime = next; if (shouldPlay) play(); }
-      else { video.addEventListener("loadedmetadata", () => { video.currentTime = next; if (shouldPlay) play(); }, {once:true}); video.load(); }
-      return;
+  function seek(time, shouldPlay = false) {
+    if (!video || !Number.isFinite(time)) return;
+    if (!video.readyState || !Number.isFinite(video.duration)) {
+      pendingSeek = time;
+    } else {
+      video.currentTime = Math.max(0, Math.min(time, video.duration - .05));
     }
-    const activeVideo = video;
-    const applySeek = () => {
-      if (video !== activeVideo) return;
-      const duration = Number.isFinite(video.duration) ? video.duration : current.duration;
-      const target = Number.isFinite(duration) ? Math.min(time, duration - .05) : time;
-      video.currentTime = Math.max(0, target);
-    };
-    if (video.readyState) applySeek();
-    else video.addEventListener("loadedmetadata", applySeek, {once:true});
     if (shouldPlay) play();
   }
   document.addEventListener("click",event=>{
     const target=event.target;
-    const card=target.closest("[data-media-id]");if(card){open(card.dataset.mediaId);return;}
+    const track = target.closest("[data-catalog-track]")?.dataset.catalogTrack;
+    if ((track === "rosie" || track === "cambridge") && !document.createElement("video").canPlayType("application/vnd.apple.mpegurl")) {
+      loadHls().catch(() => {});
+    }
+    const card=target.closest("[data-media-id]");if(card){open(card.dataset.mediaId, {play:true});return;}
     const next=target.closest("[data-media-open]");if(next&&!next.disabled){open(next.dataset.mediaOpen);return;}
     if(target.closest("[data-media-back]")){stop();showView("catalog");return;}
-    if(target.closest("[data-media-toggle]")){if(video?.paused)play();else{hlsPlayPending=false;video?.pause();}return;}
+    if(target.closest("[data-media-toggle]")){togglePlayback();return;}
     if(target.closest("[data-media-fullscreen]")){fullscreen();return;}
-    if(target.closest("[data-media-retry]")){if(current) open(current.id,{play:true,start:Number.isFinite(video?.currentTime)?video.currentTime:0});return;}
-    if(target.closest("[data-media-restart]")){rowLimit=null;seek(0,true);return;}
+    if(target.closest("[data-media-retry]")){retryPlayback();return;}
+    if (target.closest("[data-media-restart]")) {
+      rowLimit = null;
+      if (video?.error || !$m("#mediaPlayerError").hidden) open(current.id, {play:true, start:0});
+      else seek(0, true);
+      return;
+    }
     const loop=target.closest("[data-media-repeat]");if(loop){repeat=!repeat;loop.setAttribute("aria-pressed",String(repeat));return;}
     const auto=target.closest("[data-media-autonext]");if(auto){autoNext=!autoNext;auto.setAttribute("aria-pressed",String(autoNext));return;}
     if(target.closest("#mediaTranslationToggle")){showZh=!showZh;try{localStorage.setItem("xiaoyuan:media-show-chinese",String(showZh));}catch{}document.querySelectorAll("[data-media-cn]").forEach(el=>el.hidden=!showZh);const toggle=$m("#mediaTranslationToggle");toggle.textContent=showZh?"隐藏中文":"显示中文";toggle.setAttribute("aria-pressed",String(showZh));return;}
@@ -299,7 +369,7 @@
   document.addEventListener("keydown",event=>{
     if (event.key === "Escape" && theatre) { exitTheatre(); return; }
     if (currentView !== "media" || /INPUT|SELECT|TEXTAREA|BUTTON/.test(event.target.tagName)) { return; }
-    if (event.code === "Space") { event.preventDefault();if(video?.paused)play();else video?.pause(); }
+    if (event.code === "Space") { event.preventDefault(); togglePlayback(); }
     if (event.key === "ArrowRight") { event.preventDefault();rowLimit=null;seek((video?.currentTime||0)+5); }
     if (event.key === "ArrowLeft") { event.preventDefault();rowLimit=null;seek((video?.currentTime||0)-5); }
   });
