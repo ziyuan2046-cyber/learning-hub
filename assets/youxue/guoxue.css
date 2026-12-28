@@ -15,3 +15,52 @@ body{background:radial-gradient(ellipse at 88% 0,#dbeef5,transparent 48%),var(--
 @media(min-width:700px) and (max-width:879px){.library-page .source-tab{flex-direction:row;gap:8px;min-height:48px}}
 @media(min-width:880px){.library-sidebar{max-height:calc(100dvh - 100px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--gx-edge) transparent;padding:3px 3px 5px}.reader-companion{padding:10px}.reader-layout{align-items:start}}
 @media(max-height:690px){.library-sidebar{max-height:none;overflow:visible}}
+
+/* Keep the recitation board on the same paper and porcelain palette as the library. */
+#app:has(.progress-page){min-height:100vh;background:transparent}
+.progress-page .progress-hero{
+  margin-block:8px 20px;
+  border-color:#bedfdf;
+  border-radius:21px;
+  background:linear-gradient(130deg,#f4fcfa,#c8e8e9);
+  box-shadow:var(--gx-elevation);
+}
+.progress-page .progress-heading{padding:0 2px 14px}
+.progress-page .progress-heading h1{margin:0;font-size:clamp(29px,4.5vw,44px)}
+.progress-page .progress-emblem{
+  width:clamp(50px,10vw,72px);
+  border:1px solid #f7ffff;
+  border-radius:clamp(13px,3vw,20px);
+  background:linear-gradient(145deg,#f8ffff 15%,#d9efed 62%,#b4dcd9);
+  color:var(--accent-deep);
+  box-shadow:0 4px 0 #9bc9c7,0 9px 13px #24636929,inset 0 1px 2px #fff;
+  transform:rotate(-5deg);
+}
+.progress-page .progress-emblem .icon{
+  width:52%;height:52%;transform:none;filter:drop-shadow(0 1px 0 #f8ffff);
+}
+.progress-summary>div{border-radius:12px}
+.progress-grades .segment{
+  display:inline-flex;align-items:center;justify-content:center;gap:4px;
+  min-height:44px;padding-inline:9px;font-size:13px;white-space:nowrap;
+}
+.progress-grades b{margin-inline-start:0}
+
+/* Wrap whole controls into new rows without wrapping the text in an individual control. */
+.library-page .category-hub{
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,121px),1fr));
+}
+.library-page .hub-card{gap:5px;padding-inline:6px;white-space:nowrap}
+.library-page .hub-main b{font-size:13px;white-space:nowrap}
+.library-page .hub-card .icon{width:15px;height:15px;padding:3px}
+.library-page .hub-count{flex:none;font-size:11px;font-variant-numeric:tabular-nums}
+.library-page .source-tab,.library-page .source-tab>span,.quick-chip,.segment,.exam-filter,.video-filter{white-space:nowrap}
+.extra-group-filters .quick-chip{white-space:nowrap;max-width:none}
+@media(max-width:380px){
+  .progress-grades{gap:5px}
+  .progress-grades .segment{padding-inline:7px}
+}
+@media(max-width:450px){
+  .progress-summary>div{padding-inline:7px}
+  .progress-summary dt{font-size:clamp(10px,2.8vw,12px)}
+}
