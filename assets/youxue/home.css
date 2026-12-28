@@ -10,3 +10,7 @@
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 /* Keep the existing intro behavior without showing a blocking splash screen. */
 @media(prefers-reduced-motion:no-preference){.enter .logo{animation:yx-intro .4s ease-out both}.enter .layout{animation:yx-intro .36s ease-out both}@keyframes yx-intro{from{opacity:.68;transform:translateY(5px)}to{opacity:1;transform:none}}}
+/* v2: concise banner and lightweight, shared subject glyphs. */
+.heading h1{max-width:9em}.hero-button{margin-top:16px}.tile-icon svg{width:68%;height:68%;fill:none}.tile:active{transform:translateY(1px)}.subjects:focus{outline:none}.subjects{scroll-margin-top:17px}.launch-splash{display:none}.enter .launch-splash{display:grid;position:fixed;inset:0;z-index:40;place-content:center;justify-items:center;gap:8px;background:radial-gradient(ellipse at 55% 32%,#fafcff,#deeeff);color:#153556;pointer-events:none;animation:yx-splash .6s ease-out both}.launch-splash img{border-radius:19px;box-shadow:0 10px 26px #255e9626}.launch-splash strong{font-size:26px;letter-spacing:.08em}@keyframes yx-splash{0%,32%{opacity:1}100%{opacity:0;visibility:hidden}}@media(prefers-reduced-motion:reduce){.enter .launch-splash{display:none}}
+@media(max-width:500px){.heading{min-height:171px}.hero-button{margin-top:12px}.group-head h2{font-size:20px}.tile-icon{transform:rotate(-4deg)}}
+@media(min-width:501px) and (max-width:929px){.heading{min-height:219px}.hero-art{max-height:170px}}

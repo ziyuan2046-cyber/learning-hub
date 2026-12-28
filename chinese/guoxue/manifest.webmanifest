@@ -12,13 +12,19 @@
   "lang": "zh-CN",
   "icons": [
     {
-      "src": "/learning-hub/assets/youxue/icon-192.png",
+      "src": "/learning-hub/assets/youxue/clearglass-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/learning-hub/assets/youxue/icon-512.png",
+      "src": "/learning-hub/assets/youxue/clearglass-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/learning-hub/assets/youxue/clearglass-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"

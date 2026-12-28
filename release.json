@@ -1,11 +1,11 @@
 {
-  "version": "youxue-cool-v1",
+  "version": "youxue-cool-v2",
   "updated": "2026-12-28",
   "pages": [
     {
       "name": "柚学",
       "url": "/learning-hub/",
-      "version": "youxue-cool-v1"
+      "version": "youxue-cool-v2"
     },
     {
       "name": "汉字笔顺",
@@ -15,7 +15,7 @@
     {
       "name": "柚学国学",
       "url": "/learning-hub/chinese/guoxue/index.html",
-      "version": "youxue-cool-v1"
+      "version": "youxue-cool-v2"
     },
     {
       "name": "外研英语",
