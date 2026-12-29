@@ -8,6 +8,9 @@
   const icons = {
     play: '<path d="m8 5 11 7-11 7z" fill="currentColor"/>',
     pause: '<path d="M7 5h3v14H7zM14 5h3v14h-3z" fill="currentColor"/>',
+    sound: '<path d="M11 5 6 9H3v6h3l5 4V5zm4 4a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/>',
+    more: '<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',
+    expand: '<path d="M13 5h6v6M19 5l-7 7M11 19H5v-6m0 6 7-7"/>',
     fullscreen: '<path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/>',
     minimize: '<path d="M3 8h5V3m8 0v5h5M8 21v-5H3m18 0h-5v5"/>'
   };
@@ -39,6 +42,8 @@
   let saveAt = 0;
   let selectedLine = -1;
   let theatre = false;
+  let wordFocus = null;
+  let swipeStart = null;
   try { showZh = localStorage.getItem("xiaoyuan:media-show-chinese") !== "false"; } catch {}
 
   function catalog() {
@@ -70,32 +75,31 @@
         <header class="media-heading"><p class="eyebrow">${names[current.group]} · 第 ${current.number} 节</p><h1 id="mediaTitle">${esc(current.title)}</h1>${current.titleCn && current.titleCn !== current.title ? `<p>${esc(current.titleCn)}</p>` : ""}</header>
         ${practice ? '<div class="practice-layout"><div class="practice-video">' : ''}
         <div class="media-player-shell" id="mediaPlayerShell" role="region" aria-label="视频播放器">
-          <video id="lessonMediaVideo" ${current.poster ? `poster="${esc(current.poster)}"` : ""} preload="${isExternal ? "none" : "metadata"}" playsinline aria-label="${esc(current.title)}"></video>
+          <div class="media-stage"><video id="lessonMediaVideo" ${current.poster ? `poster="${esc(current.poster)}"` : ""} preload="${isExternal ? "none" : "metadata"}" playsinline aria-label="${esc(current.title)}"></video>
           <button class="media-screen-toggle" type="button" data-media-toggle data-paused="true" aria-label="播放视频"><span>${svg("play")}</span></button>
-          <button class="media-maximize" type="button" data-media-fullscreen aria-label="全屏播放">${svg("fullscreen")}</button>
+          <span class="media-busy" id="mediaBusy" aria-hidden="true" hidden></span></div>
           <div class="media-player-controls" aria-label="播放控制">
             <button class="media-play-toggle" type="button" data-media-toggle aria-label="播放视频">${svg("play")}</button>
-            <span id="mediaCurrentTime" class="media-clock">0:00</span>
             <input id="mediaSeek" ${isExternal ? "disabled" : ""} type="range" min="0" max="1000" value="0" step="1" aria-label="视频进度" aria-valuetext="0:00">
-            <span id="mediaDuration" class="media-clock">${isExternal ? "–:––" : fmt(current.duration)}</span>
+            <span class="media-clock media-time"><span id="mediaCurrentTime">0:00</span> / <span id="mediaDuration">${isExternal ? "–:––" : fmt(current.duration)}</span></span>
             <button type="button" data-media-fullscreen aria-label="全屏播放">${svg("fullscreen")}</button>
+            <button type="button" data-media-options-toggle aria-controls="mediaOptions" aria-expanded="false" aria-label="更多播放选项">${svg("more")}</button>
           </div>
-          <button type="button" class="media-retry" data-media-retry hidden>重试视频</button>
-          <p id="mediaPlayerError" class="media-error" role="status" hidden></p>
-        </div>
-        <div class="media-options">
+          <div class="media-options" id="mediaOptions" hidden>
           <button type="button" data-media-restart>重新播放</button>
           <button type="button" data-media-repeat aria-pressed="${repeat}">重复播放</button>
           <button type="button" data-media-autonext aria-pressed="${autoNext}">自动下一节</button>
           <label>倍速<select id="mediaPlaybackRate" aria-label="播放速度"><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label>
           ${isExternal ? `<a class="media-source-link" href="${esc(current.sourceUrl)}" target="_blank" rel="noopener noreferrer">打开猿辅导原链接</a>` : ""}
+          </div>
+          <button type="button" class="media-retry" data-media-retry hidden>重试视频</button>
+          <p id="mediaPlayerError" class="media-error" role="status" hidden></p>
+          <p id="mediaPlaybackStatus" class="study-visually-hidden" role="status"></p>
         </div>
-        <p id="mediaPlaybackStatus" class="media-playback-status" role="status">${isExternal ? "猿辅导原站视频 · 需联网播放" : `${fmt(current.duration)} · ${current.group === "rosie" ? "动画与片尾总结" : practice ? "完整课程视频" : "视频与绘本句子"}`}</p>
         ${practice ? `</div>${practiceMarkup(current)}</div>` : ""}
         ${current.group === "rosie" ? summaryMarkup() : ""}
         ${!practice && current.sentences?.length ? `<section class="media-text-section" aria-labelledby="mediaTextTitle">
           <div class="media-text-heading"><h2 id="mediaTextTitle">${current.group === "rosie" ? "总结例句" : "绘本全文"}</h2><button type="button" id="mediaTranslationToggle" aria-controls="mediaSentenceList" aria-pressed="${showZh}" aria-label="显示中文翻译">${showZh ? "隐藏中文" : "显示中文"}</button></div>
-          <p class="media-source-note">${current.group === "rosie" ? "例句据片尾整理；点击可回看总结。" : "据视频画面整理，点击句子可定位回看；中文为学习译文。"}</p>
           <ol id="mediaSentenceList" class="media-sentence-list">${current.sentences.map((line, i) => `<li class="media-sentence" data-media-line="${i}"><div class="media-sentence-copy"><p class="media-sentence-en" lang="en">${esc(line.text)}</p><p class="media-sentence-cn" data-media-cn ${showZh ? "" : "hidden"}>${esc(line.cn)}</p></div><button type="button" data-media-seek-line="${i}" aria-label="回看：${esc(line.text)}">▶<small>${fmt(line.time)}</small></button></li>`).join("")}</ol>
         </section>` : ""}
         <nav class="media-lesson-nav" aria-label="课程翻页"><button type="button" data-media-open="${esc(siblings[index-1]?.id || "")}" ${index === 0 ? "disabled" : ""}>← 上一节</button><span>${index+1} / ${siblings.length}</span><button type="button" data-media-open="${esc(siblings[index+1]?.id || "")}" ${index === siblings.length-1 ? "disabled" : ""}>下一节 →</button></nav>
@@ -153,20 +157,142 @@
     window.scrollTo({top:0,behavior:"instant"});
   }
 
-  function practiceMarkup(c){
-    const review=c.group==='review';
-    const row=(item,index,isWord=false)=>`<li class="practice-item" data-practice-row="${item.key}">${isWord?'':`<span class="practice-number">${String(index+1).padStart(2,'0')}</span>`}<div class="practice-copy"><p lang="en">${esc(item.text)}</p>${!isWord&&item.cn?`<p class="practice-translation">${esc(item.cn)}</p>`:''}</div><div class="practice-actions"><button type="button" data-practice-say="${item.key}" aria-pressed="false" aria-label="朗读：${esc(item.text)}">${svg('play')}<span>${isWord?'':'朗读'}</span></button>${!isWord&&(item.clip||item.scene!=null)?`<button type="button" data-practice-source="${item.key}" aria-label="在原视频中回看：${esc(item.text)}">${item.clip?'原声':'画面'}</button>`:''}</div></li>`;
-    return `<section class="practice-panel" aria-label="${review?'词句复习':'绘本逐句阅读'}"><div class="practice-bar"><span id="practiceStatus" role="status" aria-live="polite">逐句朗读使用合成语音</span><button type="button" data-practice-stop disabled>停止</button></div>${review?`<section class="practice-section" aria-labelledby="practiceWordTitle"><header><h2 id="practiceWordTitle">重点单词</h2><span>${c.words.length} 词</span></header><ul class="practice-words">${c.words.map((w,i)=>row(w,i,true)).join('')}</ul></section>`:''}<section class="practice-section" aria-labelledby="practiceSentenceTitle"><header><h2 id="practiceSentenceTitle">${review?'句子练习':'绘本全文'}</h2><button type="button" data-practice-all>顺序朗读</button></header><ol class="practice-lines">${c.sentences.map((x,i)=>row(x,i)).join('')}</ol></section></section>`;
+  function toggleMediaOptions(open, restore = false) {
+    const options = $m("#mediaOptions");
+    const toggle = $m("[data-media-options-toggle]");
+    if (!options || !toggle) return;
+    options.hidden = !open;
+    toggle.setAttribute("aria-expanded", String(open));
+    if (restore) toggle.focus();
   }
-  function drillRow(key){return current?.words?.find(x=>x.key===key)||current?.sentences?.find(x=>x.key===key);}
-  function setDrillStatus(text){const s=$m('#practiceStatus');if(s)s.textContent=text;}
-  function stopDrill(release=false){
+
+  function practiceMarkup(c) {
+    const review = c.group === "review";
+    const word = (item, i) => `<li class="practice-item" data-practice-row="${esc(item.key)}">
+      <button class="practice-word-open" type="button" data-word-focus="review" data-word-index="${i}" aria-label="放大单词 ${esc(item.text)}"><span lang="en">${esc(item.text)}</span>${svg("expand")}</button>
+      <button class="practice-say" type="button" data-practice-say="${esc(item.key)}" aria-pressed="false" aria-label="朗读：${esc(item.text)}">${svg("sound")}</button></li>`;
+    const line = (item, i) => `<li class="practice-item" data-practice-row="${esc(item.key)}">
+      <span class="practice-number" aria-hidden="true">${String(i + 1).padStart(2, "0")}</span><div class="practice-copy"><p lang="en">${esc(item.text)}</p>${item.cn ? `<p class="practice-translation">${esc(item.cn)}</p>` : ""}</div>
+      <div class="practice-actions"><button class="practice-say" type="button" data-practice-say="${esc(item.key)}" aria-pressed="false" aria-label="朗读：${esc(item.text)}">${svg("sound")}<span>朗读</span></button>${item.clip || item.scene != null ? `<button type="button" data-practice-source="${esc(item.key)}" aria-label="${item.clip ? '播放原声' : '查看原画面'}：${esc(item.text)}">${item.clip ? "原声" : "画面"}</button>` : ""}</div></li>`;
+    return `<div class="practice-panel">
+      ${review && c.words.length ? `<section class="practice-section" aria-labelledby="practiceWordTitle"><header><h2 id="practiceWordTitle">重点单词 <small>${c.words.length} 词</small></h2><button class="study-quiet-button" type="button" data-word-focus="review" data-word-index="0">${svg("expand")} 单词卡</button></header><ul class="practice-words">${c.words.map(word).join("")}</ul></section>` : ""}
+      <section class="practice-section" aria-labelledby="practiceSentenceTitle"><header><h2 id="practiceSentenceTitle">${review ? "句子练习" : "绘本全文"} <small>${c.sentences.length} 句</small></h2><button class="study-quiet-button" type="button" data-practice-all aria-pressed="false">${svg("sound")}<span>顺序朗读</span></button></header><ol class="practice-lines">${c.sentences.map(line).join("")}</ol></section>
+      <p id="practiceStatus" class="study-visually-hidden" role="status"></p><p id="practiceError" class="practice-error" hidden></p></div>`;
+  }
+
+  function drillRow(key) { return current?.words?.find(x => x.key === key) || current?.sentences?.find(x => x.key === key); }
+  function setDrillStatus(text) {
+    const error = /失败|重试|不支持|无法|暂不可/.test(text);
+    for (const scope of ["practice", "word"]) {
+      const status = $m(`#${scope}Status`);
+      const notice = $m(`#${scope}Error`);
+      if (status) status.textContent = text;
+      if (notice) { notice.hidden = !error; notice.textContent = error ? text : ""; }
+    }
+  }
+  function syncDrillControls() {
+    const key = drillCue?.row.key;
+    document.querySelectorAll("[data-practice-row]").forEach(el => el.classList.toggle("is-speaking", el.dataset.practiceRow === key));
+    document.querySelectorAll("[data-practice-say]").forEach(btn => {
+      const row = drillRow(btn.dataset.practiceSay);
+      const active = Boolean(row && row.key === key);
+      btn.setAttribute("aria-pressed", String(active));
+      if (row) btn.setAttribute("aria-label", `${active ? "停止朗读" : "朗读"}：${row.text}`);
+      btn.querySelector("svg")?.remove();
+      btn.insertAdjacentHTML("afterbegin", svg(active ? "pause" : "sound"));
+      const label = btn.querySelector("span");
+      if (label) label.textContent = active ? "停止" : "朗读";
+    });
+    const all = $m("[data-practice-all]");
+    if (all) {
+      const active = drillCue?.queueIndex >= 0;
+      all.setAttribute("aria-pressed", String(active));
+      all.querySelector("span").textContent = active ? "停止朗读" : "顺序朗读";
+    }
+  }
+  function stopDrill(release = false) {
     drillToken++;
-    if(drillSource){drillSource.onended=null;try{drillSource.stop();}catch{}drillSource.disconnect();drillSource=null;}
-    const row=drillCue?.row;drillCue=null;const stopButton=$m('[data-practice-stop]');if(stopButton)stopButton.disabled=true;
-    if(row){const el=$m(`[data-practice-row="${row.key}"]`);el?.classList.remove('is-speaking');const btn=el?.querySelector('[data-practice-say]');if(btn){btn.setAttribute('aria-pressed','false');btn.setAttribute('aria-label','朗读：'+row.text);btn.querySelector('svg')?.remove();btn.insertAdjacentHTML('afterbegin',svg('play'));}}
-    if(release){drillAbort?.abort();drillAbort=null;drillBuffer=null;drillLoad=null;}
+    if (drillSource) { drillSource.onended = null; try { drillSource.stop(); } catch {} drillSource.disconnect(); drillSource = null; }
+    if (drillCue) { drillCue = null; syncDrillControls(); }
+    if (release) { drillAbort?.abort(); drillAbort = null; drillBuffer = null; drillLoad = null; }
   }
+
+  function renderWord() {
+    const { items, index, mode } = wordFocus;
+    const item = items[index];
+    const title = item.text || item.en || "";
+    $m("#wordFocusTitle").textContent = title;
+    $m("#wordFocusCount").textContent = `${index + 1} / ${items.length}`;
+    for (const [selector, text] of [["#wordPhonetic", item.phonetic], ["#wordMeaning", item.cn]]) {
+      const note = $m(selector); note.hidden = !text; note.textContent = text || "";
+    }
+    const play = $m("#wordFocusPlay");
+    play.innerHTML = `${svg("sound")}<span>朗读</span>`;
+    play.classList.remove("is-playing");
+    play.setAttribute("aria-label", "朗读：" + title);
+    for (const attr of ["data-audio", "data-key", "data-title", "data-eyebrow", "data-practice-say", "aria-pressed"]) play.removeAttribute(attr);
+    if (mode === "review") {
+      play.dataset.practiceSay = item.key;
+      syncDrillControls();
+    } else {
+      const key = `word-${slug(item.id || item.en)}`;
+      Object.assign(play.dataset, {audio: item.audio || "", key, title, eyebrow: "CORE WORD"});
+    }
+    for (const [direction, edge] of [[-1, 0], [1, items.length - 1]]) {
+      $m(`[data-word-move="${direction}"]`).setAttribute("aria-disabled", String(index === edge));
+    }
+    $m("#wordError").hidden = true;
+    $m("#wordStatus").textContent = "";
+  }
+  function openWords(trigger) {
+    const dialog = $m("#wordFocusDialog");
+    const mode = trigger.dataset.wordFocus;
+    const items = mode === "core" ? COURSE?.coreWords : current?.words;
+    if (!dialog || dialog.open || !items?.length) return;
+    if (mode === "core") stopLessonAudio();
+    else stopDrill();
+    wordFocus = {items, mode, trigger, index: Math.max(0, Math.min(items.length - 1, Number(trigger.dataset.wordIndex) || 0))};
+    renderWord();
+    dialog.showModal();
+    document.body.classList.add("word-focus-open");
+    $m("#wordFocusTitle").focus();
+  }
+  function moveWord(direction) {
+    if (!wordFocus || !$m("#wordFocusDialog").open) return;
+    const index = wordFocus.index + direction;
+    if (index < 0 || index >= wordFocus.items.length) return;
+    if (wordFocus.mode === "review") stopDrill();
+    else stopLessonAudio();
+    wordFocus.index = index;
+    renderWord();
+  }
+  function bindWordDialog() {
+    const dialog = $m("#wordFocusDialog");
+    dialog.addEventListener("close", () => {
+      if (dialog.open) return;
+      const previous = wordFocus;
+      wordFocus = swipeStart = null;
+      document.body.classList.remove("word-focus-open");
+      const play = $m("#wordFocusPlay");
+      if (previous?.mode === "review") { play.removeAttribute("data-practice-say"); stopDrill(); }
+      else if (previous?.mode === "core") stopLessonAudio();
+      if (previous?.trigger?.getClientRects().length) previous.trigger.focus({preventScroll:true});
+    });
+    const stage = $m("#wordFocusStage");
+    stage.addEventListener("touchstart", event => {
+      const touch = event.touches[0];
+      swipeStart = event.touches.length === 1 && !event.target.closest("button") ? [touch.clientX,touch.clientY] : null;
+    }, {passive:true});
+    stage.addEventListener("touchend", event => {
+      if (!swipeStart || event.touches.length) return;
+      const touch = event.changedTouches[0];
+      const dx = touch.clientX - swipeStart[0], dy = touch.clientY - swipeStart[1];
+      swipeStart = null;
+      if (Math.abs(dx) >= 42 && Math.abs(dx) > Math.abs(dy) * 1.4) moveWord(dx < 0 ? 1 : -1);
+    }, {passive:true});
+    stage.addEventListener("touchcancel", () => { swipeStart = null; });
+  }
+
   function loadDrill(lesson,ctx){
     if(drillBuffer)return Promise.resolve(drillBuffer);
     if(drillLoad)return drillLoad;
@@ -182,8 +308,8 @@
   }
   function speakRow(row,queueIndex=-1){
     if(!hasPractice(current)||!row?.speech)return;
-    stopDrill();hlsPlayPending=false;clearStartupTimer();rowLimit=null;video?.pause();audio?.pause();window.speechSynthesis?.cancel();
-    const id=++drillToken;const lesson=current;const el=$m(`[data-practice-row="${row.key}"]`);drillCue={row};el?.classList.add('is-speaking');const stopButton=$m('[data-practice-stop]');if(stopButton)stopButton.disabled=false;const btn=el?.querySelector('[data-practice-say]');if(btn){btn.setAttribute('aria-pressed','true');btn.setAttribute('aria-label','停止朗读：'+row.text);btn.querySelector('svg')?.remove();btn.insertAdjacentHTML('afterbegin',svg('pause'));}
+    stopDrill();hlsPlayPending=false;clearStartupTimer();rowLimit=null;video?.pause();setPlaybackStatus("");updatePlayback();audio?.pause();window.speechSynthesis?.cancel();
+    const id=++drillToken;const lesson=current;drillCue={row,queueIndex};syncDrillControls();
     const active=()=>drillToken===id&&current===lesson;
     const fail=()=>{if(active()){stopDrill(true);setDrillStatus('朗读未加载，请重试');}};
     const Context=window.AudioContext||window.webkitAudioContext;
@@ -252,6 +378,9 @@
   }
   function setPlaybackStatus(text) {
     $m("#mediaPlaybackStatus").textContent = text;
+    const busy = $m("#mediaBusy");
+    busy.hidden = text !== "正在加载视频…" && text !== "正在缓冲…";
+    busy.textContent = busy.hidden ? "" : text;
   }
   function clearStartupTimer() {
     clearTimeout(startupTimer);
@@ -310,6 +439,7 @@
     if (current) open(current.id, {play: true, start: pendingSeek ?? (video?.readyState ? video.currentTime : null)});
   }
   function stop() {
+    if ($m("#wordFocusDialog")?.open) $m("#wordFocusDialog").close();
     stopDrill(true);
     clearStartupTimer();
     savePosition();
@@ -399,21 +529,38 @@
   }
   document.addEventListener("click",event=>{
     const target=event.target;
-    const track = target.closest("[data-catalog-track]")?.dataset.catalogTrack;
-    if ((track === "rosie" || track === "cambridge") && !document.createElement("video").canPlayType("application/vnd.apple.mpegurl")) {
-      loadHls().catch(() => {});
-    }
+    const modes = $m("#mediaOptions");
+    const more = target.closest("[data-media-options-toggle]");
+    if (more) { toggleMediaOptions(modes.hidden); return; }
+    if (modes && !modes.hidden && !modes.contains(target)) toggleMediaOptions(false);
     const card=target.closest("[data-media-id]");if(card){const c=courses.find(x=>x.id===card.dataset.mediaId);open(card.dataset.mediaId,{play:!hasPractice(c)});return;}
-    if(target.closest('[data-practice-stop]')){stopDrill();setDrillStatus('已停止朗读');return;}
+    const focus = target.closest("[data-word-focus]");
+    if (focus) { openWords(focus); return; }
+    const pager = target.closest("[data-word-move]");
+    if (pager) { moveWord(Number(pager.dataset.wordMove)); return; }
+    if (target.closest("[data-word-close]")) { $m("#wordFocusDialog").close(); return; }
+    if (target === $m("#wordFocusDialog")) {
+      const bounds = target.getBoundingClientRect();
+      if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) target.close();
+      return;
+    }
     const say=target.closest('[data-practice-say]');if(say){const row=drillRow(say.dataset.practiceSay);if(row){if(drillCue?.row===row){stopDrill();setDrillStatus('已停止朗读');}else speakRow(row);}return;}
-    const all=target.closest('[data-practice-all]');if(all){const lines=current?.sentences||[];if(lines.length)speakRow(lines[0],0);return;}
+    const all=target.closest('[data-practice-all]');if(all){if(drillCue?.queueIndex>=0){stopDrill();setDrillStatus('已停止朗读');}else if(current?.sentences?.length)speakRow(current.sentences[0],0);return;}
     const source=target.closest('[data-practice-source]');if(source){const row=drillRow(source.dataset.practiceSource);if(row&&video){stopDrill();rowLimit=row.clip?.[1]??null;seek(row.clip?.[0]??row.scene,true);$m('#mediaPlayerShell')?.scrollIntoView({block:'nearest',behavior:'auto'});}return;}
     const next=target.closest("[data-media-open]");if(next&&!next.disabled){open(next.dataset.mediaOpen);return;}
-    if(target.closest("[data-media-back]")){stop();showView("catalog");return;}
+    if (target.closest("[data-media-back]")) {
+      const id = current?.id;
+      showView("catalog");
+      const lesson = Array.from(document.querySelectorAll("[data-media-id]")).find(btn => btn.dataset.mediaId === id);
+      lesson?.focus();
+      if (lesson) lesson.scrollIntoView({block:"nearest", behavior:"instant"});
+      return;
+    }
     if(target.closest("[data-media-toggle]")){togglePlayback();return;}
     if(target.closest("[data-media-fullscreen]")){fullscreen();return;}
     if(target.closest("[data-media-retry]")){retryPlayback();return;}
     if (target.closest("[data-media-restart]")) {
+      toggleMediaOptions(false, true);
       rowLimit = null;
       if (video?.error || !$m("#mediaPlayerError").hidden) open(current.id, {play:true, start:0});
       else seek(0, true);
@@ -428,12 +575,20 @@
   document.addEventListener("input",event=>{if(event.target.id==="mediaSeek"){rowLimit=null;seek(Number(event.target.value)/1000*(video?.duration||current?.duration||0));}});
   document.addEventListener("change",event=>{if(event.target.id==="mediaPlaybackRate"&&video)video.playbackRate=Number(event.target.value);});
   document.addEventListener("keydown",event=>{
+    if ($m("#wordFocusDialog")?.open) {
+      if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+        event.preventDefault(); moveWord(event.key === "ArrowLeft" ? -1 : 1);
+      }
+      return;
+    }
+    if (event.key === "Escape" && $m("#mediaOptions")?.hidden === false) { toggleMediaOptions(false, true); return; }
     if (event.key === "Escape" && theatre) { exitTheatre(); return; }
     if (currentView !== "media" || /INPUT|SELECT|TEXTAREA|BUTTON/.test(event.target.tagName)) { return; }
     if (event.code === "Space") { event.preventDefault(); togglePlayback(); }
     if (event.key === "ArrowRight") { event.preventDefault();rowLimit=null;seek((video?.currentTime||0)+5); }
     if (event.key === "ArrowLeft") { event.preventDefault();rowLimit=null;seek((video?.currentTime||0)-5); }
   });
+  bindWordDialog();
   document.addEventListener("fullscreenchange",syncFullscreen);
   document.addEventListener("webkitfullscreenchange",syncFullscreen);
   document.addEventListener("visibilitychange",()=>{if(document.hidden)savePosition();});

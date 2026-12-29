@@ -84,15 +84,13 @@ function imageMarkup(path, alt, className = "") {
 }
 
 function renderCatalog() {
-  const openCount = COURSES.filter((item) => item.available).length;
-  $("#catalogOpenCount").textContent = openCount;
 
   $("#courseGrid").innerHTML = COURSES.filter((item) => item.available).sort((a, b) => String(a.materialTime || "").localeCompare(String(b.materialTime || ""))).map((item, index) => {
     const available = Boolean(item.available);
     return `<button class="course-card ${available ? "is-open" : "is-locked"}" type="button" ${available ? `data-course-id="${escapeHtml(item.id)}"` : "disabled"} aria-label="${escapeHtml(available ? "进入自然拼读课 " + item.title : "第 " + (index + 1) + " 课待补充")}">
       <span class="course-card-top"><span class="course-card-index">LESSON ${pad(item.lesson || index + 1)}</span><span class="course-card-status">${available ? escapeHtml(item.subtitle) : "待补充"}</span></span>
-      <span class="course-card-body"><strong>${escapeHtml(item.title)}</strong><span>${escapeHtml(available ? item.titleCn : "后续课件和音频的位置已预留")}</span></span>
-      <span class="course-card-cta">${available ? "字母 · 拼读 · 词句 · 故事" : "等待补充"}</span></button>`;
+      <span class="course-card-body"><strong>${escapeHtml(item.title)}</strong>${available && item.titleCn ? `<span>${escapeHtml(item.titleCn)}</span>` : ""}</span>
+      ${available ? '<span class="course-card-cta" aria-hidden="true">→</span>' : ""}</button>`;
   }).join("");
 
   const card = (book) => `<button class="reading-row" type="button" data-course-id="${escapeHtml(book.id)}" aria-label="阅读 ${escapeHtml(book.title)}，${escapeHtml(book.titleCn)}">
@@ -105,10 +103,9 @@ function renderCatalog() {
 
 function updateCatalogTrack() {
   document.querySelectorAll("[data-track-panel]").forEach((panel) => { panel.hidden = panel.dataset.trackPanel !== catalogTrack; });
-  $$("[data-catalog-track]").forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.catalogTrack === catalogTrack)));
-  const count = $("#headerCourseCount");
-  const counts = { reading: READINGS.length + " 本", phonics: COURSES.filter((c) => c.available).length + " 课", rosie: "20 集", cambridge: "40 节", review: "15 节", readaloud: "15 节" };
-  if (count) { count.textContent = counts[catalogTrack] || ""; }
+  const select = $("#catalogTrack");
+  select.value = catalogTrack;
+  $("#headerCourseCount").textContent = select.selectedOptions[0]?.dataset.count || "";
 }
 
 function renderLesson() {
@@ -250,6 +247,7 @@ function renderCoreWordsStep() {
           <button class="play-button focus-play" type="button" data-audio="${escapeHtml(item.audio || "")}" data-key="${key}" data-title="${escapeHtml(`${item.en} · ${item.cn || ""}`)}" data-eyebrow="CORE WORD" aria-label="播放单词 ${escapeHtml(item.en)}，中文 ${escapeHtml(item.cn || "")}">
             <span class="play-icon" aria-hidden="true"></span>播放这个单词
           </button>
+          <button class="study-quiet-button" type="button" data-word-focus="core" data-word-index="${index}">放大</button>
         </div>
         ${focusPager("words", index, words.length, "个单词", item.en || "")}
       </div>
@@ -852,8 +850,6 @@ function initServiceWorker() {
 
 function bindEvents() {
   document.addEventListener("click", (event) => {
-    const track = event.target.closest("[data-catalog-track]");
-    if (track) { catalogTrack = track.dataset.catalogTrack; updateCatalogTrack(); return; }
     if (event.target.closest("#translationToggle")) { toggleChinese(); return; }
     if (event.target.closest("#readAllButton")) {
       const tracks = getFullTextTracks();
@@ -936,7 +932,8 @@ function bindEvents() {
     }
     if (event.target.closest("#headerCatalogButton, #backToCatalog")) {
       event.preventDefault();
-      showView("catalog");
+      if (currentView !== "catalog") showView("catalog");
+      $("#catalogTrack").focus();
       return;
     }
     if (event.target.closest("#stepPrev")) {
@@ -953,12 +950,7 @@ function bindEvents() {
       return;
     }
     if (event.target.closest("#playerClose")) {
-      playRequestId += 1;
-      audio?.pause();
-      window.speechSynthesis?.cancel();
-      $("#playerBar").classList.remove("is-visible");
-      document.body.classList.remove("has-audio");
-      clearPlayingHighlights();
+      stopLessonAudio();
       return;
     }
     if (event.target.closest("#playerPrev")) { playAdjacent(-1); return; }
@@ -970,6 +962,11 @@ function bindEvents() {
   });
 
   document.addEventListener("change", (event) => {
+    if (event.target.id === "catalogTrack") {
+      catalogTrack = event.target.value;
+      updateCatalogTrack();
+      return;
+    }
     if (event.target.matches("[data-source-page]")) {
       sourcePageIndex = Number(event.target.value); renderStep(); return;
     }
@@ -1011,7 +1008,7 @@ function init() {
   audio = $("#audio");
   renderCatalog();
   const requestedTrack = location.hash.slice(1);
-  if (requestedTrack === "review" || requestedTrack === "readaloud") { catalogTrack = requestedTrack; }
+  if (Array.from($("#catalogTrack").options).some(option => option.value === requestedTrack)) catalogTrack = requestedTrack;
   updateCatalogTrack();
   STEPS = getCourseSteps(COURSE);
   if (COURSE) {
@@ -1043,10 +1040,14 @@ function getCourseSteps(course) {
 
 function stopAllMedia() {
   window.XIAOYUAN_MEDIA_PLAYER?.stop();
+  $("#courseVideo")?.pause();
+  stopLessonAudio();
+}
+
+function stopLessonAudio() {
   playRequestId += 1;
   audio?.pause();
   window.speechSynthesis?.cancel();
-  $("#courseVideo")?.pause();
   clearPlayingHighlights();
   $("#playerBar")?.classList.remove("is-visible");
   document.body.classList.remove("has-audio");
