@@ -9,6 +9,7 @@
     play: '<path d="m8 5 11 7-11 7z" fill="currentColor"/>',
     pause: '<path d="M7 5h3v14H7zM14 5h3v14h-3z" fill="currentColor"/>',
     sound: '<path d="M11 5 6 9H3v6h3l5 4V5zm4 4a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/>',
+    listenAll: '<path d="M3 6h12M3 11h12M3 16h8m3-2 7 4-7 4z"/>',
     chevron: '<path d="m6 9 6 6 6-6"/>',
     expand: '<path d="M13 5h6v6M19 5l-7 7M11 19H5v-6m0 6 7-7"/>',
     fullscreen: '<path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/>',
@@ -165,14 +166,14 @@
   function practiceMarkup(c) {
     const review = c.group === "review";
     const word = (item) => `<li class="practice-item" data-practice-row="${esc(item.key)}">
-      <div class="practice-word-copy"><strong lang="en">${esc(item.text)}</strong><span lang="zh-Hans">${esc(item.cn)}</span></div>
+      <div class="practice-word-copy"><strong lang="en">${esc(item.text)}</strong><span class="word-ipa">${esc(item.phonetic)}</span><span lang="zh-Hans">${esc(item.cn)}</span></div>
       <button class="practice-say" type="button" data-practice-say="${esc(item.key)}" aria-pressed="false" aria-label="朗读：${esc(item.text)}">${svg("sound")}</button></li>`;
     const line = (item, i) => `<li class="practice-item" data-practice-row="${esc(item.key)}">
       <span class="practice-number" aria-hidden="true">${String(i + 1).padStart(2, "0")}</span><div class="practice-copy"><p lang="en">${esc(item.text)}</p>${item.cn ? `<p class="practice-translation">${esc(item.cn)}</p>` : ""}</div>
-      <div class="practice-actions"><button class="practice-say" type="button" data-practice-say="${esc(item.key)}" aria-pressed="false" aria-label="朗读：${esc(item.text)}">${svg("sound")}<span>朗读</span></button>${item.clip || item.scene != null ? `<button type="button" data-practice-source="${esc(item.key)}" aria-label="${item.clip ? '播放原声' : '查看原画面'}：${esc(item.text)}">${item.clip ? "原声" : "画面"}</button>` : ""}</div></li>`;
+      <div class="practice-actions"><button class="practice-say" type="button" data-practice-say="${esc(item.key)}" aria-pressed="false" aria-label="朗读：${esc(item.text)}">${svg("sound")}</button></div></li>`;
     return `<div class="practice-panel">
       ${review && c.words.length ? `<section class="practice-section" aria-labelledby="practiceWordTitle"><header><h2 id="practiceWordTitle">重点单词 <small>${c.words.length} 词</small></h2><button class="study-quiet-button word-expand-button" type="button" data-word-focus="review" aria-label="放大单词卡" title="放大单词卡">${svg("expand")}</button></header><ul class="practice-words">${c.words.map(word).join("")}</ul></section>` : ""}
-      <section class="practice-section" aria-labelledby="practiceSentenceTitle"><header><h2 id="practiceSentenceTitle">${review ? "句子练习" : "绘本全文"} <small>${c.sentences.length} 句</small></h2><button class="study-quiet-button" type="button" data-practice-all aria-pressed="false">${svg("sound")}<span>顺序朗读</span></button></header><ol class="practice-lines">${c.sentences.map(line).join("")}</ol></section>
+      <section class="practice-section" aria-labelledby="practiceSentenceTitle"><header><h2 id="practiceSentenceTitle">${review ? "句子练习" : "绘本全文"} <small>${c.sentences.length} 句</small></h2><button class="study-quiet-button" type="button" data-practice-all aria-pressed="false" aria-label="顺序朗读" title="顺序朗读">${svg("listenAll")}</button></header><ol class="practice-lines">${c.sentences.map(line).join("")}</ol></section>
       <p id="practiceStatus" class="study-visually-hidden" role="status"></p><p id="practiceError" class="practice-error" hidden></p></div>`;
   }
 
@@ -196,14 +197,14 @@
       if (row) btn.setAttribute("aria-label", `${active ? "停止朗读" : "朗读"}：${row.text}`);
       btn.querySelector("svg")?.remove();
       btn.insertAdjacentHTML("afterbegin", svg(active ? "pause" : "sound"));
-      const label = btn.querySelector("span");
-      if (label) label.textContent = active ? "停止" : "朗读";
     });
     const all = $m("[data-practice-all]");
     if (all) {
       const active = drillCue?.queueIndex >= 0;
       all.setAttribute("aria-pressed", String(active));
-      all.querySelector("span").textContent = active ? "停止朗读" : "顺序朗读";
+      all.setAttribute("aria-label", active ? "停止朗读" : "顺序朗读");
+      all.title = active ? "停止朗读" : "顺序朗读";
+      all.innerHTML = svg(active ? "pause" : "listenAll");
     }
   }
   function stopDrill(release = false) {
@@ -223,7 +224,7 @@
       const note = $m(selector); note.hidden = !text; note.textContent = text || "";
     }
     const play = $m("#wordFocusPlay");
-    play.innerHTML = `${svg("sound")}<span>朗读</span>`;
+    play.innerHTML = svg("sound");
     play.classList.remove("is-playing");
     play.setAttribute("aria-label", "朗读：" + title);
     for (const attr of ["data-audio", "data-key", "data-title", "data-eyebrow", "data-practice-say", "aria-pressed"]) play.removeAttribute(attr);
@@ -231,8 +232,8 @@
       play.dataset.practiceSay = item.key;
       syncDrillControls();
     } else {
-      const key = `word-${slug(item.id || item.en)}`;
-      Object.assign(play.dataset, {audio: item.audio || "", key, title, eyebrow: "CORE WORD"});
+      const key = mode === "phonics" ? `phonics-${slug(item.en)}` : `word-${slug(item.id || item.en)}`;
+      Object.assign(play.dataset, {audio: item.audio || "", key, title, eyebrow: mode === "phonics" ? "PHONICS" : "CORE WORD"});
     }
     for (const [direction, edge] of [[-1, 0], [1, items.length - 1]]) {
       $m(`[data-word-move="${direction}"]`).setAttribute("aria-disabled", String(index === edge));
@@ -243,9 +244,9 @@
   function openWords(trigger) {
     const dialog = $m("#wordFocusDialog");
     const mode = trigger.dataset.wordFocus;
-    const items = mode === "core" ? COURSE?.coreWords : current?.words;
+    const items = mode === "review" ? current?.words : mode === "phonics" ? COURSE?.phonicsWords : COURSE?.coreWords;
     if (!dialog || dialog.open || !items?.length) return;
-    if (mode === "core") { $("#courseVideo")?.pause(); stopLessonAudio(); }
+    if (mode !== "review") { $("#courseVideo")?.pause(); stopLessonAudio(); }
     else {
       hlsPlayPending = false; clearStartupTimer();
       video?.pause(); setPlaybackStatus(""); updatePlayback(); stopDrill();
@@ -276,7 +277,7 @@
       document.body.classList.remove("word-focus-open");
       const play = $m("#wordFocusPlay");
       if (previous?.mode === "review") { play.removeAttribute("data-practice-say"); stopDrill(); }
-      else if (previous?.mode === "core") stopLessonAudio();
+      else if (previous) stopLessonAudio();
       if (previous?.trigger?.getClientRects().length) previous.trigger.focus({preventScroll:true});
     });
     const stage = $m("#wordFocusStage");
@@ -545,7 +546,6 @@
     }
     const say=target.closest('[data-practice-say]');if(say){const row=drillRow(say.dataset.practiceSay);if(row){if(drillCue?.row===row){stopDrill();setDrillStatus('已停止朗读');}else speakRow(row);}return;}
     const all=target.closest('[data-practice-all]');if(all){if(drillCue?.queueIndex>=0){stopDrill();setDrillStatus('已停止朗读');}else if(current?.sentences?.length)speakRow(current.sentences[0],0);return;}
-    const source=target.closest('[data-practice-source]');if(source){const row=drillRow(source.dataset.practiceSource);if(row&&video){stopDrill();rowLimit=row.clip?.[1]??null;seek(row.clip?.[0]??row.scene,true);$m('#mediaPlayerShell')?.scrollIntoView({block:'nearest',behavior:'auto'});}return;}
     const next=target.closest("[data-media-open]");if(next&&!next.disabled){open(next.dataset.mediaOpen);return;}
     if (target.closest("[data-media-back]")) {
       const id = current?.id;

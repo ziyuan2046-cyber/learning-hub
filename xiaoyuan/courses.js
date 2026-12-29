@@ -22,7 +22,8 @@ window.XIAOYUAN_COURSES = [
         "wordCn": "苹果",
         "audio": "./assets/audio/generated/559aead08264d5795d39.mp3",
         "wordAudio": "./assets/audio/words/apple.mp3",
-        "nameAudioOnly": true
+        "nameAudioOnly": true,
+        "wordPhonetic": "/ˈæpəl/"
       },
       {
         "letter": "B",
@@ -33,7 +34,8 @@ window.XIAOYUAN_COURSES = [
         "wordCn": "熊",
         "audio": "./assets/audio/generated/df7e70e5021544f4834b.mp3",
         "wordAudio": "./assets/audio/words/bear.mp3",
-        "nameAudioOnly": true
+        "nameAudioOnly": true,
+        "wordPhonetic": "/beə(r)/"
       },
       {
         "letter": "C",
@@ -44,7 +46,8 @@ window.XIAOYUAN_COURSES = [
         "wordCn": "猫",
         "audio": "./assets/audio/generated/6b23c0d5f35d1b11f9b6.mp3",
         "wordAudio": "./assets/audio/words/cat.mp3",
-        "nameAudioOnly": true
+        "nameAudioOnly": true,
+        "wordPhonetic": "/kæt/"
       },
       {
         "letter": "D",
@@ -55,7 +58,8 @@ window.XIAOYUAN_COURSES = [
         "wordCn": "鸭子",
         "audio": "./assets/audio/generated/3f39d5c348e5b79d06e8.mp3",
         "wordAudio": "./assets/audio/words/duck.mp3",
-        "nameAudioOnly": true
+        "nameAudioOnly": true,
+        "wordPhonetic": "/dʌk/"
       }
     ],
     "coreWords": [
@@ -168,7 +172,8 @@ window.XIAOYUAN_COURSES = [
         "audio": "./assets/audio/generated/5eb67f9f8409b9c3f739.mp3",
         "audioType": "synthesized",
         "sourcePage": 6,
-        "image": "./assets/library/story-01/p006.webp"
+        "image": "./assets/library/story-01/p006.webp",
+        "phonetic": "/braʊn/"
       },
       {
         "id": "back",
@@ -177,47 +182,56 @@ window.XIAOYUAN_COURSES = [
         "audio": "./assets/audio/generated/3c482346f375027677fa.mp3",
         "audioType": "synthesized",
         "sourcePage": 13,
-        "image": "./assets/library/story-01/p013.webp"
+        "image": "./assets/library/story-01/p013.webp",
+        "phonetic": "/bæk/"
       },
       {
         "en": "alligator",
         "cn": "短吻鳄",
-        "audio": "./assets/audio/words/alligator.mp3"
+        "audio": "./assets/audio/words/alligator.mp3",
+        "phonetic": "/ˈælɪɡeɪtə(r)/"
       },
       {
         "en": "bee",
         "cn": "蜜蜂",
-        "audio": "./assets/audio/words/bee.mp3"
+        "audio": "./assets/audio/words/bee.mp3",
+        "phonetic": "/biː/"
       },
       {
         "en": "bread",
         "cn": "面包",
-        "audio": "./assets/audio/words/bread.mp3"
+        "audio": "./assets/audio/words/bread.mp3",
+        "phonetic": "/bred/"
       },
       {
         "en": "cow",
         "cn": "奶牛",
-        "audio": "./assets/audio/words/cow.mp3"
+        "audio": "./assets/audio/words/cow.mp3",
+        "phonetic": "/kaʊ/"
       },
       {
         "en": "car",
         "cn": "汽车",
-        "audio": "./assets/audio/words/car.mp3"
+        "audio": "./assets/audio/words/car.mp3",
+        "phonetic": "/kɑː(r)/"
       },
       {
         "en": "card",
         "cn": "卡片",
-        "audio": "./assets/audio/words/card.mp3"
+        "audio": "./assets/audio/words/card.mp3",
+        "phonetic": "/kɑːd/"
       },
       {
         "en": "desk",
         "cn": "书桌",
-        "audio": "./assets/audio/words/desk.mp3"
+        "audio": "./assets/audio/words/desk.mp3",
+        "phonetic": "/desk/"
       },
       {
         "en": "dig",
         "cn": "挖",
-        "audio": "./assets/audio/words/dig.mp3"
+        "audio": "./assets/audio/words/dig.mp3",
+        "phonetic": "/dɪɡ/"
       }
     ],
     "introSentences": [
@@ -1008,7 +1022,8 @@ window.XIAOYUAN_COURSES = [
         "wordCn": "蛋",
         "audio": "./assets/audio/generated/a9f51566bd6705f7ea6a.mp3",
         "wordAudio": "./assets/audio/generated/34707c3f40dfa20c3902.mp3",
-        "nameAudioOnly": true
+        "nameAudioOnly": true,
+        "wordPhonetic": "/eɡ/"
       },
       {
         "letter": "F",
@@ -1019,7 +1034,8 @@ window.XIAOYUAN_COURSES = [
         "wordCn": "狐狸",
         "audio": "./assets/audio/generated/f67ab10ad4e4c53121b6.mp3",
         "wordAudio": "./assets/audio/generated/776cb326ab0cd5f0a974.mp3",
-        "nameAudioOnly": true
+        "nameAudioOnly": true,
+        "wordPhonetic": "/fɒks/"
       },
       {
         "letter": "G",
@@ -1030,7 +1046,8 @@ window.XIAOYUAN_COURSES = [
         "wordCn": "山羊",
         "audio": "./assets/audio/generated/333e0a1e27815d0ceee5.mp3",
         "wordAudio": "./assets/audio/generated/5480f08f35968440ebe8.mp3",
-        "nameAudioOnly": true
+        "nameAudioOnly": true,
+        "wordPhonetic": "/ɡəʊt/"
       },
       {
         "letter": "H",
@@ -1041,7 +1058,8 @@ window.XIAOYUAN_COURSES = [
         "wordCn": "帽子",
         "audio": "./assets/audio/generated/44bd7ae60f478fae1061.mp3",
         "wordAudio": "./assets/audio/generated/18e1dd392168f601d0e5.mp3",
-        "nameAudioOnly": true
+        "nameAudioOnly": true,
+        "wordPhonetic": "/hæt/"
       }
     ],
     "coreWords": [
@@ -1050,21 +1068,24 @@ window.XIAOYUAN_COURSES = [
         "en": "elephant",
         "cn": "大象",
         "audio": "./assets/audio/generated/cd08c4c4316df20d9c30.mp3",
-        "audioType": "synthesized"
+        "audioType": "synthesized",
+        "phonetic": "/ˈelɪfənt/"
       },
       {
         "id": "bird",
         "en": "bird",
         "cn": "鸟",
         "audio": "./assets/audio/generated/7a5179eecc0fe18760ba.mp3",
-        "audioType": "synthesized"
+        "audioType": "synthesized",
+        "phonetic": "/bɜːd/"
       },
       {
         "id": "duck",
         "en": "duck",
         "cn": "鸭子",
         "audio": "./assets/audio/words/duck.mp3",
-        "audioType": "synthesized"
+        "audioType": "synthesized",
+        "phonetic": "/dʌk/"
       }
     ],
     "phonicsWords": [
@@ -1073,49 +1094,56 @@ window.XIAOYUAN_COURSES = [
         "en": "bed",
         "cn": "床",
         "audio": "./assets/audio/generated/c5052532c2206140dfdc.mp3",
-        "audioType": "synthesized"
+        "audioType": "synthesized",
+        "phonetic": "/bed/"
       },
       {
         "id": "beg",
         "en": "beg",
         "cn": "恳求",
         "audio": "./assets/audio/generated/e80f71a8d731192771d8.mp3",
-        "audioType": "synthesized"
+        "audioType": "synthesized",
+        "phonetic": "/beɡ/"
       },
       {
         "id": "fed",
         "en": "fed",
         "cn": "喂过（feed 的过去式）",
         "audio": "./assets/audio/generated/20e796c128096d229ba8.mp3",
-        "audioType": "synthesized"
+        "audioType": "synthesized",
+        "phonetic": "/fed/"
       },
       {
         "id": "bad",
         "en": "bad",
         "cn": "坏的",
         "audio": "./assets/audio/words/bad.mp3",
-        "audioType": "synthesized"
+        "audioType": "synthesized",
+        "phonetic": "/bæd/"
       },
       {
         "id": "cab",
         "en": "cab",
         "cn": "出租车",
         "audio": "./assets/audio/words/cab.mp3",
-        "audioType": "synthesized"
+        "audioType": "synthesized",
+        "phonetic": "/kæb/"
       },
       {
         "id": "dab",
         "en": "dab",
         "cn": "轻拍",
         "audio": "./assets/audio/words/dab.mp3",
-        "audioType": "synthesized"
+        "audioType": "synthesized",
+        "phonetic": "/dæb/"
       },
       {
         "id": "dad",
         "en": "dad",
         "cn": "爸爸",
         "audio": "./assets/audio/words/dad.mp3",
-        "audioType": "synthesized"
+        "audioType": "synthesized",
+        "phonetic": "/dæd/"
       },
       {
         "id": "egg",
@@ -1124,7 +1152,8 @@ window.XIAOYUAN_COURSES = [
         "audio": "./assets/audio/generated/34707c3f40dfa20c3902.mp3",
         "audioType": "synthesized",
         "sourcePage": 4,
-        "image": "./assets/library/story-03/p004.webp"
+        "image": "./assets/library/story-03/p004.webp",
+        "phonetic": "/eɡ/"
       },
       {
         "id": "fan",
@@ -1133,7 +1162,8 @@ window.XIAOYUAN_COURSES = [
         "audio": "./assets/audio/generated/e29a7f31cac05abc97e1.mp3",
         "audioType": "synthesized",
         "sourcePage": 7,
-        "image": "./assets/library/story-03/p007.webp"
+        "image": "./assets/library/story-03/p007.webp",
+        "phonetic": "/fæn/"
       },
       {
         "id": "fox",
@@ -1142,7 +1172,8 @@ window.XIAOYUAN_COURSES = [
         "audio": "./assets/audio/generated/776cb326ab0cd5f0a974.mp3",
         "audioType": "synthesized",
         "sourcePage": 8,
-        "image": "./assets/library/story-03/p008.webp"
+        "image": "./assets/library/story-03/p008.webp",
+        "phonetic": "/fɒks/"
       },
       {
         "id": "elk",
@@ -1151,7 +1182,8 @@ window.XIAOYUAN_COURSES = [
         "audio": "./assets/audio/generated/2f60f61a34244180b562.mp3",
         "audioType": "synthesized",
         "sourcePage": 11,
-        "image": "./assets/library/story-03/p011.webp"
+        "image": "./assets/library/story-03/p011.webp",
+        "phonetic": "/elk/"
       },
       {
         "id": "foot",
@@ -1160,7 +1192,8 @@ window.XIAOYUAN_COURSES = [
         "audio": "./assets/audio/generated/22e4f6912a6980d6fd59.mp3",
         "audioType": "synthesized",
         "sourcePage": 12,
-        "image": "./assets/library/story-03/p012.webp"
+        "image": "./assets/library/story-03/p012.webp",
+        "phonetic": "/fʊt/"
       }
     ],
     "introSentences": [
@@ -1929,7 +1962,8 @@ window.XIAOYUAN_COURSES = [
         "wordCn": "在里面",
         "audio": "./assets/audio/generated/a83dd0ccbffe39d071cc.mp3",
         "wordAudio": "./assets/audio/generated/582967534d0f909d196b.mp3",
-        "nameAudioOnly": true
+        "nameAudioOnly": true,
+        "wordPhonetic": "/ɪn/"
       },
       {
         "letter": "J",
@@ -1940,7 +1974,8 @@ window.XIAOYUAN_COURSES = [
         "wordCn": "果汁",
         "audio": "./assets/audio/generated/6da43b944e494e885e69.mp3",
         "wordAudio": "./assets/audio/generated/a5ad895656074bb12930.mp3",
-        "nameAudioOnly": true
+        "nameAudioOnly": true,
+        "wordPhonetic": "/dʒuːs/"
       },
       {
         "letter": "K",
@@ -1951,7 +1986,8 @@ window.XIAOYUAN_COURSES = [
         "wordCn": "小猫",
         "audio": "./assets/audio/generated/86be9a55762d316a3026.mp3",
         "wordAudio": "./assets/audio/generated/58972659401cbee9ac0c.mp3",
-        "nameAudioOnly": true
+        "nameAudioOnly": true,
+        "wordPhonetic": "/ˈkɪtən/"
       }
     ],
     "coreWords": [
@@ -1960,35 +1996,40 @@ window.XIAOYUAN_COURSES = [
         "en": "jump",
         "cn": "跳",
         "audio": "./assets/audio/generated/6bdaf554e42029bd0dbe.mp3",
-        "audioType": "synthesized"
+        "audioType": "synthesized",
+        "phonetic": "/dʒʌmp/"
       },
       {
         "id": "fly",
         "en": "fly",
         "cn": "飞",
         "audio": "./assets/audio/generated/f4debdb7ab7dd958e95c.mp3",
-        "audioType": "synthesized"
+        "audioType": "synthesized",
+        "phonetic": "/flaɪ/"
       },
       {
         "id": "run",
         "en": "run",
         "cn": "跑",
         "audio": "./assets/audio/generated/acba25512100f80b56fc.mp3",
-        "audioType": "synthesized"
+        "audioType": "synthesized",
+        "phonetic": "/rʌn/"
       },
       {
         "id": "kick",
         "en": "kick",
         "cn": "踢",
         "audio": "./assets/audio/generated/0db10f2c2f332cd27cf1.mp3",
-        "audioType": "synthesized"
+        "audioType": "synthesized",
+        "phonetic": "/kɪk/"
       },
       {
         "id": "swim",
         "en": "swim",
         "cn": "游泳",
         "audio": "./assets/audio/generated/d493f8869139bac710b9.mp3",
-        "audioType": "synthesized"
+        "audioType": "synthesized",
+        "phonetic": "/swɪm/"
       }
     ],
     "phonicsWords": [
@@ -1997,49 +2038,56 @@ window.XIAOYUAN_COURSES = [
         "en": "kid",
         "cn": "孩子",
         "audio": "./assets/audio/generated/5c77d7fd8f51ed0c2a91.mp3",
-        "audioType": "synthesized"
+        "audioType": "synthesized",
+        "phonetic": "/kɪd/"
       },
       {
         "id": "dig",
         "en": "dig",
         "cn": "挖",
         "audio": "./assets/audio/words/dig.mp3",
-        "audioType": "synthesized"
+        "audioType": "synthesized",
+        "phonetic": "/dɪɡ/"
       },
       {
         "id": "big",
         "en": "big",
         "cn": "大的",
         "audio": "./assets/audio/generated/2a21fe6d592a19b7de89.mp3",
-        "audioType": "synthesized"
+        "audioType": "synthesized",
+        "phonetic": "/bɪɡ/"
       },
       {
         "id": "fib",
         "en": "fib",
         "cn": "小谎话",
         "audio": "./assets/audio/generated/97a43d3b29cae29594c8.mp3",
-        "audioType": "synthesized"
+        "audioType": "synthesized",
+        "phonetic": "/fɪb/"
       },
       {
         "id": "hid",
         "en": "hid",
         "cn": "藏了（hide 的过去式）",
         "audio": "./assets/audio/generated/87102ab9bf41d9bc78cc.mp3",
-        "audioType": "synthesized"
+        "audioType": "synthesized",
+        "phonetic": "/hɪd/"
       },
       {
         "id": "fig",
         "en": "fig",
         "cn": "无花果",
         "audio": "./assets/audio/generated/8c39c63488260c318aea.mp3",
-        "audioType": "synthesized"
+        "audioType": "synthesized",
+        "phonetic": "/fɪɡ/"
       },
       {
         "id": "jig",
         "en": "jig",
         "cn": "吉格舞",
         "audio": "./assets/audio/generated/41cb252f877799c7cf8e.mp3",
-        "audioType": "synthesized"
+        "audioType": "synthesized",
+        "phonetic": "/dʒɪɡ/"
       },
       {
         "id": "jenny",
@@ -2048,7 +2096,8 @@ window.XIAOYUAN_COURSES = [
         "audio": "./assets/audio/generated/57e4df689a1d76ed4cab.mp3",
         "audioType": "synthesized",
         "sourcePage": 3,
-        "image": "./assets/library/story-06/p003.webp"
+        "image": "./assets/library/story-06/p003.webp",
+        "phonetic": "/ˈdʒeni/"
       },
       {
         "id": "zip",
@@ -2057,7 +2106,8 @@ window.XIAOYUAN_COURSES = [
         "audio": "./assets/audio/generated/4a70fe9aa6436e02c2de.mp3",
         "audioType": "synthesized",
         "sourcePage": 4,
-        "image": "./assets/library/story-06/p004.webp"
+        "image": "./assets/library/story-06/p004.webp",
+        "phonetic": "/zɪp/"
       },
       {
         "id": "spin",
@@ -2066,7 +2116,8 @@ window.XIAOYUAN_COURSES = [
         "audio": "./assets/audio/generated/a5a2729ffa0eeacc1532.mp3",
         "audioType": "synthesized",
         "sourcePage": 5,
-        "image": "./assets/library/story-06/p005.webp"
+        "image": "./assets/library/story-06/p005.webp",
+        "phonetic": "/spɪn/"
       },
       {
         "id": "jog",
@@ -2075,7 +2126,8 @@ window.XIAOYUAN_COURSES = [
         "audio": "./assets/audio/generated/c30b983b5860e0481288.mp3",
         "audioType": "synthesized",
         "sourcePage": 7,
-        "image": "./assets/library/story-06/p007.webp"
+        "image": "./assets/library/story-06/p007.webp",
+        "phonetic": "/dʒɒɡ/"
       },
       {
         "id": "slip",
@@ -2084,7 +2136,8 @@ window.XIAOYUAN_COURSES = [
         "audio": "./assets/audio/generated/1c1480e67eee52c17293.mp3",
         "audioType": "synthesized",
         "sourcePage": 9,
-        "image": "./assets/library/story-06/p009.webp"
+        "image": "./assets/library/story-06/p009.webp",
+        "phonetic": "/slɪp/"
       },
       {
         "id": "sip",
@@ -2093,7 +2146,8 @@ window.XIAOYUAN_COURSES = [
         "audio": "./assets/audio/generated/6c126e81fa8dc29d6413.mp3",
         "audioType": "synthesized",
         "sourcePage": 15,
-        "image": "./assets/library/story-06/p015.webp"
+        "image": "./assets/library/story-06/p015.webp",
+        "phonetic": "/sɪp/"
       },
       {
         "id": "juice",
@@ -2102,7 +2156,8 @@ window.XIAOYUAN_COURSES = [
         "audio": "./assets/audio/generated/a5ad895656074bb12930.mp3",
         "audioType": "synthesized",
         "sourcePage": 16,
-        "image": "./assets/library/story-06/p016.webp"
+        "image": "./assets/library/story-06/p016.webp",
+        "phonetic": "/dʒuːs/"
       },
       {
         "id": "sit",
@@ -2111,7 +2166,8 @@ window.XIAOYUAN_COURSES = [
         "audio": "./assets/audio/generated/584178e5e3517ddcebc6.mp3",
         "audioType": "synthesized",
         "sourcePage": 18,
-        "image": "./assets/library/story-06/p018.webp"
+        "image": "./assets/library/story-06/p018.webp",
+        "phonetic": "/sɪt/"
       }
     ],
     "introSentences": [
@@ -3041,7 +3097,8 @@ window.XIAOYUAN_COURSES = [
         "wordCn": "看",
         "audio": "./assets/audio/generated/72dfcfb0c470ac255cde.mp3",
         "wordAudio": "./assets/audio/generated/3c01eba119e00d79c82b.mp3",
-        "nameAudioOnly": true
+        "nameAudioOnly": true,
+        "wordPhonetic": "/lʊk/"
       },
       {
         "letter": "M",
@@ -3052,7 +3109,8 @@ window.XIAOYUAN_COURSES = [
         "wordCn": "妈妈",
         "audio": "./assets/audio/generated/08f271887ce94707da82.mp3",
         "wordAudio": "./assets/audio/generated/f2d758f9e379babc91f1.mp3",
-        "nameAudioOnly": true
+        "nameAudioOnly": true,
+        "wordPhonetic": "/mʌm/"
       },
       {
         "letter": "N",
@@ -3063,7 +3121,8 @@ window.XIAOYUAN_COURSES = [
         "wordCn": "网",
         "audio": "./assets/audio/generated/8ce86a6ae65d3692e730.mp3",
         "wordAudio": "./assets/audio/generated/a08a0fcbdeafd3c1b3a4.mp3",
-        "nameAudioOnly": true
+        "nameAudioOnly": true,
+        "wordPhonetic": "/net/"
       }
     ],
     "coreWords": [
@@ -3072,21 +3131,24 @@ window.XIAOYUAN_COURSES = [
         "en": "sing",
         "cn": "唱歌",
         "audio": "./assets/audio/generated/6342d0648a74645722ea.mp3",
-        "audioType": "synthesized"
+        "audioType": "synthesized",
+        "phonetic": "/sɪŋ/"
       },
       {
         "id": "dance",
         "en": "dance",
         "cn": "跳舞",
         "audio": "./assets/audio/generated/2c371c2ada73a02e26e1.mp3",
-        "audioType": "synthesized"
+        "audioType": "synthesized",
+        "phonetic": "/dɑːns/"
       },
       {
         "id": "clap",
         "en": "clap",
         "cn": "拍手",
         "audio": "./assets/audio/generated/8cceaf5c89e63591aea2.mp3",
-        "audioType": "synthesized"
+        "audioType": "synthesized",
+        "phonetic": "/klæp/"
       }
     ],
     "phonicsWords": [
@@ -3095,42 +3157,48 @@ window.XIAOYUAN_COURSES = [
         "en": "can",
         "cn": "能够",
         "audio": "./assets/audio/generated/9f584196e7fe6de85d38.mp3",
-        "audioType": "synthesized"
+        "audioType": "synthesized",
+        "phonetic": "/kæn/"
       },
       {
         "id": "nan",
         "en": "nan",
         "cn": "奶奶",
         "audio": "./assets/audio/generated/9b2d5b4678781e53038e.mp3",
-        "audioType": "synthesized"
+        "audioType": "synthesized",
+        "phonetic": "/næn/"
       },
       {
         "id": "leg",
         "en": "leg",
         "cn": "腿",
         "audio": "./assets/audio/generated/c7c8fc91abb8ed76c29a.mp3",
-        "audioType": "synthesized"
+        "audioType": "synthesized",
+        "phonetic": "/leɡ/"
       },
       {
         "id": "led",
         "en": "led",
         "cn": "带领过（lead 的过去式）",
         "audio": "./assets/audio/generated/021f8ffac9f9a70fd346.mp3",
-        "audioType": "synthesized"
+        "audioType": "synthesized",
+        "phonetic": "/led/"
       },
       {
         "id": "him",
         "en": "him",
         "cn": "他（宾格）",
         "audio": "./assets/audio/generated/5a7cf4ac138054a82f60.mp3",
-        "audioType": "synthesized"
+        "audioType": "synthesized",
+        "phonetic": "/hɪm/"
       },
       {
         "id": "mid",
         "en": "mid",
         "cn": "中间的",
         "audio": "./assets/audio/generated/90ac16783fbc54c3689c.mp3",
-        "audioType": "synthesized"
+        "audioType": "synthesized",
+        "phonetic": "/mɪd/"
       },
       {
         "id": "ned",
@@ -3139,7 +3207,8 @@ window.XIAOYUAN_COURSES = [
         "audio": "./assets/audio/generated/7c95b1b284881b54153a.mp3",
         "audioType": "synthesized",
         "sourcePage": 2,
-        "image": "./assets/library/story-04/p002.webp"
+        "image": "./assets/library/story-04/p002.webp",
+        "phonetic": "/ned/"
       },
       {
         "id": "mum",
@@ -3148,7 +3217,8 @@ window.XIAOYUAN_COURSES = [
         "audio": "./assets/audio/generated/f2d758f9e379babc91f1.mp3",
         "audioType": "synthesized",
         "sourcePage": 3,
-        "image": "./assets/library/story-04/p003.webp"
+        "image": "./assets/library/story-04/p003.webp",
+        "phonetic": "/mʌm/"
       },
       {
         "id": "nest",
@@ -3157,7 +3227,8 @@ window.XIAOYUAN_COURSES = [
         "audio": "./assets/audio/generated/75ef2e329bdb50d26a4c.mp3",
         "audioType": "synthesized",
         "sourcePage": 7,
-        "image": "./assets/library/story-04/p007.webp"
+        "image": "./assets/library/story-04/p007.webp",
+        "phonetic": "/nest/"
       },
       {
         "id": "milk",
@@ -3166,7 +3237,8 @@ window.XIAOYUAN_COURSES = [
         "audio": "./assets/audio/generated/8825e76530f87ff5c737.mp3",
         "audioType": "synthesized",
         "sourcePage": 9,
-        "image": "./assets/library/story-04/p009.webp"
+        "image": "./assets/library/story-04/p009.webp",
+        "phonetic": "/mɪlk/"
       },
       {
         "id": "man",
@@ -3175,7 +3247,8 @@ window.XIAOYUAN_COURSES = [
         "audio": "./assets/audio/generated/48b676e2b107da679512.mp3",
         "audioType": "synthesized",
         "sourcePage": 11,
-        "image": "./assets/library/story-04/p011.webp"
+        "image": "./assets/library/story-04/p011.webp",
+        "phonetic": "/mæn/"
       },
       {
         "id": "mug",
@@ -3184,7 +3257,8 @@ window.XIAOYUAN_COURSES = [
         "audio": "./assets/audio/generated/a19ee2577879b76a5b98.mp3",
         "audioType": "synthesized",
         "sourcePage": 14,
-        "image": "./assets/library/story-04/p014.webp"
+        "image": "./assets/library/story-04/p014.webp",
+        "phonetic": "/mʌɡ/"
       },
       {
         "id": "pan",
@@ -3193,7 +3267,8 @@ window.XIAOYUAN_COURSES = [
         "audio": "./assets/audio/generated/00e37ffae0562ab6818d.mp3",
         "audioType": "synthesized",
         "sourcePage": 16,
-        "image": "./assets/library/story-04/p016.webp"
+        "image": "./assets/library/story-04/p016.webp",
+        "phonetic": "/pæn/"
       },
       {
         "id": "nap",
@@ -3202,7 +3277,8 @@ window.XIAOYUAN_COURSES = [
         "audio": "./assets/audio/generated/82ebadafdeec2df737e5.mp3",
         "audioType": "synthesized",
         "sourcePage": 18,
-        "image": "./assets/library/story-04/p018.webp"
+        "image": "./assets/library/story-04/p018.webp",
+        "phonetic": "/næp/"
       }
     ],
     "introSentences": [
@@ -3975,7 +4051,8 @@ window.XIAOYUAN_COURSES = [
         "wordCn": "橙子",
         "audio": "./assets/audio/generated/c4694f2e93d5c4e7d51f.mp3",
         "wordAudio": "./assets/audio/generated/1b4c9133da73a7113224.mp3",
-        "nameAudioOnly": true
+        "nameAudioOnly": true,
+        "wordPhonetic": "/ˈɒrɪndʒ/"
       },
       {
         "letter": "P",
@@ -3986,7 +4063,8 @@ window.XIAOYUAN_COURSES = [
         "wordCn": "猪",
         "audio": "./assets/audio/generated/5c62e091b8c0565f1baf.mp3",
         "wordAudio": "./assets/audio/generated/f0b8c9d84dd2b877e0b9.mp3",
-        "nameAudioOnly": true
+        "nameAudioOnly": true,
+        "wordPhonetic": "/pɪɡ/"
       },
       {
         "letter": "Q",
@@ -3997,7 +4075,8 @@ window.XIAOYUAN_COURSES = [
         "wordCn": "女王",
         "audio": "./assets/audio/generated/4ae81572f06e1b88fd5c.mp3",
         "wordAudio": "./assets/audio/generated/a9c3c1f7674502331a5a.mp3",
-        "nameAudioOnly": true
+        "nameAudioOnly": true,
+        "wordPhonetic": "/kwiːn/"
       }
     ],
     "coreWords": [
@@ -4006,21 +4085,24 @@ window.XIAOYUAN_COURSES = [
         "en": "dad",
         "cn": "爸爸",
         "audio": "./assets/audio/words/dad.mp3",
-        "audioType": "synthesized"
+        "audioType": "synthesized",
+        "phonetic": "/dæd/"
       },
       {
         "id": "mum",
         "en": "mum",
         "cn": "妈妈",
         "audio": "./assets/audio/generated/f2d758f9e379babc91f1.mp3",
-        "audioType": "synthesized"
+        "audioType": "synthesized",
+        "phonetic": "/mʌm/"
       },
       {
         "id": "sister",
         "en": "sister",
         "cn": "姐妹",
         "audio": "./assets/audio/generated/1980d3927f07fec9c8d7.mp3",
-        "audioType": "synthesized"
+        "audioType": "synthesized",
+        "phonetic": "/ˈsɪstə(r)/"
       }
     ],
     "phonicsWords": [
@@ -4029,42 +4111,48 @@ window.XIAOYUAN_COURSES = [
         "en": "pod",
         "cn": "豆荚",
         "audio": "./assets/audio/generated/425c89ed5bb78a7623fa.mp3",
-        "audioType": "synthesized"
+        "audioType": "synthesized",
+        "phonetic": "/pɒd/"
       },
       {
         "id": "mop",
         "en": "mop",
         "cn": "拖把",
         "audio": "./assets/audio/generated/40685fd53d8eb3b1e921.mp3",
-        "audioType": "synthesized"
+        "audioType": "synthesized",
+        "phonetic": "/mɒp/"
       },
       {
         "id": "fog",
         "en": "fog",
         "cn": "雾",
         "audio": "./assets/audio/generated/b04216546057e8659fec.mp3",
-        "audioType": "synthesized"
+        "audioType": "synthesized",
+        "phonetic": "/fɒɡ/"
       },
       {
         "id": "quid",
         "en": "quid",
         "cn": "一英镑（口语）",
         "audio": "./assets/audio/generated/2cc5249042fb4d72a9f9.mp3",
-        "audioType": "synthesized"
+        "audioType": "synthesized",
+        "phonetic": "/kwɪd/"
       },
       {
         "id": "pig",
         "en": "pig",
         "cn": "猪",
         "audio": "./assets/audio/generated/f0b8c9d84dd2b877e0b9.mp3",
-        "audioType": "synthesized"
+        "audioType": "synthesized",
+        "phonetic": "/pɪɡ/"
       },
       {
         "id": "pin",
         "en": "pin",
         "cn": "别针",
         "audio": "./assets/audio/generated/64f46a7526a186d23465.mp3",
-        "audioType": "synthesized"
+        "audioType": "synthesized",
+        "phonetic": "/pɪn/"
       },
       {
         "id": "ollie",
@@ -4073,7 +4161,8 @@ window.XIAOYUAN_COURSES = [
         "audio": "./assets/audio/generated/8ae01e3d4d5a82236892.mp3",
         "audioType": "synthesized",
         "sourcePage": 3,
-        "image": "./assets/library/story-05/p003.webp"
+        "image": "./assets/library/story-05/p003.webp",
+        "phonetic": "/ˈɒli/"
       },
       {
         "id": "puppy",
@@ -4082,7 +4171,8 @@ window.XIAOYUAN_COURSES = [
         "audio": "./assets/audio/generated/6588ef4db6a357d6d9ca.mp3",
         "audioType": "synthesized",
         "sourcePage": 5,
-        "image": "./assets/library/story-05/p005.webp"
+        "image": "./assets/library/story-05/p005.webp",
+        "phonetic": "/ˈpʌpi/"
       },
       {
         "id": "pat",
@@ -4091,7 +4181,8 @@ window.XIAOYUAN_COURSES = [
         "audio": "./assets/audio/generated/68d753f055b1a15b3949.mp3",
         "audioType": "synthesized",
         "sourcePage": 6,
-        "image": "./assets/library/story-05/p006.webp"
+        "image": "./assets/library/story-05/p006.webp",
+        "phonetic": "/pæt/"
       },
       {
         "id": "shop",
@@ -4100,7 +4191,8 @@ window.XIAOYUAN_COURSES = [
         "audio": "./assets/audio/generated/8d9001d32c6a703d9592.mp3",
         "audioType": "synthesized",
         "sourcePage": 7,
-        "image": "./assets/library/story-05/p007.webp"
+        "image": "./assets/library/story-05/p007.webp",
+        "phonetic": "/ʃɒp/"
       },
       {
         "id": "park",
@@ -4109,7 +4201,8 @@ window.XIAOYUAN_COURSES = [
         "audio": "./assets/audio/generated/4d3971de62245c94cd3d.mp3",
         "audioType": "synthesized",
         "sourcePage": 9,
-        "image": "./assets/library/story-05/p009.webp"
+        "image": "./assets/library/story-05/p009.webp",
+        "phonetic": "/pɑːk/"
       },
       {
         "id": "penny",
@@ -4118,7 +4211,8 @@ window.XIAOYUAN_COURSES = [
         "audio": "./assets/audio/generated/529c3146271d02cb3aca.mp3",
         "audioType": "synthesized",
         "sourcePage": 14,
-        "image": "./assets/library/story-05/p014.webp"
+        "image": "./assets/library/story-05/p014.webp",
+        "phonetic": "/ˈpeni/"
       },
       {
         "id": "dog",
@@ -4127,7 +4221,8 @@ window.XIAOYUAN_COURSES = [
         "audio": "./assets/audio/words/dog.mp3",
         "audioType": "synthesized",
         "sourcePage": 15,
-        "image": "./assets/library/story-05/p015.webp"
+        "image": "./assets/library/story-05/p015.webp",
+        "phonetic": "/dɒɡ/"
       }
     ],
     "introSentences": [],
@@ -4877,7 +4972,8 @@ window.XIAOYUAN_COURSES = [
         "wordCn": "玫瑰",
         "audio": "./assets/audio/generated/8c2574892063f995fdf7.mp3",
         "wordAudio": "./assets/audio/generated/618d663af0f1ec88a5a1.mp3",
-        "nameAudioOnly": true
+        "nameAudioOnly": true,
+        "wordPhonetic": "/rəʊz/"
       },
       {
         "letter": "S",
@@ -4888,7 +4984,8 @@ window.XIAOYUAN_COURSES = [
         "wordCn": "太阳",
         "audio": "./assets/audio/generated/8de0b3c47f112c59745f.mp3",
         "wordAudio": "./assets/audio/generated/27756f050e14a1cb1c1e.mp3",
-        "nameAudioOnly": true
+        "nameAudioOnly": true,
+        "wordPhonetic": "/sʌn/"
       },
       {
         "letter": "T",
@@ -4899,7 +4996,8 @@ window.XIAOYUAN_COURSES = [
         "wordCn": "罐子",
         "audio": "./assets/audio/generated/e632b7095b0bf32c260f.mp3",
         "wordAudio": "./assets/audio/generated/ab547757da37eb600011.mp3",
-        "nameAudioOnly": true
+        "nameAudioOnly": true,
+        "wordPhonetic": "/tɪn/"
       }
     ],
     "coreWords": [
@@ -4908,14 +5006,16 @@ window.XIAOYUAN_COURSES = [
         "en": "grandpa",
         "cn": "爷爷；外公",
         "audio": "./assets/audio/generated/1eb4d6a000efefe9aadb.mp3",
-        "audioType": "synthesized"
+        "audioType": "synthesized",
+        "phonetic": "/ˈɡrænpɑː/"
       },
       {
         "id": "grandma",
         "en": "grandma",
         "cn": "奶奶；外婆",
         "audio": "./assets/audio/generated/ba8d3e6a2d8b5ed67ba2.mp3",
-        "audioType": "synthesized"
+        "audioType": "synthesized",
+        "phonetic": "/ˈɡrænmɑː/"
       }
     ],
     "phonicsWords": [
@@ -4924,49 +5024,56 @@ window.XIAOYUAN_COURSES = [
         "en": "rib",
         "cn": "肋骨",
         "audio": "./assets/audio/generated/b39e647572080f09c40b.mp3",
-        "audioType": "synthesized"
+        "audioType": "synthesized",
+        "phonetic": "/rɪb/"
       },
       {
         "id": "red",
         "en": "red",
         "cn": "红色的",
         "audio": "./assets/audio/generated/b1f51a511f1da0cd348b.mp3",
-        "audioType": "synthesized"
+        "audioType": "synthesized",
+        "phonetic": "/red/"
       },
       {
         "id": "sad",
         "en": "sad",
         "cn": "难过的",
         "audio": "./assets/audio/generated/45c9a6614fccd4f9592d.mp3",
-        "audioType": "synthesized"
+        "audioType": "synthesized",
+        "phonetic": "/sæd/"
       },
       {
         "id": "sob",
         "en": "sob",
         "cn": "啜泣",
         "audio": "./assets/audio/generated/454bedc703c397ac8232.mp3",
-        "audioType": "synthesized"
+        "audioType": "synthesized",
+        "phonetic": "/sɒb/"
       },
       {
         "id": "top",
         "en": "top",
         "cn": "顶部",
         "audio": "./assets/audio/generated/28720365c5e7476a011e.mp3",
-        "audioType": "synthesized"
+        "audioType": "synthesized",
+        "phonetic": "/tɒp/"
       },
       {
         "id": "ten",
         "en": "ten",
         "cn": "十",
         "audio": "./assets/audio/generated/e4432baa90819aaef51d.mp3",
-        "audioType": "synthesized"
+        "audioType": "synthesized",
+        "phonetic": "/ten/"
       },
       {
         "id": "rot",
         "en": "rot",
         "cn": "腐烂",
         "audio": "./assets/audio/generated/7ec879c8c860699e2314.mp3",
-        "audioType": "synthesized"
+        "audioType": "synthesized",
+        "phonetic": "/rɒt/"
       },
       {
         "id": "tess",
@@ -4975,7 +5082,8 @@ window.XIAOYUAN_COURSES = [
         "audio": "./assets/audio/generated/9aeaed03951337102f5e.mp3",
         "audioType": "synthesized",
         "sourcePage": 3,
-        "image": "./assets/library/story-10/p003.webp"
+        "image": "./assets/library/story-10/p003.webp",
+        "phonetic": "/tes/"
       },
       {
         "id": "swan",
@@ -4984,7 +5092,8 @@ window.XIAOYUAN_COURSES = [
         "audio": "./assets/audio/generated/6856daebb0115b3b8c74.mp3",
         "audioType": "synthesized",
         "sourcePage": 5,
-        "image": "./assets/library/story-10/p005.webp"
+        "image": "./assets/library/story-10/p005.webp",
+        "phonetic": "/swɒn/"
       },
       {
         "id": "sun",
@@ -4993,7 +5102,8 @@ window.XIAOYUAN_COURSES = [
         "audio": "./assets/audio/generated/27756f050e14a1cb1c1e.mp3",
         "audioType": "synthesized",
         "sourcePage": 6,
-        "image": "./assets/library/story-10/p006.webp"
+        "image": "./assets/library/story-10/p006.webp",
+        "phonetic": "/sʌn/"
       },
       {
         "id": "sit",
@@ -5002,7 +5112,8 @@ window.XIAOYUAN_COURSES = [
         "audio": "./assets/audio/generated/584178e5e3517ddcebc6.mp3",
         "audioType": "synthesized",
         "sourcePage": 7,
-        "image": "./assets/library/story-10/p007.webp"
+        "image": "./assets/library/story-10/p007.webp",
+        "phonetic": "/sɪt/"
       },
       {
         "id": "six",
@@ -5011,7 +5122,8 @@ window.XIAOYUAN_COURSES = [
         "audio": "./assets/audio/generated/44778d82365e4af681c4.mp3",
         "audioType": "synthesized",
         "sourcePage": 9,
-        "image": "./assets/library/story-10/p009.webp"
+        "image": "./assets/library/story-10/p009.webp",
+        "phonetic": "/sɪks/"
       },
       {
         "id": "tub",
@@ -5020,7 +5132,8 @@ window.XIAOYUAN_COURSES = [
         "audio": "./assets/audio/generated/14cf0fbca484cf6cae8e.mp3",
         "audioType": "synthesized",
         "sourcePage": 11,
-        "image": "./assets/library/story-10/p011.webp"
+        "image": "./assets/library/story-10/p011.webp",
+        "phonetic": "/tʌb/"
       },
       {
         "id": "tent",
@@ -5029,7 +5142,8 @@ window.XIAOYUAN_COURSES = [
         "audio": "./assets/audio/generated/2a9810cb71316c9a03e5.mp3",
         "audioType": "synthesized",
         "sourcePage": 13,
-        "image": "./assets/library/story-10/p013.webp"
+        "image": "./assets/library/story-10/p013.webp",
+        "phonetic": "/tent/"
       },
       {
         "id": "foot",
@@ -5038,7 +5152,8 @@ window.XIAOYUAN_COURSES = [
         "audio": "./assets/audio/generated/22e4f6912a6980d6fd59.mp3",
         "audioType": "synthesized",
         "sourcePage": 15,
-        "image": "./assets/library/story-10/p015.webp"
+        "image": "./assets/library/story-10/p015.webp",
+        "phonetic": "/fʊt/"
       },
       {
         "id": "tin",
@@ -5047,7 +5162,8 @@ window.XIAOYUAN_COURSES = [
         "audio": "./assets/audio/generated/ab547757da37eb600011.mp3",
         "audioType": "synthesized",
         "sourcePage": 16,
-        "image": "./assets/library/story-10/p016.webp"
+        "image": "./assets/library/story-10/p016.webp",
+        "phonetic": "/tɪn/"
       },
       {
         "id": "tug",
@@ -5056,7 +5172,8 @@ window.XIAOYUAN_COURSES = [
         "audio": "./assets/audio/generated/e6bbc6867045359448c8.mp3",
         "audioType": "synthesized",
         "sourcePage": 18,
-        "image": "./assets/library/story-10/p018.webp"
+        "image": "./assets/library/story-10/p018.webp",
+        "phonetic": "/tʌɡ/"
       }
     ],
     "introSentences": [
@@ -6123,7 +6240,8 @@ window.XIAOYUAN_COURSES = [
         "wordCn": "叔叔；舅舅",
         "audio": "./assets/audio/generated/a25513c7e0f6eaa80a33.mp3",
         "wordAudio": "./assets/audio/generated/3107ea0301a27894a212.mp3",
-        "nameAudioOnly": true
+        "nameAudioOnly": true,
+        "wordPhonetic": "/ˈʌŋkəl/"
       },
       {
         "letter": "V",
@@ -6134,7 +6252,8 @@ window.XIAOYUAN_COURSES = [
         "wordCn": "厢式货车",
         "audio": "./assets/audio/generated/de5a6f78116eca62d7fc.mp3",
         "wordAudio": "./assets/audio/generated/970b1897af0abab6127d.mp3",
-        "nameAudioOnly": true
+        "nameAudioOnly": true,
+        "wordPhonetic": "/væn/"
       },
       {
         "letter": "W",
@@ -6145,7 +6264,8 @@ window.XIAOYUAN_COURSES = [
         "wordCn": "木头；树林",
         "audio": "./assets/audio/generated/fcb5f40df9be6bae66c1.mp3",
         "wordAudio": "./assets/audio/generated/99f7855eb789dfecf9ea.mp3",
-        "nameAudioOnly": true
+        "nameAudioOnly": true,
+        "wordPhonetic": "/wʊd/"
       }
     ],
     "coreWords": [
@@ -6154,28 +6274,32 @@ window.XIAOYUAN_COURSES = [
         "en": "bag",
         "cn": "书包",
         "audio": "./assets/audio/words/bag.mp3",
-        "audioType": "synthesized"
+        "audioType": "synthesized",
+        "phonetic": "/bæɡ/"
       },
       {
         "id": "book",
         "en": "book",
         "cn": "书",
         "audio": "./assets/audio/generated/92719fe0cf8cd51592af.mp3",
-        "audioType": "synthesized"
+        "audioType": "synthesized",
+        "phonetic": "/bʊk/"
       },
       {
         "id": "pen",
         "en": "pen",
         "cn": "钢笔",
         "audio": "./assets/audio/generated/e21a6b0cb193057e06ac.mp3",
-        "audioType": "synthesized"
+        "audioType": "synthesized",
+        "phonetic": "/pen/"
       },
       {
         "id": "ruler",
         "en": "ruler",
         "cn": "尺子",
         "audio": "./assets/audio/generated/5972814068a183e232d6.mp3",
-        "audioType": "synthesized"
+        "audioType": "synthesized",
+        "phonetic": "/ˈruːlə(r)/"
       }
     ],
     "phonicsWords": [
@@ -6184,63 +6308,72 @@ window.XIAOYUAN_COURSES = [
         "en": "can",
         "cn": "能够",
         "audio": "./assets/audio/generated/9f584196e7fe6de85d38.mp3",
-        "audioType": "synthesized"
+        "audioType": "synthesized",
+        "phonetic": "/kæn/"
       },
       {
         "id": "van",
         "en": "van",
         "cn": "厢式货车",
         "audio": "./assets/audio/generated/970b1897af0abab6127d.mp3",
-        "audioType": "synthesized"
+        "audioType": "synthesized",
+        "phonetic": "/væn/"
       },
       {
         "id": "but",
         "en": "but",
         "cn": "但是",
         "audio": "./assets/audio/generated/cdc29937887188ad3702.mp3",
-        "audioType": "synthesized"
+        "audioType": "synthesized",
+        "phonetic": "/bʌt/"
       },
       {
         "id": "win",
         "en": "win",
         "cn": "赢",
         "audio": "./assets/audio/generated/823a3180dad3c9c3c4de.mp3",
-        "audioType": "synthesized"
+        "audioType": "synthesized",
+        "phonetic": "/wɪn/"
       },
       {
         "id": "wig",
         "en": "wig",
         "cn": "假发",
         "audio": "./assets/audio/generated/2249476332138d1ed3ea.mp3",
-        "audioType": "synthesized"
+        "audioType": "synthesized",
+        "phonetic": "/wɪɡ/"
       },
       {
         "id": "cup",
         "en": "cup",
         "cn": "杯子",
         "audio": "./assets/audio/generated/c6171781d65f3ccce113.mp3",
-        "audioType": "synthesized"
+        "audioType": "synthesized",
+        "phonetic": "/kʌp/"
       },
       {
         "id": "vet",
         "en": "vet",
         "cn": "兽医",
         "audio": "./assets/audio/generated/5f9276129b845b990535.mp3",
-        "audioType": "synthesized"
+        "audioType": "synthesized",
+        "phonetic": "/vet/"
       },
       {
         "id": "sob",
         "en": "sob",
         "cn": "啜泣",
         "audio": "./assets/audio/generated/454bedc703c397ac8232.mp3",
-        "audioType": "synthesized"
+        "audioType": "synthesized",
+        "phonetic": "/sɒb/"
       },
       {
         "id": "top",
         "en": "top",
         "cn": "顶部",
         "audio": "./assets/audio/generated/28720365c5e7476a011e.mp3",
-        "audioType": "synthesized"
+        "audioType": "synthesized",
+        "phonetic": "/tɒp/"
       },
       {
         "id": "uncle",
@@ -6249,7 +6382,8 @@ window.XIAOYUAN_COURSES = [
         "audio": "./assets/audio/generated/3107ea0301a27894a212.mp3",
         "audioType": "synthesized",
         "sourcePage": 3,
-        "image": "./assets/library/story-11/p003.webp"
+        "image": "./assets/library/story-11/p003.webp",
+        "phonetic": "/ˈʌŋkəl/"
       },
       {
         "id": "vic",
@@ -6258,7 +6392,8 @@ window.XIAOYUAN_COURSES = [
         "audio": "./assets/audio/generated/d8f9af9f384c3cfef147.mp3",
         "audioType": "synthesized",
         "sourcePage": 4,
-        "image": "./assets/library/story-11/p004.webp"
+        "image": "./assets/library/story-11/p004.webp",
+        "phonetic": "/vɪk/"
       },
       {
         "id": "wood",
@@ -6267,7 +6402,8 @@ window.XIAOYUAN_COURSES = [
         "audio": "./assets/audio/generated/99f7855eb789dfecf9ea.mp3",
         "audioType": "synthesized",
         "sourcePage": 5,
-        "image": "./assets/library/story-11/p005.webp"
+        "image": "./assets/library/story-11/p005.webp",
+        "phonetic": "/wʊd/"
       },
       {
         "id": "wagon",
@@ -6276,7 +6412,8 @@ window.XIAOYUAN_COURSES = [
         "audio": "./assets/audio/generated/baf6a0b70ab07cf16c76.mp3",
         "audioType": "synthesized",
         "sourcePage": 7,
-        "image": "./assets/library/story-11/p007.webp"
+        "image": "./assets/library/story-11/p007.webp",
+        "phonetic": "/ˈwæɡən/"
       },
       {
         "id": "up",
@@ -6285,7 +6422,8 @@ window.XIAOYUAN_COURSES = [
         "audio": "./assets/audio/generated/75a288c0d6898c5f7b05.mp3",
         "audioType": "synthesized",
         "sourcePage": 11,
-        "image": "./assets/library/story-11/p011.webp"
+        "image": "./assets/library/story-11/p011.webp",
+        "phonetic": "/ʌp/"
       },
       {
         "id": "work",
@@ -6294,7 +6432,8 @@ window.XIAOYUAN_COURSES = [
         "audio": "./assets/audio/generated/00e13ed7af55b27622f1.mp3",
         "audioType": "synthesized",
         "sourcePage": 13,
-        "image": "./assets/library/story-11/p013.webp"
+        "image": "./assets/library/story-11/p013.webp",
+        "phonetic": "/wɜːk/"
       }
     ],
     "introSentences": [],
@@ -7060,7 +7199,8 @@ window.XIAOYUAN_COURSES = [
         "wordCn": "公牛",
         "audio": "./assets/audio/generated/4b68ab3847feda7d6c62.mp3",
         "wordAudio": "./assets/audio/generated/1dd14ffc3c3045741a5e.mp3",
-        "nameAudioOnly": true
+        "nameAudioOnly": true,
+        "wordPhonetic": "/ɒks/"
       },
       {
         "letter": "Y",
@@ -7071,7 +7211,8 @@ window.XIAOYUAN_COURSES = [
         "wordCn": "牦牛",
         "audio": "./assets/audio/generated/18f5384d58bcb1bba0bc.mp3",
         "wordAudio": "./assets/audio/generated/e378e72a75855c08d49b.mp3",
-        "nameAudioOnly": true
+        "nameAudioOnly": true,
+        "wordPhonetic": "/jæk/"
       },
       {
         "letter": "Z",
@@ -7082,7 +7223,8 @@ window.XIAOYUAN_COURSES = [
         "wordCn": "动物园",
         "audio": "./assets/audio/generated/bbeebd879e1dff691854.mp3",
         "wordAudio": "./assets/audio/generated/24fe93c9e17cb80452e5.mp3",
-        "nameAudioOnly": true
+        "nameAudioOnly": true,
+        "wordPhonetic": "/zuː/"
       }
     ],
     "coreWords": [
@@ -7091,14 +7233,16 @@ window.XIAOYUAN_COURSES = [
         "en": "pencil",
         "cn": "铅笔",
         "audio": "./assets/audio/generated/13809668fb436386706f.mp3",
-        "audioType": "synthesized"
+        "audioType": "synthesized",
+        "phonetic": "/ˈpensəl/"
       },
       {
         "id": "pencil-case",
         "en": "pencil case",
         "cn": "文具盒",
         "audio": "./assets/audio/generated/3b74bc54b6c221270c0d.mp3",
-        "audioType": "synthesized"
+        "audioType": "synthesized",
+        "phonetic": "/ˈpensəl keɪs/"
       }
     ],
     "phonicsWords": [
@@ -7107,70 +7251,80 @@ window.XIAOYUAN_COURSES = [
         "en": "box",
         "cn": "盒子",
         "audio": "./assets/audio/generated/26f8567f2569182294c3.mp3",
-        "audioType": "synthesized"
+        "audioType": "synthesized",
+        "phonetic": "/bɒks/"
       },
       {
         "id": "fox",
         "en": "fox",
         "cn": "狐狸",
         "audio": "./assets/audio/generated/776cb326ab0cd5f0a974.mp3",
-        "audioType": "synthesized"
+        "audioType": "synthesized",
+        "phonetic": "/fɒks/"
       },
       {
         "id": "fix",
         "en": "fix",
         "cn": "修理",
         "audio": "./assets/audio/generated/1c6e6c4c02e55178e858.mp3",
-        "audioType": "synthesized"
+        "audioType": "synthesized",
+        "phonetic": "/fɪks/"
       },
       {
         "id": "yum",
         "en": "yum",
         "cn": "真好吃",
         "audio": "./assets/audio/generated/809c2fb94fff223e9647.mp3",
-        "audioType": "synthesized"
+        "audioType": "synthesized",
+        "phonetic": "/jʌm/"
       },
       {
         "id": "yes",
         "en": "yes",
         "cn": "是的",
         "audio": "./assets/audio/generated/8a798890fe93817163b1.mp3",
-        "audioType": "synthesized"
+        "audioType": "synthesized",
+        "phonetic": "/jes/"
       },
       {
         "id": "yet",
         "en": "yet",
         "cn": "还；尚未",
         "audio": "./assets/audio/generated/cfd96dd92f7e0025b146.mp3",
-        "audioType": "synthesized"
+        "audioType": "synthesized",
+        "phonetic": "/jet/"
       },
       {
         "id": "yak",
         "en": "yak",
         "cn": "牦牛",
         "audio": "./assets/audio/generated/e378e72a75855c08d49b.mp3",
-        "audioType": "synthesized"
+        "audioType": "synthesized",
+        "phonetic": "/jæk/"
       },
       {
         "id": "zip",
         "en": "zip",
         "cn": "拉链",
         "audio": "./assets/audio/generated/4a70fe9aa6436e02c2de.mp3",
-        "audioType": "synthesized"
+        "audioType": "synthesized",
+        "phonetic": "/zɪp/"
       },
       {
         "id": "zig",
         "en": "zig",
         "cn": "之字形的一转",
         "audio": "./assets/audio/generated/77ebfe9993f116e089f2.mp3",
-        "audioType": "synthesized"
+        "audioType": "synthesized",
+        "phonetic": "/zɪɡ/"
       },
       {
         "id": "zog",
         "en": "zog",
         "cn": "拼读练习音节（无常用词义）",
         "audio": "./assets/audio/generated/185dd474b587a95a6b68.mp3",
-        "audioType": "synthesized"
+        "audioType": "synthesized",
+        "phonetic": "/zɒɡ/"
       },
       {
         "id": "taxi",
@@ -7179,7 +7333,8 @@ window.XIAOYUAN_COURSES = [
         "audio": "./assets/audio/generated/12796d3d5f4e132385f8.mp3",
         "audioType": "synthesized",
         "sourcePage": 4,
-        "image": "./assets/library/story-12/p004.webp"
+        "image": "./assets/library/story-12/p004.webp",
+        "phonetic": "/ˈtæksi/"
       },
       {
         "id": "ox",
@@ -7188,7 +7343,8 @@ window.XIAOYUAN_COURSES = [
         "audio": "./assets/audio/generated/1dd14ffc3c3045741a5e.mp3",
         "audioType": "synthesized",
         "sourcePage": 6,
-        "image": "./assets/library/story-12/p006.webp"
+        "image": "./assets/library/story-12/p006.webp",
+        "phonetic": "/ɒks/"
       },
       {
         "id": "zoo",
@@ -7197,7 +7353,8 @@ window.XIAOYUAN_COURSES = [
         "audio": "./assets/audio/generated/24fe93c9e17cb80452e5.mp3",
         "audioType": "synthesized",
         "sourcePage": 7,
-        "image": "./assets/library/story-12/p007.webp"
+        "image": "./assets/library/story-12/p007.webp",
+        "phonetic": "/zuː/"
       },
       {
         "id": "zebra",
@@ -7206,7 +7363,8 @@ window.XIAOYUAN_COURSES = [
         "audio": "./assets/audio/generated/676cb75018edccf10fce.mp3",
         "audioType": "synthesized",
         "sourcePage": 11,
-        "image": "./assets/library/story-12/p011.webp"
+        "image": "./assets/library/story-12/p011.webp",
+        "phonetic": "/ˈzebrə/"
       }
     ],
     "introSentences": [
@@ -8260,7 +8418,8 @@ window.XIAOYUAN_READINGS = [
         "audio": "./assets/audio/generated/5eb67f9f8409b9c3f739.mp3",
         "audioType": "synthesized",
         "sourcePage": 6,
-        "image": "./assets/library/story-01/p006.webp"
+        "image": "./assets/library/story-01/p006.webp",
+        "phonetic": "/braʊn/"
       },
       {
         "en": "bear",
@@ -8277,7 +8436,8 @@ window.XIAOYUAN_READINGS = [
         "audio": "./assets/audio/generated/3c482346f375027677fa.mp3",
         "audioType": "synthesized",
         "sourcePage": 13,
-        "image": "./assets/library/story-01/p013.webp"
+        "image": "./assets/library/story-01/p013.webp",
+        "phonetic": "/bæk/"
       },
       {
         "id": "bag",
@@ -8286,7 +8446,8 @@ window.XIAOYUAN_READINGS = [
         "audio": "./assets/audio/words/bag.mp3",
         "audioType": "synthesized",
         "image": "./assets/library/story-01/p016.webp",
-        "sourcePage": 16
+        "sourcePage": 16,
+        "phonetic": "/bæɡ/"
       }
     ],
     "phonicsWords": [],
@@ -8662,7 +8823,8 @@ window.XIAOYUAN_READINGS = [
         "audio": "./assets/audio/generated/35c67224142f86b3b30c.mp3",
         "audioType": "synthesized",
         "sourcePage": 3,
-        "image": "./assets/library/story-02/p003.webp"
+        "image": "./assets/library/story-02/p003.webp",
+        "phonetic": "/ted/"
       },
       {
         "id": "cat",
@@ -8671,7 +8833,8 @@ window.XIAOYUAN_READINGS = [
         "audio": "./assets/audio/words/cat.mp3",
         "audioType": "synthesized",
         "sourcePage": 4,
-        "image": "./assets/library/story-02/p004.webp"
+        "image": "./assets/library/story-02/p004.webp",
+        "phonetic": "/kæt/"
       },
       {
         "id": "dot",
@@ -8680,7 +8843,8 @@ window.XIAOYUAN_READINGS = [
         "audio": "./assets/audio/generated/599079bc012661eb0be6.mp3",
         "audioType": "synthesized",
         "sourcePage": 5,
-        "image": "./assets/library/story-02/p005.webp"
+        "image": "./assets/library/story-02/p005.webp",
+        "phonetic": "/dɒt/"
       },
       {
         "id": "car",
@@ -8689,7 +8853,8 @@ window.XIAOYUAN_READINGS = [
         "audio": "./assets/audio/words/car.mp3",
         "audioType": "synthesized",
         "sourcePage": 7,
-        "image": "./assets/library/story-02/p007.webp"
+        "image": "./assets/library/story-02/p007.webp",
+        "phonetic": "/kɑː(r)/"
       },
       {
         "id": "mud",
@@ -8698,7 +8863,8 @@ window.XIAOYUAN_READINGS = [
         "audio": "./assets/audio/generated/af07ff91ab7ce2a7d1f9.mp3",
         "audioType": "synthesized",
         "sourcePage": 9,
-        "image": "./assets/library/story-02/p009.webp"
+        "image": "./assets/library/story-02/p009.webp",
+        "phonetic": "/mʌd/"
       },
       {
         "id": "crayon",
@@ -8707,7 +8873,8 @@ window.XIAOYUAN_READINGS = [
         "audio": "./assets/audio/generated/d8b1858e24ae617677d5.mp3",
         "audioType": "synthesized",
         "sourcePage": 12,
-        "image": "./assets/library/story-02/p012.webp"
+        "image": "./assets/library/story-02/p012.webp",
+        "phonetic": "/ˈkreɪən/"
       },
       {
         "id": "desk",
@@ -8716,7 +8883,8 @@ window.XIAOYUAN_READINGS = [
         "audio": "./assets/audio/words/desk.mp3",
         "audioType": "synthesized",
         "sourcePage": 14,
-        "image": "./assets/library/story-02/p014.webp"
+        "image": "./assets/library/story-02/p014.webp",
+        "phonetic": "/desk/"
       },
       {
         "id": "cut",
@@ -8725,7 +8893,8 @@ window.XIAOYUAN_READINGS = [
         "audio": "./assets/audio/generated/378bfce5cda2599a6cda.mp3",
         "audioType": "synthesized",
         "sourcePage": 16,
-        "image": "./assets/library/story-02/p016.webp"
+        "image": "./assets/library/story-02/p016.webp",
+        "phonetic": "/kʌt/"
       }
     ],
     "phonicsWords": [],
@@ -9105,7 +9274,8 @@ window.XIAOYUAN_READINGS = [
         "audio": "./assets/audio/generated/cd08c4c4316df20d9c30.mp3",
         "audioType": "synthesized",
         "image": "./assets/library/story-03/p003.webp",
-        "sourcePage": 3
+        "sourcePage": 3,
+        "phonetic": "/ˈelɪfənt/"
       },
       {
         "id": "egg",
@@ -9114,7 +9284,8 @@ window.XIAOYUAN_READINGS = [
         "audio": "./assets/audio/generated/34707c3f40dfa20c3902.mp3",
         "audioType": "synthesized",
         "sourcePage": 4,
-        "image": "./assets/library/story-03/p004.webp"
+        "image": "./assets/library/story-03/p004.webp",
+        "phonetic": "/eɡ/"
       },
       {
         "id": "fan",
@@ -9123,7 +9294,8 @@ window.XIAOYUAN_READINGS = [
         "audio": "./assets/audio/generated/e29a7f31cac05abc97e1.mp3",
         "audioType": "synthesized",
         "sourcePage": 7,
-        "image": "./assets/library/story-03/p007.webp"
+        "image": "./assets/library/story-03/p007.webp",
+        "phonetic": "/fæn/"
       },
       {
         "id": "fox",
@@ -9132,7 +9304,8 @@ window.XIAOYUAN_READINGS = [
         "audio": "./assets/audio/generated/776cb326ab0cd5f0a974.mp3",
         "audioType": "synthesized",
         "image": "./assets/library/story-03/p008.webp",
-        "sourcePage": 8
+        "sourcePage": 8,
+        "phonetic": "/fɒks/"
       },
       {
         "id": "elk",
@@ -9141,7 +9314,8 @@ window.XIAOYUAN_READINGS = [
         "audio": "./assets/audio/generated/2f60f61a34244180b562.mp3",
         "audioType": "synthesized",
         "sourcePage": 11,
-        "image": "./assets/library/story-03/p011.webp"
+        "image": "./assets/library/story-03/p011.webp",
+        "phonetic": "/elk/"
       },
       {
         "id": "foot",
@@ -9150,7 +9324,8 @@ window.XIAOYUAN_READINGS = [
         "audio": "./assets/audio/generated/22e4f6912a6980d6fd59.mp3",
         "audioType": "synthesized",
         "sourcePage": 12,
-        "image": "./assets/library/story-03/p012.webp"
+        "image": "./assets/library/story-03/p012.webp",
+        "phonetic": "/fʊt/"
       }
     ],
     "phonicsWords": [],
@@ -9498,7 +9673,8 @@ window.XIAOYUAN_READINGS = [
         "audio": "./assets/audio/generated/7c95b1b284881b54153a.mp3",
         "audioType": "synthesized",
         "sourcePage": 2,
-        "image": "./assets/library/story-04/p002.webp"
+        "image": "./assets/library/story-04/p002.webp",
+        "phonetic": "/ned/"
       },
       {
         "id": "mum",
@@ -9507,7 +9683,8 @@ window.XIAOYUAN_READINGS = [
         "audio": "./assets/audio/generated/f2d758f9e379babc91f1.mp3",
         "audioType": "synthesized",
         "image": "./assets/library/story-04/p003.webp",
-        "sourcePage": 3
+        "sourcePage": 3,
+        "phonetic": "/mʌm/"
       },
       {
         "id": "nan",
@@ -9516,7 +9693,8 @@ window.XIAOYUAN_READINGS = [
         "audio": "./assets/audio/generated/9b2d5b4678781e53038e.mp3",
         "audioType": "synthesized",
         "image": "./assets/library/story-04/p004.webp",
-        "sourcePage": 4
+        "sourcePage": 4,
+        "phonetic": "/næn/"
       },
       {
         "id": "nest",
@@ -9525,7 +9703,8 @@ window.XIAOYUAN_READINGS = [
         "audio": "./assets/audio/generated/75ef2e329bdb50d26a4c.mp3",
         "audioType": "synthesized",
         "sourcePage": 7,
-        "image": "./assets/library/story-04/p007.webp"
+        "image": "./assets/library/story-04/p007.webp",
+        "phonetic": "/nest/"
       },
       {
         "id": "milk",
@@ -9534,7 +9713,8 @@ window.XIAOYUAN_READINGS = [
         "audio": "./assets/audio/generated/8825e76530f87ff5c737.mp3",
         "audioType": "synthesized",
         "sourcePage": 9,
-        "image": "./assets/library/story-04/p009.webp"
+        "image": "./assets/library/story-04/p009.webp",
+        "phonetic": "/mɪlk/"
       },
       {
         "id": "man",
@@ -9543,7 +9723,8 @@ window.XIAOYUAN_READINGS = [
         "audio": "./assets/audio/generated/48b676e2b107da679512.mp3",
         "audioType": "synthesized",
         "sourcePage": 11,
-        "image": "./assets/library/story-04/p011.webp"
+        "image": "./assets/library/story-04/p011.webp",
+        "phonetic": "/mæn/"
       },
       {
         "id": "mug",
@@ -9552,7 +9733,8 @@ window.XIAOYUAN_READINGS = [
         "audio": "./assets/audio/generated/a19ee2577879b76a5b98.mp3",
         "audioType": "synthesized",
         "sourcePage": 14,
-        "image": "./assets/library/story-04/p014.webp"
+        "image": "./assets/library/story-04/p014.webp",
+        "phonetic": "/mʌɡ/"
       },
       {
         "id": "pan",
@@ -9561,7 +9743,8 @@ window.XIAOYUAN_READINGS = [
         "audio": "./assets/audio/generated/00e37ffae0562ab6818d.mp3",
         "audioType": "synthesized",
         "sourcePage": 16,
-        "image": "./assets/library/story-04/p016.webp"
+        "image": "./assets/library/story-04/p016.webp",
+        "phonetic": "/pæn/"
       },
       {
         "id": "nap",
@@ -9570,7 +9753,8 @@ window.XIAOYUAN_READINGS = [
         "audio": "./assets/audio/generated/82ebadafdeec2df737e5.mp3",
         "audioType": "synthesized",
         "sourcePage": 18,
-        "image": "./assets/library/story-04/p018.webp"
+        "image": "./assets/library/story-04/p018.webp",
+        "phonetic": "/næp/"
       }
     ],
     "phonicsWords": [],
@@ -9954,7 +10138,8 @@ window.XIAOYUAN_READINGS = [
         "audio": "./assets/audio/generated/8ae01e3d4d5a82236892.mp3",
         "audioType": "synthesized",
         "sourcePage": 3,
-        "image": "./assets/library/story-05/p003.webp"
+        "image": "./assets/library/story-05/p003.webp",
+        "phonetic": "/ˈɒli/"
       },
       {
         "id": "puppy",
@@ -9963,7 +10148,8 @@ window.XIAOYUAN_READINGS = [
         "audio": "./assets/audio/generated/6588ef4db6a357d6d9ca.mp3",
         "audioType": "synthesized",
         "sourcePage": 5,
-        "image": "./assets/library/story-05/p005.webp"
+        "image": "./assets/library/story-05/p005.webp",
+        "phonetic": "/ˈpʌpi/"
       },
       {
         "id": "pat",
@@ -9972,7 +10158,8 @@ window.XIAOYUAN_READINGS = [
         "audio": "./assets/audio/generated/68d753f055b1a15b3949.mp3",
         "audioType": "synthesized",
         "sourcePage": 6,
-        "image": "./assets/library/story-05/p006.webp"
+        "image": "./assets/library/story-05/p006.webp",
+        "phonetic": "/pæt/"
       },
       {
         "id": "shop",
@@ -9981,7 +10168,8 @@ window.XIAOYUAN_READINGS = [
         "audio": "./assets/audio/generated/8d9001d32c6a703d9592.mp3",
         "audioType": "synthesized",
         "sourcePage": 7,
-        "image": "./assets/library/story-05/p007.webp"
+        "image": "./assets/library/story-05/p007.webp",
+        "phonetic": "/ʃɒp/"
       },
       {
         "id": "park",
@@ -9990,7 +10178,8 @@ window.XIAOYUAN_READINGS = [
         "audio": "./assets/audio/generated/4d3971de62245c94cd3d.mp3",
         "audioType": "synthesized",
         "sourcePage": 9,
-        "image": "./assets/library/story-05/p009.webp"
+        "image": "./assets/library/story-05/p009.webp",
+        "phonetic": "/pɑːk/"
       },
       {
         "id": "penny",
@@ -9999,7 +10188,8 @@ window.XIAOYUAN_READINGS = [
         "audio": "./assets/audio/generated/529c3146271d02cb3aca.mp3",
         "audioType": "synthesized",
         "sourcePage": 14,
-        "image": "./assets/library/story-05/p014.webp"
+        "image": "./assets/library/story-05/p014.webp",
+        "phonetic": "/ˈpeni/"
       },
       {
         "id": "dog",
@@ -10008,7 +10198,8 @@ window.XIAOYUAN_READINGS = [
         "audio": "./assets/audio/words/dog.mp3",
         "audioType": "synthesized",
         "sourcePage": 15,
-        "image": "./assets/library/story-05/p015.webp"
+        "image": "./assets/library/story-05/p015.webp",
+        "phonetic": "/dɒɡ/"
       }
     ],
     "phonicsWords": [],
@@ -10432,7 +10623,8 @@ window.XIAOYUAN_READINGS = [
         "audio": "./assets/audio/generated/57e4df689a1d76ed4cab.mp3",
         "audioType": "synthesized",
         "sourcePage": 3,
-        "image": "./assets/library/story-06/p003.webp"
+        "image": "./assets/library/story-06/p003.webp",
+        "phonetic": "/ˈdʒeni/"
       },
       {
         "id": "zip",
@@ -10441,7 +10633,8 @@ window.XIAOYUAN_READINGS = [
         "audio": "./assets/audio/generated/4a70fe9aa6436e02c2de.mp3",
         "audioType": "synthesized",
         "image": "./assets/library/story-06/p004.webp",
-        "sourcePage": 4
+        "sourcePage": 4,
+        "phonetic": "/zɪp/"
       },
       {
         "id": "spin",
@@ -10450,7 +10643,8 @@ window.XIAOYUAN_READINGS = [
         "audio": "./assets/audio/generated/a5a2729ffa0eeacc1532.mp3",
         "audioType": "synthesized",
         "sourcePage": 5,
-        "image": "./assets/library/story-06/p005.webp"
+        "image": "./assets/library/story-06/p005.webp",
+        "phonetic": "/spɪn/"
       },
       {
         "id": "jog",
@@ -10459,7 +10653,8 @@ window.XIAOYUAN_READINGS = [
         "audio": "./assets/audio/generated/c30b983b5860e0481288.mp3",
         "audioType": "synthesized",
         "sourcePage": 7,
-        "image": "./assets/library/story-06/p007.webp"
+        "image": "./assets/library/story-06/p007.webp",
+        "phonetic": "/dʒɒɡ/"
       },
       {
         "id": "slip",
@@ -10468,7 +10663,8 @@ window.XIAOYUAN_READINGS = [
         "audio": "./assets/audio/generated/1c1480e67eee52c17293.mp3",
         "audioType": "synthesized",
         "sourcePage": 9,
-        "image": "./assets/library/story-06/p009.webp"
+        "image": "./assets/library/story-06/p009.webp",
+        "phonetic": "/slɪp/"
       },
       {
         "id": "jump",
@@ -10477,7 +10673,8 @@ window.XIAOYUAN_READINGS = [
         "audio": "./assets/audio/generated/6bdaf554e42029bd0dbe.mp3",
         "audioType": "synthesized",
         "image": "./assets/library/story-06/p011.webp",
-        "sourcePage": 11
+        "sourcePage": 11,
+        "phonetic": "/dʒʌmp/"
       },
       {
         "id": "sip",
@@ -10486,7 +10683,8 @@ window.XIAOYUAN_READINGS = [
         "audio": "./assets/audio/generated/6c126e81fa8dc29d6413.mp3",
         "audioType": "synthesized",
         "sourcePage": 15,
-        "image": "./assets/library/story-06/p015.webp"
+        "image": "./assets/library/story-06/p015.webp",
+        "phonetic": "/sɪp/"
       },
       {
         "id": "juice",
@@ -10495,7 +10693,8 @@ window.XIAOYUAN_READINGS = [
         "audio": "./assets/audio/generated/a5ad895656074bb12930.mp3",
         "audioType": "synthesized",
         "sourcePage": 16,
-        "image": "./assets/library/story-06/p016.webp"
+        "image": "./assets/library/story-06/p016.webp",
+        "phonetic": "/dʒuːs/"
       },
       {
         "id": "sit",
@@ -10504,7 +10703,8 @@ window.XIAOYUAN_READINGS = [
         "audio": "./assets/audio/generated/584178e5e3517ddcebc6.mp3",
         "audioType": "synthesized",
         "sourcePage": 18,
-        "image": "./assets/library/story-06/p018.webp"
+        "image": "./assets/library/story-06/p018.webp",
+        "phonetic": "/sɪt/"
       }
     ],
     "phonicsWords": [],
@@ -11064,7 +11264,8 @@ window.XIAOYUAN_READINGS = [
         "audio": "./assets/audio/generated/0ffb02665035bfe509b1.mp3",
         "audioType": "synthesized",
         "sourcePage": 3,
-        "image": "./assets/library/story-07/p003.webp"
+        "image": "./assets/library/story-07/p003.webp",
+        "phonetic": "/ˈləʊlə/"
       },
       {
         "id": "letter",
@@ -11073,7 +11274,8 @@ window.XIAOYUAN_READINGS = [
         "audio": "./assets/audio/generated/f80105efab6d863fd8fc.mp3",
         "audioType": "synthesized",
         "sourcePage": 4,
-        "image": "./assets/library/story-07/p004.webp"
+        "image": "./assets/library/story-07/p004.webp",
+        "phonetic": "/ˈletə(r)/"
       },
       {
         "id": "king",
@@ -11082,7 +11284,8 @@ window.XIAOYUAN_READINGS = [
         "audio": "./assets/audio/generated/e81dfe69841ad2f7b579.mp3",
         "audioType": "synthesized",
         "sourcePage": 5,
-        "image": "./assets/library/story-07/p005.webp"
+        "image": "./assets/library/story-07/p005.webp",
+        "phonetic": "/kɪŋ/"
       },
       {
         "id": "kim",
@@ -11091,7 +11294,8 @@ window.XIAOYUAN_READINGS = [
         "audio": "./assets/audio/generated/d25949ef9e762fe7cfb9.mp3",
         "audioType": "synthesized",
         "sourcePage": 7,
-        "image": "./assets/library/story-07/p007.webp"
+        "image": "./assets/library/story-07/p007.webp",
+        "phonetic": "/kɪm/"
       },
       {
         "id": "kind",
@@ -11100,7 +11304,8 @@ window.XIAOYUAN_READINGS = [
         "audio": "./assets/audio/generated/0b27c158feb36ab18a10.mp3",
         "audioType": "synthesized",
         "sourcePage": 9,
-        "image": "./assets/library/story-07/p009.webp"
+        "image": "./assets/library/story-07/p009.webp",
+        "phonetic": "/kaɪnd/"
       },
       {
         "id": "lady",
@@ -11109,7 +11314,8 @@ window.XIAOYUAN_READINGS = [
         "audio": "./assets/audio/generated/49547872a664dd8e6328.mp3",
         "audioType": "synthesized",
         "sourcePage": 12,
-        "image": "./assets/library/story-07/p012.webp"
+        "image": "./assets/library/story-07/p012.webp",
+        "phonetic": "/ˈleɪdi/"
       }
     ],
     "phonicsWords": [],
@@ -11473,7 +11679,8 @@ window.XIAOYUAN_READINGS = [
         "audio": "./assets/audio/generated/fd6045b6fc1949fcc41c.mp3",
         "audioType": "synthesized",
         "sourcePage": 3,
-        "image": "./assets/library/story-08/p003.webp"
+        "image": "./assets/library/story-08/p003.webp",
+        "phonetic": "/ˈhɒli/"
       },
       {
         "id": "good",
@@ -11482,7 +11689,8 @@ window.XIAOYUAN_READINGS = [
         "audio": "./assets/audio/generated/770e607624d689265ca6.mp3",
         "audioType": "synthesized",
         "sourcePage": 4,
-        "image": "./assets/library/story-08/p004.webp"
+        "image": "./assets/library/story-08/p004.webp",
+        "phonetic": "/ɡʊd/"
       },
       {
         "id": "dog",
@@ -11491,7 +11699,8 @@ window.XIAOYUAN_READINGS = [
         "audio": "./assets/audio/words/dog.mp3",
         "audioType": "synthesized",
         "sourcePage": 5,
-        "image": "./assets/library/story-08/p005.webp"
+        "image": "./assets/library/story-08/p005.webp",
+        "phonetic": "/dɒɡ/"
       },
       {
         "id": "help",
@@ -11500,7 +11709,8 @@ window.XIAOYUAN_READINGS = [
         "audio": "./assets/audio/generated/106a5842fc5fce6f6631.mp3",
         "audioType": "synthesized",
         "sourcePage": 6,
-        "image": "./assets/library/story-08/p006.webp"
+        "image": "./assets/library/story-08/p006.webp",
+        "phonetic": "/help/"
       },
       {
         "id": "get",
@@ -11509,7 +11719,8 @@ window.XIAOYUAN_READINGS = [
         "audio": "./assets/audio/generated/2998b3232d29e8dc5a78.mp3",
         "audioType": "synthesized",
         "sourcePage": 9,
-        "image": "./assets/library/story-08/p009.webp"
+        "image": "./assets/library/story-08/p009.webp",
+        "phonetic": "/ɡet/"
       },
       {
         "id": "hay",
@@ -11518,7 +11729,8 @@ window.XIAOYUAN_READINGS = [
         "audio": "./assets/audio/generated/4e30ea25cda1c18cfc42.mp3",
         "audioType": "synthesized",
         "sourcePage": 10,
-        "image": "./assets/library/story-08/p010.webp"
+        "image": "./assets/library/story-08/p010.webp",
+        "phonetic": "/heɪ/"
       },
       {
         "id": "hen",
@@ -11527,7 +11739,8 @@ window.XIAOYUAN_READINGS = [
         "audio": "./assets/audio/generated/d44a08de3981889dae0f.mp3",
         "audioType": "synthesized",
         "sourcePage": 12,
-        "image": "./assets/library/story-08/p012.webp"
+        "image": "./assets/library/story-08/p012.webp",
+        "phonetic": "/hen/"
       },
       {
         "id": "goat",
@@ -11536,7 +11749,8 @@ window.XIAOYUAN_READINGS = [
         "audio": "./assets/audio/generated/5480f08f35968440ebe8.mp3",
         "audioType": "synthesized",
         "sourcePage": 15,
-        "image": "./assets/library/story-08/p015.webp"
+        "image": "./assets/library/story-08/p015.webp",
+        "phonetic": "/ɡəʊt/"
       },
       {
         "id": "hat",
@@ -11545,7 +11759,8 @@ window.XIAOYUAN_READINGS = [
         "audio": "./assets/audio/generated/18e1dd392168f601d0e5.mp3",
         "audioType": "synthesized",
         "sourcePage": 17,
-        "image": "./assets/library/story-08/p017.webp"
+        "image": "./assets/library/story-08/p017.webp",
+        "phonetic": "/hæt/"
       },
       {
         "id": "girl",
@@ -11554,7 +11769,8 @@ window.XIAOYUAN_READINGS = [
         "audio": "./assets/audio/generated/431ba1c6936744f65928.mp3",
         "audioType": "synthesized",
         "sourcePage": 19,
-        "image": "./assets/library/story-08/p019.webp"
+        "image": "./assets/library/story-08/p019.webp",
+        "phonetic": "/ɡɜːl/"
       }
     ],
     "phonicsWords": [],
@@ -11966,7 +12182,8 @@ window.XIAOYUAN_READINGS = [
         "audio": "./assets/audio/generated/008f0747f4e27c8462ba.mp3",
         "audioType": "synthesized",
         "sourcePage": 4,
-        "image": "./assets/library/story-09/p004.webp"
+        "image": "./assets/library/story-09/p004.webp",
+        "phonetic": "/ˈkwaɪət/"
       },
       {
         "id": "queen",
@@ -11975,7 +12192,8 @@ window.XIAOYUAN_READINGS = [
         "audio": "./assets/audio/generated/a9c3c1f7674502331a5a.mp3",
         "audioType": "synthesized",
         "sourcePage": 6,
-        "image": "./assets/library/story-09/p006.webp"
+        "image": "./assets/library/story-09/p006.webp",
+        "phonetic": "/kwiːn/"
       },
       {
         "id": "rest",
@@ -11984,7 +12202,8 @@ window.XIAOYUAN_READINGS = [
         "audio": "./assets/audio/generated/2e09d5210db8417757b0.mp3",
         "audioType": "synthesized",
         "sourcePage": 7,
-        "image": "./assets/library/story-09/p007.webp"
+        "image": "./assets/library/story-09/p007.webp",
+        "phonetic": "/rest/"
       },
       {
         "id": "quilt",
@@ -11993,7 +12212,8 @@ window.XIAOYUAN_READINGS = [
         "audio": "./assets/audio/generated/b8b2eacffb5d4d4065e7.mp3",
         "audioType": "synthesized",
         "sourcePage": 9,
-        "image": "./assets/library/story-09/p009.webp"
+        "image": "./assets/library/story-09/p009.webp",
+        "phonetic": "/kwɪlt/"
       },
       {
         "id": "rose",
@@ -12002,7 +12222,8 @@ window.XIAOYUAN_READINGS = [
         "audio": "./assets/audio/generated/618d663af0f1ec88a5a1.mp3",
         "audioType": "synthesized",
         "sourcePage": 11,
-        "image": "./assets/library/story-09/p011.webp"
+        "image": "./assets/library/story-09/p011.webp",
+        "phonetic": "/rəʊz/"
       }
     ],
     "phonicsWords": [],
@@ -12434,7 +12655,8 @@ window.XIAOYUAN_READINGS = [
         "audio": "./assets/audio/generated/9aeaed03951337102f5e.mp3",
         "audioType": "synthesized",
         "sourcePage": 3,
-        "image": "./assets/library/story-10/p003.webp"
+        "image": "./assets/library/story-10/p003.webp",
+        "phonetic": "/tes/"
       },
       {
         "id": "swan",
@@ -12443,7 +12665,8 @@ window.XIAOYUAN_READINGS = [
         "audio": "./assets/audio/generated/6856daebb0115b3b8c74.mp3",
         "audioType": "synthesized",
         "sourcePage": 5,
-        "image": "./assets/library/story-10/p005.webp"
+        "image": "./assets/library/story-10/p005.webp",
+        "phonetic": "/swɒn/"
       },
       {
         "id": "sun",
@@ -12452,7 +12675,8 @@ window.XIAOYUAN_READINGS = [
         "audio": "./assets/audio/generated/27756f050e14a1cb1c1e.mp3",
         "audioType": "synthesized",
         "sourcePage": 6,
-        "image": "./assets/library/story-10/p006.webp"
+        "image": "./assets/library/story-10/p006.webp",
+        "phonetic": "/sʌn/"
       },
       {
         "id": "sit",
@@ -12461,7 +12685,8 @@ window.XIAOYUAN_READINGS = [
         "audio": "./assets/audio/generated/584178e5e3517ddcebc6.mp3",
         "audioType": "synthesized",
         "sourcePage": 7,
-        "image": "./assets/library/story-10/p007.webp"
+        "image": "./assets/library/story-10/p007.webp",
+        "phonetic": "/sɪt/"
       },
       {
         "id": "six",
@@ -12470,7 +12695,8 @@ window.XIAOYUAN_READINGS = [
         "audio": "./assets/audio/generated/44778d82365e4af681c4.mp3",
         "audioType": "synthesized",
         "sourcePage": 9,
-        "image": "./assets/library/story-10/p009.webp"
+        "image": "./assets/library/story-10/p009.webp",
+        "phonetic": "/sɪks/"
       },
       {
         "id": "tub",
@@ -12479,7 +12705,8 @@ window.XIAOYUAN_READINGS = [
         "audio": "./assets/audio/generated/14cf0fbca484cf6cae8e.mp3",
         "audioType": "synthesized",
         "sourcePage": 11,
-        "image": "./assets/library/story-10/p011.webp"
+        "image": "./assets/library/story-10/p011.webp",
+        "phonetic": "/tʌb/"
       },
       {
         "id": "tent",
@@ -12488,7 +12715,8 @@ window.XIAOYUAN_READINGS = [
         "audio": "./assets/audio/generated/2a9810cb71316c9a03e5.mp3",
         "audioType": "synthesized",
         "sourcePage": 13,
-        "image": "./assets/library/story-10/p013.webp"
+        "image": "./assets/library/story-10/p013.webp",
+        "phonetic": "/tent/"
       },
       {
         "id": "foot",
@@ -12497,7 +12725,8 @@ window.XIAOYUAN_READINGS = [
         "audio": "./assets/audio/generated/22e4f6912a6980d6fd59.mp3",
         "audioType": "synthesized",
         "sourcePage": 15,
-        "image": "./assets/library/story-10/p015.webp"
+        "image": "./assets/library/story-10/p015.webp",
+        "phonetic": "/fʊt/"
       },
       {
         "id": "tin",
@@ -12506,7 +12735,8 @@ window.XIAOYUAN_READINGS = [
         "audio": "./assets/audio/generated/ab547757da37eb600011.mp3",
         "audioType": "synthesized",
         "sourcePage": 16,
-        "image": "./assets/library/story-10/p016.webp"
+        "image": "./assets/library/story-10/p016.webp",
+        "phonetic": "/tɪn/"
       },
       {
         "id": "tug",
@@ -12515,7 +12745,8 @@ window.XIAOYUAN_READINGS = [
         "audio": "./assets/audio/generated/e6bbc6867045359448c8.mp3",
         "audioType": "synthesized",
         "sourcePage": 18,
-        "image": "./assets/library/story-10/p018.webp"
+        "image": "./assets/library/story-10/p018.webp",
+        "phonetic": "/tʌɡ/"
       }
     ],
     "phonicsWords": [],
@@ -13175,7 +13406,8 @@ window.XIAOYUAN_READINGS = [
         "audio": "./assets/audio/generated/3107ea0301a27894a212.mp3",
         "audioType": "synthesized",
         "sourcePage": 3,
-        "image": "./assets/library/story-11/p003.webp"
+        "image": "./assets/library/story-11/p003.webp",
+        "phonetic": "/ˈʌŋkəl/"
       },
       {
         "id": "vic",
@@ -13184,7 +13416,8 @@ window.XIAOYUAN_READINGS = [
         "audio": "./assets/audio/generated/d8f9af9f384c3cfef147.mp3",
         "audioType": "synthesized",
         "sourcePage": 4,
-        "image": "./assets/library/story-11/p004.webp"
+        "image": "./assets/library/story-11/p004.webp",
+        "phonetic": "/vɪk/"
       },
       {
         "id": "wood",
@@ -13193,7 +13426,8 @@ window.XIAOYUAN_READINGS = [
         "audio": "./assets/audio/generated/99f7855eb789dfecf9ea.mp3",
         "audioType": "synthesized",
         "sourcePage": 5,
-        "image": "./assets/library/story-11/p005.webp"
+        "image": "./assets/library/story-11/p005.webp",
+        "phonetic": "/wʊd/"
       },
       {
         "id": "wagon",
@@ -13202,7 +13436,8 @@ window.XIAOYUAN_READINGS = [
         "audio": "./assets/audio/generated/baf6a0b70ab07cf16c76.mp3",
         "audioType": "synthesized",
         "sourcePage": 7,
-        "image": "./assets/library/story-11/p007.webp"
+        "image": "./assets/library/story-11/p007.webp",
+        "phonetic": "/ˈwæɡən/"
       },
       {
         "id": "van",
@@ -13211,7 +13446,8 @@ window.XIAOYUAN_READINGS = [
         "audio": "./assets/audio/generated/970b1897af0abab6127d.mp3",
         "audioType": "synthesized",
         "image": "./assets/library/story-11/p009.webp",
-        "sourcePage": 9
+        "sourcePage": 9,
+        "phonetic": "/væn/"
       },
       {
         "id": "up",
@@ -13220,7 +13456,8 @@ window.XIAOYUAN_READINGS = [
         "audio": "./assets/audio/generated/75a288c0d6898c5f7b05.mp3",
         "audioType": "synthesized",
         "sourcePage": 11,
-        "image": "./assets/library/story-11/p011.webp"
+        "image": "./assets/library/story-11/p011.webp",
+        "phonetic": "/ʌp/"
       },
       {
         "id": "work",
@@ -13229,7 +13466,8 @@ window.XIAOYUAN_READINGS = [
         "audio": "./assets/audio/generated/00e13ed7af55b27622f1.mp3",
         "audioType": "synthesized",
         "sourcePage": 13,
-        "image": "./assets/library/story-11/p013.webp"
+        "image": "./assets/library/story-11/p013.webp",
+        "phonetic": "/wɜːk/"
       }
     ],
     "phonicsWords": [],
@@ -13677,7 +13915,8 @@ window.XIAOYUAN_READINGS = [
         "audio": "./assets/audio/generated/776cb326ab0cd5f0a974.mp3",
         "audioType": "synthesized",
         "image": "./assets/library/story-12/p003.webp",
-        "sourcePage": 3
+        "sourcePage": 3,
+        "phonetic": "/fɒks/"
       },
       {
         "id": "taxi",
@@ -13686,7 +13925,8 @@ window.XIAOYUAN_READINGS = [
         "audio": "./assets/audio/generated/12796d3d5f4e132385f8.mp3",
         "audioType": "synthesized",
         "sourcePage": 4,
-        "image": "./assets/library/story-12/p004.webp"
+        "image": "./assets/library/story-12/p004.webp",
+        "phonetic": "/ˈtæksi/"
       },
       {
         "id": "ox",
@@ -13695,7 +13935,8 @@ window.XIAOYUAN_READINGS = [
         "audio": "./assets/audio/generated/1dd14ffc3c3045741a5e.mp3",
         "audioType": "synthesized",
         "sourcePage": 6,
-        "image": "./assets/library/story-12/p006.webp"
+        "image": "./assets/library/story-12/p006.webp",
+        "phonetic": "/ɒks/"
       },
       {
         "id": "zoo",
@@ -13704,7 +13945,8 @@ window.XIAOYUAN_READINGS = [
         "audio": "./assets/audio/generated/24fe93c9e17cb80452e5.mp3",
         "audioType": "synthesized",
         "sourcePage": 7,
-        "image": "./assets/library/story-12/p007.webp"
+        "image": "./assets/library/story-12/p007.webp",
+        "phonetic": "/zuː/"
       },
       {
         "id": "yak",
@@ -13713,7 +13955,8 @@ window.XIAOYUAN_READINGS = [
         "audio": "./assets/audio/generated/e378e72a75855c08d49b.mp3",
         "audioType": "synthesized",
         "image": "./assets/library/story-12/p009.webp",
-        "sourcePage": 9
+        "sourcePage": 9,
+        "phonetic": "/jæk/"
       },
       {
         "id": "zebra",
@@ -13722,7 +13965,8 @@ window.XIAOYUAN_READINGS = [
         "audio": "./assets/audio/generated/676cb75018edccf10fce.mp3",
         "audioType": "synthesized",
         "sourcePage": 11,
-        "image": "./assets/library/story-12/p011.webp"
+        "image": "./assets/library/story-12/p011.webp",
+        "phonetic": "/ˈzebrə/"
       }
     ],
     "phonicsWords": [],

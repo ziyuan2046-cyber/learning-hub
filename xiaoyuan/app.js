@@ -26,6 +26,9 @@ const formatSentence = (value) => escapeHtml(value)
   .replace(/&lt;\/u&gt;/g, "</u>");
 const slug = (value) => String(value || "item").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "item";
 const pad = (value) => String(value).padStart(2, "0");
+const soundIcon = '<svg class="study-sound-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5zm4 4a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/></svg>';
+const listenAllIcon = '<svg class="study-sound-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 6h12M3 11h12M3 16h8m3-2 7 4-7 4z"/></svg>';
+const enlargeWord = (mode,index) => `<button class="study-quiet-button word-expand-button" type="button" data-word-focus="${mode}" data-word-index="${index}" aria-label="放大单词卡" title="放大单词卡"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M13 5h6v6M19 5l-7 7M11 19H5v-6m0 6 7-7"/></svg></button>`;
 
 let COURSE = READINGS[0] || COURSES.find((item) => item.available) || COURSES[0] || null;
 let catalogTrack = "reading";
@@ -246,17 +249,17 @@ function renderLettersStep() {
         <h4 class="focus-en focus-letter-glyph">${escapeHtml(item.letter || "")}<small>${escapeHtml(item.lower || String(item.letter || "").toLowerCase())}</small></h4>
         <p class="focus-phonetic">字母名 ${escapeHtml(item.name || "")} · 字母音 ${escapeHtml(item.sound || "")}</p>
         <p class="focus-cn">字母名读作 ${escapeHtml(item.name || "")}，在单词中常发 ${escapeHtml(item.sound || "")} 的音。</p>
-        <div class="focus-example"><span>例词</span><strong>${escapeHtml(item.word || "")}</strong><b>${escapeHtml(item.wordCn || "")}</b></div>
+        <div class="focus-example"><span>例词</span><strong lang="en">${escapeHtml(item.word || "")}</strong><span class="word-ipa">${escapeHtml(item.wordPhonetic || "")}</span><b>${escapeHtml(item.wordCn || "")}</b></div>
         <div class="focus-audio-actions">
-          <button class="play-button focus-play" type="button" data-audio="${escapeHtml(item.audio || "")}" data-key="${letterKey}" data-title="${escapeHtml(`${item.letter} · ${item.nameAudioOnly ? "字母名（合成）" : "字母名与字母音"}`)}" data-eyebrow="LETTER SOUND" aria-label="播放 ${escapeHtml(item.letter)} 的字母名与字母音">
-            <span class="play-icon" aria-hidden="true"></span>${item.nameAudioOnly ? "听字母名（合成朗读）" : "播放重点发音"}
+          <button class="play-button focus-play study-icon-button" type="button" data-audio="${escapeHtml(item.audio || "")}" data-key="${letterKey}" data-title="${escapeHtml(`${item.letter} · ${item.nameAudioOnly ? "字母名（合成）" : "字母名与字母音"}`)}" data-eyebrow="LETTER SOUND" aria-label="播放 ${escapeHtml(item.letter)} 的字母名与字母音">
+            ${soundIcon}
           </button>
-          ${item.wordAudio ? `<button class="play-button focus-secondary" type="button" data-audio="${escapeHtml(item.wordAudio)}" data-key="${wordKey}" data-title="${escapeHtml(`${item.word} · ${item.wordCn || ""}`)}" data-eyebrow="EXAMPLE WORD" aria-label="播放例词 ${escapeHtml(item.word)}"><span class="play-icon" aria-hidden="true"></span>听例词</button>` : ""}
+          ${item.wordAudio ? `<button class="play-button focus-secondary study-icon-button" type="button" data-audio="${escapeHtml(item.wordAudio)}" data-key="${wordKey}" data-title="${escapeHtml(`${item.word} · ${item.wordCn || ""}`)}" data-eyebrow="EXAMPLE WORD" aria-label="播放例词 ${escapeHtml(item.word)}">${soundIcon}</button>` : ""}
         </div>
         ${Array.isArray(item.extras) && item.extras.length ? `
           <div class="focus-extras">
             <p>还可以听</p>
-            ${item.extras.map((extra) => `<button class="extra-word" type="button" data-audio="${escapeHtml(extra.audio || "")}" data-key="letter-${slug(item.letter)}-extra-${slug(extra.word)}" data-title="${escapeHtml(`${extra.word} · ${extra.cn || ""}`)}" data-eyebrow="MORE WORDS"><span class="play-icon" aria-hidden="true"></span><b>${escapeHtml(extra.word)}</b>${escapeHtml(extra.cn || "")}</button>`).join("")}
+            ${item.extras.map((extra) => `<button class="extra-word" type="button" data-audio="${escapeHtml(extra.audio || "")}" data-key="letter-${slug(item.letter)}-extra-${slug(extra.word)}" data-title="${escapeHtml(`${extra.word} · ${extra.cn || ""}`)}" data-eyebrow="MORE WORDS">${soundIcon}<b lang="en">${escapeHtml(extra.word)}</b><span class="word-ipa">${escapeHtml(extra.phonetic || "")}</span>${escapeHtml(extra.cn || "")}</button>`).join("")}
           </div>` : ""}
         ${focusPager("letters", index, letters.length, "个字母", item.letter || "")}
       </div>
@@ -277,13 +280,13 @@ function renderCoreWordsStep() {
         <div class="focus-topline"><span class="focus-label">核心单词</span><span class="focus-page">PAGE ${focusPageLabel(index, words.length)}</span></div>
         
         <h4 class="focus-en">${escapeHtml(item.en || "")}</h4>
-        <p class="focus-phonetic">${escapeHtml(item.phonetic || "")}</p>
+        <p class="focus-phonetic word-ipa">${escapeHtml(item.phonetic || "")}</p>
         <p class="focus-cn">${escapeHtml(item.cn || "")}</p>
         <div class="focus-audio-actions">
-          <button class="play-button focus-play" type="button" data-audio="${escapeHtml(item.audio || "")}" data-key="${key}" data-title="${escapeHtml(`${item.en} · ${item.cn || ""}`)}" data-eyebrow="CORE WORD" aria-label="播放单词 ${escapeHtml(item.en)}，中文 ${escapeHtml(item.cn || "")}">
-            <span class="play-icon" aria-hidden="true"></span>播放这个单词
+          <button class="play-button focus-play study-icon-button" type="button" data-audio="${escapeHtml(item.audio || "")}" data-key="${key}" data-title="${escapeHtml(`${item.en} · ${item.cn || ""}`)}" data-eyebrow="CORE WORD" aria-label="播放单词 ${escapeHtml(item.en)}，中文 ${escapeHtml(item.cn || "")}">
+            ${soundIcon}
           </button>
-          <button class="study-quiet-button word-expand-button" type="button" data-word-focus="core" data-word-index="${index}" aria-label="放大单词卡" title="放大单词卡"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M13 5h6v6M19 5l-7 7M11 19H5v-6m0 6 7-7"/></svg></button>
+          ${enlargeWord("core", index)}
         </div>
         ${focusPager("words", index, words.length, "个单词", item.en || "")}
       </div>
@@ -303,12 +306,13 @@ function renderPhonicsStep() {
         <div class="focus-topline"><span class="focus-label">自然拼读</span><span class="focus-page">PAGE ${focusPageLabel(index, words.length)}</span></div>
         <p class="focus-eyebrow">先听 · 再拼 · 后跟读</p>
         <h4 class="focus-en">${escapeHtml(item.en || "")}</h4>
-        <p class="focus-phonetic">${escapeHtml(item.phonetic || "")}</p>
+        <p class="focus-phonetic word-ipa">${escapeHtml(item.phonetic || "")}</p>
         <p class="focus-cn">${escapeHtml(item.cn || "")}</p>
         <div class="focus-audio-actions">
-          <button class="play-button focus-play" type="button" data-audio="${escapeHtml(item.audio || "")}" data-key="${key}" data-title="${escapeHtml(`${item.en} · ${item.cn || ""}`)}" data-eyebrow="PHONICS" aria-label="播放拼读示范 ${escapeHtml(item.en)}，中文 ${escapeHtml(item.cn || "")}">
-            <span class="play-icon" aria-hidden="true"></span>播放拼读示范
+          <button class="play-button focus-play study-icon-button" type="button" data-audio="${escapeHtml(item.audio || "")}" data-key="${key}" data-title="${escapeHtml(`${item.en} · ${item.cn || ""}`)}" data-eyebrow="PHONICS" aria-label="播放拼读示范 ${escapeHtml(item.en)}，中文 ${escapeHtml(item.cn || "")}">
+            ${soundIcon}
           </button>
+          ${enlargeWord("phonics", index)}
         </div>
         ${focusPager("phonics", index, words.length, "个拼读词", item.en || "")}
       </div>
@@ -330,8 +334,8 @@ function renderSentencesStep() {
         <h4 class="focus-en focus-sentence-en">${formatSentence(item.text || "")}</h4>
         <p class="focus-cn focus-sentence-cn">${escapeHtml(item.cn || "")}</p>
         <div class="focus-audio-actions">
-          <button class="play-button focus-play" type="button" data-audio="${escapeHtml(item.audio || "")}" data-key="${key}" data-title="${escapeHtml(stripHtml(item.text))}" data-eyebrow="${escapeHtml(item.source === "intro" ? "SENTENCE" : "STORY LINE")}" aria-label="播放句子 ${escapeHtml(stripHtml(item.text))}，中文 ${escapeHtml(item.cn || "")}">
-            <span class="play-icon" aria-hidden="true"></span>播放整句
+          <button class="play-button focus-play study-icon-button" type="button" data-audio="${escapeHtml(item.audio || "")}" data-key="${key}" data-title="${escapeHtml(stripHtml(item.text))}" data-eyebrow="${escapeHtml(item.source === "intro" ? "SENTENCE" : "STORY LINE")}" aria-label="播放句子 ${escapeHtml(stripHtml(item.text))}，中文 ${escapeHtml(item.cn || "")}">
+            ${soundIcon}
           </button>
         </div>
         ${focusPager("sentences", index, items.length, "个句子", item.source === "intro" ? "表达练习" : "绘本重点句")}
@@ -388,8 +392,8 @@ function renderStoryStep() {
         ${item.hint ? `<p class="story-hint">${escapeHtml(item.hint)}</p>` : ""}
         ${renderSentenceReadButtons(item)}
         <div class="story-actions">
-          <button class="play-button story-audio" type="button" data-audio="${escapeHtml(item.audio || "")}" data-key="story-${storyIndex}" data-title="${escapeHtml(item.text || "")}" data-eyebrow="STORY AUDIO" aria-label="播放当前故事句子">
-            <span class="play-icon" aria-hidden="true"></span>读这一句
+          <button class="play-button story-audio study-icon-button" type="button" data-audio="${escapeHtml(item.audio || "")}" data-key="story-${storyIndex}" data-title="${escapeHtml(item.text || "")}" data-eyebrow="STORY AUDIO" aria-label="播放当前故事句子">
+            ${soundIcon}
           </button>
           
         </div>
@@ -425,7 +429,7 @@ function renderPractice() {
         <div class="practice-heading"><h3>听音小练习</h3><p>听一个词，选出正确选项</p></div>
         ${rounds.length ? `
           <div class="quiz-box">
-            <div class="quiz-topline"><p>QUICK CHECK · 第 <strong id="quizIndex">1</strong> / ${rounds.length} 题</p><button class="play-button quiz-audio" id="quizAudio" type="button" data-audio="${escapeHtml(rounds[0].audio)}" data-key="quiz-0" data-title="听音选词 · 第 1 题" data-eyebrow="QUICK CHECK"><span class="play-icon" aria-hidden="true"></span>播放题目</button></div>
+            <div class="quiz-topline"><p>QUICK CHECK · 第 <strong id="quizIndex">1</strong> / ${rounds.length} 题</p><button class="play-button quiz-audio study-icon-button" aria-label="播放听音题目" id="quizAudio" type="button" data-audio="${escapeHtml(rounds[0].audio)}" data-key="quiz-0" data-title="听音选词 · 第 1 题" data-eyebrow="QUICK CHECK">${soundIcon}</button></div>
             <div class="quiz-options" id="quizOptions"></div>
             <p class="quiz-feedback" id="quizFeedback">准备好了吗？先点播放题目。</p>
           </div>` : `<p class="story-continue-note">本课音频不足，听音练习会在内容补充后显示。</p>`}
@@ -456,7 +460,7 @@ function renderQuizRound() {
   const audioButton = $("#quizAudio");
   if (!options || !feedback || !audioButton) { return; }
   $("#quizIndex").textContent = quizRound + 1;
-  options.innerHTML = round.options.map((option) => `<button class="quiz-option" type="button" data-quiz-answer="${escapeHtml(option.en)}">${escapeHtml(option.en)}</button>`).join("");
+  options.innerHTML = round.options.map((option) => `<button class="quiz-option" type="button" data-quiz-answer="${escapeHtml(option.en)}"><span lang="en">${escapeHtml(option.en)}</span><span class="word-ipa">${escapeHtml(option.phonetic || "")}</span></button>`).join("");
   feedback.textContent = "听一听，选出你听到的单词。";
   audioButton.dataset.audio = round.audio;
   audioButton.dataset.key = `quiz-${quizRound}`;
@@ -1115,7 +1119,7 @@ function speakFallback(track, token) {
 function renderSentenceReadButtons(item) {
   const lines = item.lines || [];
   if (lines.length <= 1) { return ""; }
-  return `<div class="sentence-read-list" aria-label="逐句朗读">${lines.map((line, i) => `<div class="sentence-read-item"><p>${escapeHtml(line.text)}</p><small>${escapeHtml(line.cn)}</small><button class="play-button" type="button" data-audio="${escapeHtml(line.audio)}" data-key="single-${storyIndex}-${i}" data-title="${escapeHtml(line.text)}"><span class="play-icon" aria-hidden="true"></span>读这一句</button></div>`).join("")}<p class="audio-origin-note">新增音频为合成英文朗读，并非课程原录音。</p></div>`;
+  return `<div class="sentence-read-list" aria-label="逐句朗读">${lines.map((line, i) => `<div class="sentence-read-item"><p>${escapeHtml(line.text)}</p><small>${escapeHtml(line.cn)}</small><button class="play-button" type="button" data-audio="${escapeHtml(line.audio)}" data-key="single-${storyIndex}-${i}" data-title="${escapeHtml(line.text)}" aria-label="朗读：${escapeHtml(line.text)}">${soundIcon}</button></div>`).join("")}<p class="audio-origin-note">新增音频为合成英文朗读，并非课程原录音。</p></div>`;
 }
 
 function renderSourcesStep() {
@@ -1201,10 +1205,10 @@ function renderFullTextStep() {
     <div class="reader-toolbar">
       <button type="button" class="reader-toggle" id="translationToggle" aria-pressed="${showChinese}" aria-label="显示中文翻译" aria-controls="fullTextSections">${showChinese ? "隐藏中文" : "显示中文"}</button>
       <span class="reader-count">${total} 句</span>
-      <button type="button" class="reader-play-all" id="readAllButton" ${!getFullTextTracks().length ? "disabled" : ""}><span class="play-icon" aria-hidden="true"></span>连续朗读</button>
+      <button type="button" class="reader-play-all study-icon-button" id="readAllButton" aria-label="连续朗读" title="连续朗读" ${!getFullTextTracks().length ? "disabled" : ""}>${listenAllIcon}</button>
       <button type="button" class="reader-stop" id="stopReadingButton" aria-label="停止全文朗读">停止</button>
     </div>
-    <div id="fullTextSections">${sections.map((section) => `<section class="fulltext-section" aria-labelledby="fulltext-${section.id}-title"><h3 id="fulltext-${section.id}-title">${section.title}</h3><ol class="fulltext-lines">${section.lines.map((line, i) => `<li class="fulltext-line"><span class="fulltext-line-no" aria-hidden="true">${pad(i + 1)}</span><div class="fulltext-line-copy"><p class="fulltext-en" lang="en">${formatSentence(line.text)}</p>${line.cn ? `<p class="fulltext-cn" data-fulltext-cn ${showChinese ? "" : "hidden"}>${escapeHtml(line.cn)}</p>` : ""}</div>${line.audio ? `<button type="button" class="fulltext-audio" data-audio="${escapeHtml(line.audio)}" data-key="fulltext-${section.id}-${i}" data-title="${escapeHtml(stripHtml(line.text))}" data-eyebrow="全文朗读" aria-label="朗读：${escapeHtml(stripHtml(line.text))}"><span class="play-icon" aria-hidden="true"></span></button>` : ""}</li>`).join("")}</ol></section>`).join("")}</div>
+    <div id="fullTextSections">${sections.map((section) => `<section class="fulltext-section" aria-labelledby="fulltext-${section.id}-title"><h3 id="fulltext-${section.id}-title">${section.title}</h3><ol class="fulltext-lines">${section.lines.map((line, i) => `<li class="fulltext-line"><span class="fulltext-line-no" aria-hidden="true">${pad(i + 1)}</span><div class="fulltext-line-copy"><p class="fulltext-en" lang="en">${formatSentence(line.text)}</p>${line.cn ? `<p class="fulltext-cn" data-fulltext-cn ${showChinese ? "" : "hidden"}>${escapeHtml(line.cn)}</p>` : ""}</div>${line.audio ? `<button type="button" class="fulltext-audio" data-audio="${escapeHtml(line.audio)}" data-key="fulltext-${section.id}-${i}" data-title="${escapeHtml(stripHtml(line.text))}" data-eyebrow="全文朗读" aria-label="朗读：${escapeHtml(stripHtml(line.text))}">${soundIcon}</button>` : ""}</li>`).join("")}</ol></section>`).join("")}</div>
   </article>`;
 }
 
