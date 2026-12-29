@@ -41,3 +41,7 @@ body{background:radial-gradient(ellipse at 90% 0,#e5efff,transparent 50%),var(--
 #viewRef .ref-result .hit .n,#viewRef .ref-result .hit .n small{color:var(--sub)}
 @media(hover:hover) and (pointer:fine){#viewRef .ex [data-ch]:hover{background:#dcecff;border-color:#87addc}}
 @media(max-width:520px){#viewRef .ref-row{grid-template-columns:minmax(48px,.58fr) minmax(75px,1fr) minmax(0,1.63fr)}#viewRef .ref-row>div{padding-inline:4px}#viewRef .ref-row .name-cell{font-size:16px;overflow-wrap:anywhere}#viewRef .ref-row .ex{gap:4px}#viewRef .ref-result .ex{flex-basis:100%}}
+
+/* Keep the two global-search categories distinguishable in the cool theme. */
+.global-res .gr-chip .t.write{background:#b23d18;color:#fff;font-weight:700}
+.global-res .gr-chip .t.read{background:#245ba7;color:#fff;font-weight:650}
