@@ -95,3 +95,57 @@ body.word-focus-open { overflow:hidden }
 #wordFocusTitle { font-size:clamp(45px,13.5vw,88px) }
 /* A sticky practice column otherwise traps the fallback player below the lesson panel. */
 body.media-theatre-open .practice-video { position:static }
+
+/* Catalog / book filters and one-tap category cards. */
+.catalog-curriculum { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:16px; padding:8px 10px; border:1px solid var(--line); border-radius:14px; background:var(--card) }
+.catalog-grade-field,.catalog-grade-select,.catalog-term { display:flex; align-items:center; min-width:0 }
+.catalog-grade-field { gap:8px; font-size:14px; font-weight:750; white-space:nowrap }
+.catalog-grade-select { position:relative }
+.catalog-grade-select select { appearance:none; min-height:44px; border:1px solid #bfd8e6; border-radius:9px; padding:5px 28px 5px 8px; background:#eff7fc; color:#184963; font:inherit; cursor:pointer }
+.catalog-grade-select svg { position:absolute; right:7px; pointer-events:none; color:#285c74 }
+.catalog-term { background:#eaf3fa; padding:3px; border-radius:10px; border:1px solid #d2e3ed; gap:3px }
+.catalog-term button { padding:5px clamp(8px,2vw,18px); min-width:45px; min-height:44px; border-radius:7px; white-space:nowrap; color:#32576c; font-size:14px; line-height:1.2; font-weight:750 }
+.catalog-term button[aria-pressed=true] { background:var(--card); color:#195676; box-shadow:0 1px 5px #2c556a21 }
+.catalog-categories { margin-bottom:14px }
+.catalog-categories h2 { font-size:19px; margin:0 0 7px; line-height:1.4 }
+.catalog-category-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px }
+.catalog-category-grid button { display:flex; flex-direction:column; justify-content:center; align-items:flex-start; gap:2px; min-height:61px; padding:6px clamp(6px,1.8vw,12px); text-align:start; border:1px solid var(--line); border-radius:10px; color:#294b64; background:var(--card); line-height:1.26; min-width:0 }
+.catalog-category-grid strong { font-size:clamp(13px,3.6vw,16px); font-weight:750 }
+.catalog-category-grid small { font-size:11px; color:#466778; font-variant-numeric:tabular-nums }
+.catalog-category-grid button:hover { background:#e9f5fc }
+.catalog-category-grid button[aria-pressed=true] { background:#dceff9; border-color:#5c99b7; color:#11415e; box-shadow:inset 0 -2px #5c99b7 }
+.catalog-category-grid button:focus-visible,.catalog-grade-select select:focus-visible,.catalog-term button:focus-visible { outline:2px solid #277a9f; outline-offset:2px }
+.catalog-empty { min-height:160px; padding:24px 12px; display:grid; align-content:center; justify-items:center; border:1px solid var(--line); border-radius:14px; background:var(--card); margin-bottom:14px }
+.catalog-empty p { margin:0 0 10px; font-weight:700; color:var(--ink-soft) }
+@media(min-width:740px) { .catalog-category-grid { grid-template-columns:repeat(6,minmax(0,1fr)) } .catalog-curriculum { justify-content:flex-start; gap:18px; padding-inline:15px } }
+
+/* The stage has one transport. Settings, status and utility actions below are not part of it. */
+#lessonMediaVideo::-webkit-media-controls { display:none!important }
+body.video-view-open #playerBar,body.word-focus-open #playerBar { display:none!important }
+body.video-view-open.has-audio,body.word-focus-open.has-audio { padding-bottom:0 }
+.media-under-player { min-width:0; margin-top:6px }
+.media-extras { border:1px solid var(--line); border-radius:11px; background:var(--card); color:var(--ink) }
+.media-extras summary { display:flex; align-items:center; justify-content:space-between; min-height:44px; gap:8px; padding:6px 11px 6px 13px; color:#285570; cursor:pointer; font-size:14px; font-weight:700; list-style:none; border-radius:10px }
+.media-extras summary::-webkit-details-marker { display:none }
+.media-extras summary > span { display:grid; place-items:center }
+.media-extras summary svg { width:17px; height:17px }
+.media-extras[open] summary svg { transform:rotate(180deg) }
+.media-extras .media-options { margin:0; padding:7px 9px 9px; gap:7px; border-top:1px solid var(--line); align-items:stretch }
+.media-extras .media-options > label { margin:0; padding-block:0; min-height:44px }
+.media-extras .media-options select { font-size:14px; margin-inline-start:3px }
+.media-under-player .media-error { position:static; padding:8px 10px; border:1px solid var(--line); border-radius:10px; margin:0 0 6px; line-height:1.4 }
+.media-under-player .media-retry:not([hidden]) { margin:0 0 6px }
+
+/* Bilingual focus rows and a single enlarge control for each word section. */
+.practice-words .practice-item { padding:7px 8px 7px 11px; gap:8px }
+.practice-word-copy { flex:1; min-width:0; overflow-wrap:anywhere }
+.practice-word-copy strong,.practice-word-copy span { display:block; margin:0 }
+.practice-word-copy strong { font-size:clamp(23px,4.7vw,28px); line-height:1.17; font-weight:800; letter-spacing:-.024em; color:var(--ink) }
+.practice-word-copy span { padding-top:4px; font-size:clamp(15px,2.9vw,18px); line-height:1.45; color:#395c70 }
+.practice-lines .practice-copy p,.media-text-section .media-sentence-en { font-size:clamp(23px,4.4vw,30px); line-height:1.38 }
+.practice-lines .practice-copy .practice-translation,.media-text-section .media-sentence-cn { font-size:clamp(16px,3.2vw,20px); line-height:1.6; color:#395c70 }
+.word-expand-button { padding:0!important; width:44px; flex:none }
+.word-expand-button svg { width:21px!important; height:21px!important }
+#wordMeaning { margin:10px 0 0; font-size:clamp(20px,5.2vw,31px); line-height:1.35; color:#34566b; overflow-wrap:anywhere }
+.word-focus-dialog:modal { overscroll-behavior:contain; max-height:calc(100dvh - max(24px,env(safe-area-inset-top) + env(safe-area-inset-bottom) + 12px)); z-index:1000 }
+@media(max-width:355px) { .catalog-grade-field { gap:5px } .catalog-curriculum { padding-inline:8px; gap:6px } .catalog-category-grid button { min-height:57px } }

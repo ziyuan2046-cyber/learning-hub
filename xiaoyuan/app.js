@@ -29,6 +29,9 @@ const pad = (value) => String(value).padStart(2, "0");
 
 let COURSE = READINGS[0] || COURSES.find((item) => item.available) || COURSES[0] || null;
 let catalogTrack = "reading";
+let catalogGrade = "1";
+let catalogTerm = "up";
+const catalogFormats = {reading:["本", ".reading-row"], phonics:["课", "[data-course-id]"], rosie:["集", ".media-card"], cambridge:["节", ".media-card"], review:["节", ".media-card"], readaloud:["节", ".media-card"]};
 let STEPS = ALL_STEPS;
 let stepIndex = 0;
 let sourceIndex = 0;
@@ -85,7 +88,7 @@ function imageMarkup(path, alt, className = "") {
 
 function renderCatalog() {
 
-  $("#courseGrid").innerHTML = COURSES.filter((item) => item.available).sort((a, b) => String(a.materialTime || "").localeCompare(String(b.materialTime || ""))).map((item, index) => {
+  $("#courseGrid").innerHTML = COURSES.filter((item) => item.available && inCatalog(item)).sort((a, b) => String(a.materialTime || "").localeCompare(String(b.materialTime || ""))).map((item, index) => {
     const available = Boolean(item.available);
     return `<button class="course-card ${available ? "is-open" : "is-locked"}" type="button" ${available ? `data-course-id="${escapeHtml(item.id)}"` : "disabled"} aria-label="${escapeHtml(available ? "进入自然拼读课 " + item.title : "第 " + (index + 1) + " 课待补充")}">
       <span class="course-card-top"><span class="course-card-index">LESSON ${pad(item.lesson || index + 1)}</span><span class="course-card-status">${available ? escapeHtml(item.subtitle) : "待补充"}</span></span>
@@ -97,15 +100,48 @@ function renderCatalog() {
     <span class="reading-number">${pad(book.readingOrder)}</span>
     <span class="reading-main"><strong>${escapeHtml(book.title)}</strong><span>${escapeHtml(book.titleCn)}</span><small>${book.storySentences.length} 个句子 · ${book.coreWords.length} 个关键词</small></span>
     <span class="reading-enter" aria-hidden="true">→</span></button>`;
-  $("#readingGrid").innerHTML = READINGS.map(card).join("");
+  $("#readingGrid").innerHTML = READINGS.filter(inCatalog).map(card).join("");
+}
+
+function inCatalog(item) {
+  // The current, untagged course collection belongs to Grade 1, first term.
+  return String(item.grade ?? 1) === catalogGrade && (item.term ?? "up") === catalogTerm;
+}
+
+function refreshCatalog() {
+  renderCatalog();
+  window.XIAOYUAN_MEDIA_PLAYER?.renderCatalog();
   updateCatalogTrack();
 }
 
 function updateCatalogTrack() {
-  document.querySelectorAll("[data-track-panel]").forEach((panel) => { panel.hidden = panel.dataset.trackPanel !== catalogTrack; });
-  const select = $("#catalogTrack");
-  select.value = catalogTrack;
-  $("#headerCourseCount").textContent = select.selectedOptions[0]?.dataset.count || "";
+  const tracks = $$('[data-catalog-track]');
+  const counts = {};
+  document.querySelectorAll("[data-track-panel]").forEach(panel => {
+    const track = panel.dataset.trackPanel;
+    counts[track] = panel.querySelectorAll(catalogFormats[track][1]).length;
+  });
+  const available = tracks.filter(button => counts[button.dataset.catalogTrack]);
+  if (available.length && !counts[catalogTrack]) catalogTrack = available[0].dataset.catalogTrack;
+  for (const button of tracks) {
+    const track = button.dataset.catalogTrack;
+    button.hidden = !counts[track];
+    button.setAttribute('aria-pressed', String(track === catalogTrack));
+    button.querySelector('small').textContent = `${counts[track]} ${catalogFormats[track][0]}`;
+  }
+  $$('[data-track-panel]').forEach(panel => { panel.hidden = !counts[panel.dataset.trackPanel] || panel.dataset.trackPanel !== catalogTrack; });
+  const grade = $('#catalogGrade');
+  grade.value = catalogGrade;
+  $$('[data-catalog-term]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.catalogTerm === catalogTerm)));
+  $('#catalogTrack').hidden = !available.length;
+  $('#catalogEmpty').hidden = Boolean(available.length);
+  $('#catalogEmptyMessage').textContent = `${grade.selectedOptions[0]?.textContent || ''}${catalogTerm === 'up' ? '上册' : '下册'}暂无课程`;
+  $('#headerCourseCount').textContent = counts[catalogTrack] ? `${counts[catalogTrack]} ${catalogFormats[catalogTrack][0]}` : '';
+}
+
+function focusCatalogFilter() {
+  const active = $('#catalogTrack:not([hidden]) [data-catalog-track][aria-pressed=true]');
+  (active || $('#catalogGrade'))?.focus();
 }
 
 function renderLesson() {
@@ -247,7 +283,7 @@ function renderCoreWordsStep() {
           <button class="play-button focus-play" type="button" data-audio="${escapeHtml(item.audio || "")}" data-key="${key}" data-title="${escapeHtml(`${item.en} · ${item.cn || ""}`)}" data-eyebrow="CORE WORD" aria-label="播放单词 ${escapeHtml(item.en)}，中文 ${escapeHtml(item.cn || "")}">
             <span class="play-icon" aria-hidden="true"></span>播放这个单词
           </button>
-          <button class="study-quiet-button" type="button" data-word-focus="core" data-word-index="${index}">放大</button>
+          <button class="study-quiet-button word-expand-button" type="button" data-word-focus="core" data-word-index="${index}" aria-label="放大单词卡" title="放大单词卡"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M13 5h6v6M19 5l-7 7M11 19H5v-6m0 6 7-7"/></svg></button>
         </div>
         ${focusPager("words", index, words.length, "个单词", item.en || "")}
       </div>
@@ -493,6 +529,7 @@ function openCourse(id) {
 
 function showView(view) {
   currentView = view;
+  document.body.classList.toggle("video-view-open", view === "media");
   if (view !== "media") { window.XIAOYUAN_MEDIA_PLAYER?.stop(); }
   const mediaView = $("#mediaView");
   if (mediaView) { mediaView.hidden = view !== "media"; }
@@ -740,7 +777,7 @@ function updateProgressBar() {
 function updatePlayer(show = false) {
   const bar = $("#playerBar");
   if (!bar) { return; }
-  if (show || playerState.title) { bar.classList.add("is-visible"); document.body.classList.add("has-audio"); }
+  if ((show || playerState.title) && !$("#wordFocusDialog")?.open) { bar.classList.add("is-visible"); document.body.classList.add("has-audio"); }
   $("#playerTitle").textContent = playerState.title || "选择一个重点内容开始点读";
   $("#playerEyebrow").textContent = playerState.eyebrow || "NOW PLAYING";
   updatePauseButton();
@@ -759,6 +796,7 @@ function syncStoryForTrack(track) {
 
 function playTrack(track, queue = null, index = null) {
   if (!track || !track.audio || !audio) { return; }
+  $("#courseVideo")?.pause();
   syncStoryForTrack(track);
   if (queue) {
     playerState.queue = queue;
@@ -850,6 +888,13 @@ function initServiceWorker() {
 
 function bindEvents() {
   document.addEventListener("click", (event) => {
+    const track = event.target.closest("[data-catalog-track]");
+    if (track) { catalogTrack = track.dataset.catalogTrack; updateCatalogTrack(); return; }
+    const term = event.target.closest("[data-catalog-term]");
+    if (term) { catalogTerm = term.dataset.catalogTerm; refreshCatalog(); return; }
+    if (event.target.closest("[data-catalog-reset]")) {
+      catalogGrade = "1"; catalogTerm = "up"; refreshCatalog(); focusCatalogFilter(); return;
+    }
     if (event.target.closest("#translationToggle")) { toggleChinese(); return; }
     if (event.target.closest("#readAllButton")) {
       const tracks = getFullTextTracks();
@@ -933,7 +978,7 @@ function bindEvents() {
     if (event.target.closest("#headerCatalogButton, #backToCatalog")) {
       event.preventDefault();
       if (currentView !== "catalog") showView("catalog");
-      $("#catalogTrack").focus();
+      focusCatalogFilter();
       return;
     }
     if (event.target.closest("#stepPrev")) {
@@ -962,9 +1007,9 @@ function bindEvents() {
   });
 
   document.addEventListener("change", (event) => {
-    if (event.target.id === "catalogTrack") {
-      catalogTrack = event.target.value;
-      updateCatalogTrack();
+    if (event.target.id === "catalogGrade") {
+      catalogGrade = event.target.value;
+      refreshCatalog();
       return;
     }
     if (event.target.matches("[data-source-page]")) {
@@ -1006,10 +1051,9 @@ function bindEvents() {
 
 function init() {
   audio = $("#audio");
-  renderCatalog();
   const requestedTrack = location.hash.slice(1);
-  if (Array.from($("#catalogTrack").options).some(option => option.value === requestedTrack)) catalogTrack = requestedTrack;
-  updateCatalogTrack();
+  if (Object.hasOwn(catalogFormats, requestedTrack)) catalogTrack = requestedTrack;
+  refreshCatalog();
   STEPS = getCourseSteps(COURSE);
   if (COURSE) {
     renderLesson();
@@ -1019,7 +1063,6 @@ function init() {
   bindAudioEvents();
   bindEvents();
   initServiceWorker();
-  scheduleAudioPrefetch();
   window.XIAOYUAN_APP_READY = true;
 }
 
@@ -1097,7 +1140,7 @@ function renderVideoSection(keepOpen = false) {
   if (!holder || !COURSE) { return; }
   const selected = videoSelections.get(COURSE.id);
   const hasVideo = Boolean(selected || COURSE.video?.src);
-  holder.innerHTML = `<details class="lesson-video-details" ${keepOpen || hasVideo ? "open" : ""}><summary>课程视频 <small>${hasVideo ? "已添加" : "未添加"}</small></summary><div class="video-panel"><label class="video-file-button">选择本机视频<input type="file" data-video-file accept="video/*,.mp4,.webm,.mov,.m4v"></label><p class="audio-origin-note">仅在当前设备播放，不上传。</p>${hasVideo ? `<p class="video-selected">${escapeHtml(selected?.name || "课程视频")}</p><video id="courseVideo" controls playsinline preload="metadata"></video><p id="videoFeedback" role="status"></p>` : ""}</div></details>`;
+  holder.innerHTML = `<details class="lesson-video-details" ${keepOpen || hasVideo ? "open" : ""}><summary>课程视频 <small>${hasVideo ? "已添加" : "未添加"}</small></summary><div class="video-panel"><label class="video-file-button">选择本机视频<input type="file" data-video-file accept="video/*,.mp4,.webm,.mov,.m4v"></label>${hasVideo ? `<p class="video-selected">${escapeHtml(selected?.name || "课程视频")}</p><video id="courseVideo" controls playsinline preload="metadata"></video><p id="videoFeedback" role="status"></p>` : ""}</div></details>`;
   if (hasVideo) { mountCourseVideo(); }
 }
 
@@ -1117,7 +1160,7 @@ function mountCourseVideo() {
   if (!video || !src) { return; }
   video.src = src;
   video.addEventListener("error", () => { $("#videoFeedback").textContent = "此视频无法解码。请尝试 H.264 编码的 MP4，或在系统播放器中打开。"; });
-  video.addEventListener("play", () => { audio?.pause(); window.speechSynthesis?.cancel(); });
+  video.addEventListener("play", stopLessonAudio);
 }
 
 

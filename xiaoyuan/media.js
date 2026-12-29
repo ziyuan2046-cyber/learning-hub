@@ -9,7 +9,7 @@
     play: '<path d="m8 5 11 7-11 7z" fill="currentColor"/>',
     pause: '<path d="M7 5h3v14H7zM14 5h3v14h-3z" fill="currentColor"/>',
     sound: '<path d="M11 5 6 9H3v6h3l5 4V5zm4 4a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/>',
-    more: '<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',
+    chevron: '<path d="m6 9 6 6 6-6"/>',
     expand: '<path d="M13 5h6v6M19 5l-7 7M11 19H5v-6m0 6 7-7"/>',
     fullscreen: '<path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/>',
     minimize: '<path d="M3 8h5V3m8 0v5h5M8 21v-5H3m18 0h-5v5"/>'
@@ -44,13 +44,14 @@
   let theatre = false;
   let wordFocus = null;
   let swipeStart = null;
+  let reviewWordIndex = 0;
   try { showZh = localStorage.getItem("xiaoyuan:media-show-chinese") !== "false"; } catch {}
 
   function catalog() {
     for (const group of Object.keys(names)) {
       const grid = $m(`#${group}Grid`);
       if (!grid) { continue; }
-      grid.innerHTML = courses.filter((c) => c.group === group).sort((a,b)=>a.number-b.number).map((c) => `<button class="media-card" type="button" data-media-id="${esc(c.id)}" aria-label="打开第 ${c.number} 节 ${esc(c.title)}"><span class="media-card-index">${String(c.number).padStart(2,"0")}</span><span class="media-card-copy"><strong>${esc(c.title)}</strong>${c.titleCn && c.titleCn !== c.title ? `<span>${esc(c.titleCn)}</span>` : ""}<small>${hasPractice(c) ? `${fmt(c.duration)} · ${group === "review" ? c.words.length+" 词 · " : ""}${c.sentences.length} 句` : c.mp4 ? "在线播放" : `${fmt(c.duration)} · ${group === "rosie" ? "片尾总结" : c.sentences.length + " 段绘本句子"}`}</small></span><span class="media-card-play" aria-hidden="true">▶</span></button>`).join("");
+      grid.innerHTML = courses.filter((c) => c.group === group && inCatalog(c)).sort((a,b)=>a.number-b.number).map((c) => `<button class="media-card" type="button" data-media-id="${esc(c.id)}" aria-label="打开第 ${c.number} 节 ${esc(c.title)}"><span class="media-card-index">${String(c.number).padStart(2,"0")}</span><span class="media-card-copy"><strong>${esc(c.title)}</strong>${c.titleCn && c.titleCn !== c.title ? `<span>${esc(c.titleCn)}</span>` : ""}<small>${hasPractice(c) ? `${fmt(c.duration)} · ${group === "review" ? c.words.length+" 词 · " : ""}${c.sentences.length} 句` : c.mp4 ? "在线播放" : `${fmt(c.duration)} · ${group === "rosie" ? "片尾总结" : c.sentences.length + " 段绘本句子"}`}</small></span><span class="media-card-play" aria-hidden="true">▶</span></button>`).join("");
     }
   }
 
@@ -62,12 +63,13 @@
     const isExternal = Boolean(current.mp4);
     const practice = hasPractice(current);
     selectedLine = -1;
+    reviewWordIndex = 0;
     rowLimit = null;
     pendingSeek = options.start ?? null;
     catalogTrack = current.group;
     updateCatalogTrack();
     showView("media");
-    const siblings = courses.filter((c) => c.group === current.group).sort((a,b)=>a.number-b.number);
+    const siblings = courses.filter((c) => c.group === current.group && inCatalog(c)).sort((a,b)=>a.number-b.number);
     const index = siblings.findIndex((c) => c.id === current.id);
     $m("#mediaView").innerHTML = `
       <div class="content-wrap media-detail${practice ? ' media-practice-detail' : ''}">
@@ -75,7 +77,7 @@
         <header class="media-heading"><p class="eyebrow">${names[current.group]} · 第 ${current.number} 节</p><h1 id="mediaTitle">${esc(current.title)}</h1>${current.titleCn && current.titleCn !== current.title ? `<p>${esc(current.titleCn)}</p>` : ""}</header>
         ${practice ? '<div class="practice-layout"><div class="practice-video">' : ''}
         <div class="media-player-shell" id="mediaPlayerShell" role="region" aria-label="视频播放器">
-          <div class="media-stage"><video id="lessonMediaVideo" ${current.poster ? `poster="${esc(current.poster)}"` : ""} preload="${isExternal ? "none" : "metadata"}" playsinline aria-label="${esc(current.title)}"></video>
+          <div class="media-stage"><video id="lessonMediaVideo" disablepictureinpicture disableremoteplayback ${current.poster ? `poster="${esc(current.poster)}"` : ""} preload="${isExternal ? "none" : "metadata"}" playsinline aria-label="${esc(current.title)}"></video>
           <button class="media-screen-toggle" type="button" data-media-toggle data-paused="true" aria-label="播放视频"><span>${svg("play")}</span></button>
           <span class="media-busy" id="mediaBusy" aria-hidden="true" hidden></span></div>
           <div class="media-player-controls" aria-label="播放控制">
@@ -83,18 +85,19 @@
             <input id="mediaSeek" ${isExternal ? "disabled" : ""} type="range" min="0" max="1000" value="0" step="1" aria-label="视频进度" aria-valuetext="0:00">
             <span class="media-clock media-time"><span id="mediaCurrentTime">0:00</span> / <span id="mediaDuration">${isExternal ? "–:––" : fmt(current.duration)}</span></span>
             <button type="button" data-media-fullscreen aria-label="全屏播放">${svg("fullscreen")}</button>
-            <button type="button" data-media-options-toggle aria-controls="mediaOptions" aria-expanded="false" aria-label="更多播放选项">${svg("more")}</button>
           </div>
-          <div class="media-options" id="mediaOptions" hidden>
+          <p id="mediaPlaybackStatus" class="study-visually-hidden" role="status"></p>
+        </div>
+        <div class="media-under-player">
+          <p id="mediaPlayerError" class="media-error" role="status" hidden></p>
+          <button type="button" class="media-retry" data-media-retry hidden>重试视频</button>
+          <details id="mediaExtras" class="media-extras"><summary>播放设置<span aria-hidden="true">${svg("chevron")}</span></summary><div class="media-options" id="mediaOptions">
           <button type="button" data-media-restart>重新播放</button>
           <button type="button" data-media-repeat aria-pressed="${repeat}">重复播放</button>
           <button type="button" data-media-autonext aria-pressed="${autoNext}">自动下一节</button>
           <label>倍速<select id="mediaPlaybackRate" aria-label="播放速度"><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label>
           ${isExternal ? `<a class="media-source-link" href="${esc(current.sourceUrl)}" target="_blank" rel="noopener noreferrer">打开猿辅导原链接</a>` : ""}
-          </div>
-          <button type="button" class="media-retry" data-media-retry hidden>重试视频</button>
-          <p id="mediaPlayerError" class="media-error" role="status" hidden></p>
-          <p id="mediaPlaybackStatus" class="study-visually-hidden" role="status"></p>
+          </div></details>
         </div>
         ${practice ? `</div>${practiceMarkup(current)}</div>` : ""}
         ${current.group === "rosie" ? summaryMarkup() : ""}
@@ -105,9 +108,10 @@
         <nav class="media-lesson-nav" aria-label="课程翻页"><button type="button" data-media-open="${esc(siblings[index-1]?.id || "")}" ${index === 0 ? "disabled" : ""}>← 上一节</button><span>${index+1} / ${siblings.length}</span><button type="button" data-media-open="${esc(siblings[index+1]?.id || "")}" ${index === siblings.length-1 ? "disabled" : ""}>下一节 →</button></nav>
       </div>`;
     const player = $m("#lessonMediaVideo");
+    player.controls = false;
     video = player;
     const active = (fn) => () => { if (video === player) fn(); };
-    player.addEventListener("play", active(() => { stopDrill(); audio?.pause(); window.speechSynthesis?.cancel(); updatePlayback(); }));
+    player.addEventListener("play", active(() => { stopDrill(); stopLessonAudio(); updatePlayback(); }));
     player.addEventListener("pause", active(() => { savePosition(); updatePlayback(); }));
     player.addEventListener("timeupdate", active(timeUpdate));
     player.addEventListener("loadedmetadata", active(() => {
@@ -157,25 +161,17 @@
     window.scrollTo({top:0,behavior:"instant"});
   }
 
-  function toggleMediaOptions(open, restore = false) {
-    const options = $m("#mediaOptions");
-    const toggle = $m("[data-media-options-toggle]");
-    if (!options || !toggle) return;
-    options.hidden = !open;
-    toggle.setAttribute("aria-expanded", String(open));
-    if (restore) toggle.focus();
-  }
 
   function practiceMarkup(c) {
     const review = c.group === "review";
-    const word = (item, i) => `<li class="practice-item" data-practice-row="${esc(item.key)}">
-      <button class="practice-word-open" type="button" data-word-focus="review" data-word-index="${i}" aria-label="放大单词 ${esc(item.text)}"><span lang="en">${esc(item.text)}</span>${svg("expand")}</button>
+    const word = (item) => `<li class="practice-item" data-practice-row="${esc(item.key)}">
+      <div class="practice-word-copy"><strong lang="en">${esc(item.text)}</strong><span lang="zh-Hans">${esc(item.cn)}</span></div>
       <button class="practice-say" type="button" data-practice-say="${esc(item.key)}" aria-pressed="false" aria-label="朗读：${esc(item.text)}">${svg("sound")}</button></li>`;
     const line = (item, i) => `<li class="practice-item" data-practice-row="${esc(item.key)}">
       <span class="practice-number" aria-hidden="true">${String(i + 1).padStart(2, "0")}</span><div class="practice-copy"><p lang="en">${esc(item.text)}</p>${item.cn ? `<p class="practice-translation">${esc(item.cn)}</p>` : ""}</div>
       <div class="practice-actions"><button class="practice-say" type="button" data-practice-say="${esc(item.key)}" aria-pressed="false" aria-label="朗读：${esc(item.text)}">${svg("sound")}<span>朗读</span></button>${item.clip || item.scene != null ? `<button type="button" data-practice-source="${esc(item.key)}" aria-label="${item.clip ? '播放原声' : '查看原画面'}：${esc(item.text)}">${item.clip ? "原声" : "画面"}</button>` : ""}</div></li>`;
     return `<div class="practice-panel">
-      ${review && c.words.length ? `<section class="practice-section" aria-labelledby="practiceWordTitle"><header><h2 id="practiceWordTitle">重点单词 <small>${c.words.length} 词</small></h2><button class="study-quiet-button" type="button" data-word-focus="review" data-word-index="0">${svg("expand")} 单词卡</button></header><ul class="practice-words">${c.words.map(word).join("")}</ul></section>` : ""}
+      ${review && c.words.length ? `<section class="practice-section" aria-labelledby="practiceWordTitle"><header><h2 id="practiceWordTitle">重点单词 <small>${c.words.length} 词</small></h2><button class="study-quiet-button word-expand-button" type="button" data-word-focus="review" aria-label="放大单词卡" title="放大单词卡">${svg("expand")}</button></header><ul class="practice-words">${c.words.map(word).join("")}</ul></section>` : ""}
       <section class="practice-section" aria-labelledby="practiceSentenceTitle"><header><h2 id="practiceSentenceTitle">${review ? "句子练习" : "绘本全文"} <small>${c.sentences.length} 句</small></h2><button class="study-quiet-button" type="button" data-practice-all aria-pressed="false">${svg("sound")}<span>顺序朗读</span></button></header><ol class="practice-lines">${c.sentences.map(line).join("")}</ol></section>
       <p id="practiceStatus" class="study-visually-hidden" role="status"></p><p id="practiceError" class="practice-error" hidden></p></div>`;
   }
@@ -249,9 +245,13 @@
     const mode = trigger.dataset.wordFocus;
     const items = mode === "core" ? COURSE?.coreWords : current?.words;
     if (!dialog || dialog.open || !items?.length) return;
-    if (mode === "core") stopLessonAudio();
-    else stopDrill();
-    wordFocus = {items, mode, trigger, index: Math.max(0, Math.min(items.length - 1, Number(trigger.dataset.wordIndex) || 0))};
+    if (mode === "core") { $("#courseVideo")?.pause(); stopLessonAudio(); }
+    else {
+      hlsPlayPending = false; clearStartupTimer();
+      video?.pause(); setPlaybackStatus(""); updatePlayback(); stopDrill();
+    }
+    const start = mode === "review" ? reviewWordIndex : Number(trigger.dataset.wordIndex) || 0;
+    wordFocus = {items, mode, trigger, index: Math.max(0, Math.min(items.length - 1, start))};
     renderWord();
     dialog.showModal();
     document.body.classList.add("word-focus-open");
@@ -264,6 +264,7 @@
     if (wordFocus.mode === "review") stopDrill();
     else stopLessonAudio();
     wordFocus.index = index;
+    if (wordFocus.mode === "review") reviewWordIndex = index;
     renderWord();
   }
   function bindWordDialog() {
@@ -297,8 +298,8 @@
     if(drillBuffer)return Promise.resolve(drillBuffer);
     if(drillLoad)return drillLoad;
     const ctrl=new AbortController();drillAbort=ctrl;
-    const timer=setTimeout(()=>ctrl.abort(),24000);
-    const pending=fetch(lesson.practiceAudio,{signal:ctrl.signal}).then(response=>{
+    const timer=setTimeout(()=>ctrl.abort(),42000);
+    const pending=fetch(lesson.practiceAudio,{signal:ctrl.signal, priority:"high"}).then(response=>{
       if(!response.ok)throw new Error('Speech audio HTTP '+response.status);
       return response.arrayBuffer();
     }).then(bytes=>ctx.decodeAudioData(bytes)).then(buffer=>{
@@ -309,6 +310,8 @@
   function speakRow(row,queueIndex=-1){
     if(!hasPractice(current)||!row?.speech)return;
     stopDrill();hlsPlayPending=false;clearStartupTimer();rowLimit=null;video?.pause();setPlaybackStatus("");updatePlayback();audio?.pause();window.speechSynthesis?.cancel();
+    const index = current.words?.indexOf(row) ?? -1;
+    if (index >= 0) reviewWordIndex = index;
     const id=++drillToken;const lesson=current;drillCue={row,queueIndex};syncDrillControls();
     const active=()=>drillToken===id&&current===lesson;
     const fail=()=>{if(active()){stopDrill(true);setDrillStatus('朗读未加载，请重试');}};
@@ -489,7 +492,7 @@
     savePosition();
     if (repeat) { video.currentTime=0; play(); return; }
     if (autoNext && current) {
-      const next = courses.find(c=>c.group===current.group && c.number===current.number+1);
+      const next = courses.find(c=>c.group===current.group && c.number===current.number+1 && inCatalog(c));
       if (next) { open(next.id,{play:true,start:0}); return; }
     }
     clearStartupTimer();
@@ -510,7 +513,6 @@
         screen.orientation?.lock?.("landscape").catch(()=>{});
       }
       else if (shell.webkitRequestFullscreen) { shell.webkitRequestFullscreen(); }
-      else if (video.webkitEnterFullscreen) { video.webkitEnterFullscreen(); }
       else { enterTheatre(); }
     } catch { enterTheatre(); }
     syncFullscreen();
@@ -529,10 +531,7 @@
   }
   document.addEventListener("click",event=>{
     const target=event.target;
-    const modes = $m("#mediaOptions");
-    const more = target.closest("[data-media-options-toggle]");
-    if (more) { toggleMediaOptions(modes.hidden); return; }
-    if (modes && !modes.hidden && !modes.contains(target)) toggleMediaOptions(false);
+
     const card=target.closest("[data-media-id]");if(card){const c=courses.find(x=>x.id===card.dataset.mediaId);open(card.dataset.mediaId,{play:!hasPractice(c)});return;}
     const focus = target.closest("[data-word-focus]");
     if (focus) { openWords(focus); return; }
@@ -560,7 +559,7 @@
     if(target.closest("[data-media-fullscreen]")){fullscreen();return;}
     if(target.closest("[data-media-retry]")){retryPlayback();return;}
     if (target.closest("[data-media-restart]")) {
-      toggleMediaOptions(false, true);
+      const extras = $m("#mediaExtras"); if (extras) { extras.open = false; extras.querySelector("summary")?.focus(); }
       rowLimit = null;
       if (video?.error || !$m("#mediaPlayerError").hidden) open(current.id, {play:true, start:0});
       else seek(0, true);
@@ -581,9 +580,10 @@
       }
       return;
     }
-    if (event.key === "Escape" && $m("#mediaOptions")?.hidden === false) { toggleMediaOptions(false, true); return; }
     if (event.key === "Escape" && theatre) { exitTheatre(); return; }
-    if (currentView !== "media" || /INPUT|SELECT|TEXTAREA|BUTTON/.test(event.target.tagName)) { return; }
+    const extras = $m("#mediaExtras");
+    if (event.key === "Escape" && extras?.open) { extras.open = false; extras.querySelector("summary")?.focus(); return; }
+    if (currentView !== "media" || event.target.closest("input, select, textarea, button, a, summary")) { return; }
     if (event.code === "Space") { event.preventDefault(); togglePlayback(); }
     if (event.key === "ArrowRight") { event.preventDefault();rowLimit=null;seek((video?.currentTime||0)+5); }
     if (event.key === "ArrowLeft") { event.preventDefault();rowLimit=null;seek((video?.currentTime||0)-5); }
@@ -593,6 +593,6 @@
   document.addEventListener("webkitfullscreenchange",syncFullscreen);
   document.addEventListener("visibilitychange",()=>{if(document.hidden)savePosition();});
   window.addEventListener("pagehide",()=>{savePosition();});
-  window.XIAOYUAN_MEDIA_PLAYER={stop,open,getCurrent:()=>current};
-  if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",catalog,{once:true});}else{catalog();}
+  window.XIAOYUAN_MEDIA_PLAYER={stop,open,renderCatalog:catalog,getCurrent:()=>current};
+  if (window.XIAOYUAN_APP_READY) refreshCatalog();
 })();
