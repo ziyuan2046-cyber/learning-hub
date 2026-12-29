@@ -272,7 +272,7 @@
     startupTimer = setTimeout(() => {
       startupTimer = null;
       if (video === player && (hlsPlayPending || (!player.paused && player.readyState < 3))) showPlayerError();
-    }, 18000);
+    }, hasPractice(current) ? 80000 : 18000);
   }
   function play() {
     const player = video;
