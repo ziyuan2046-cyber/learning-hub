@@ -12,7 +12,9 @@
     minimize: '<path d="M3 8h5V3m8 0v5h5M8 21v-5H3m18 0h-5v5"/>'
   };
   const svg = (name) => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">${icons[name]}</svg>`;
+  const hasPractice = c => Boolean(c?.practiceAudio);
   let current = null;
+  let drill=null, drillCue=null, drillToken=0, drillTimer=0;
   let video = null;
   let hls = null;
   let hlsWaiting = false, hlsLibrary = null;
@@ -43,7 +45,7 @@
     for (const group of Object.keys(names)) {
       const grid = $m(`#${group}Grid`);
       if (!grid) { continue; }
-      grid.innerHTML = courses.filter((c) => c.group === group).sort((a,b)=>a.number-b.number).map((c) => `<button class="media-card" type="button" data-media-id="${esc(c.id)}" aria-label="打开第 ${c.number} 节 ${esc(c.title)}"><span class="media-card-index">${String(c.number).padStart(2,"0")}</span><span class="media-card-copy"><strong>${esc(c.title)}</strong>${c.titleCn && c.titleCn !== c.title ? `<span>${esc(c.titleCn)}</span>` : ""}<small>${c.mp4 ? "在线播放" : `${fmt(c.duration)} · ${group === "rosie" ? "片尾总结" : c.sentences.length + " 段绘本句子"}`}</small></span><span class="media-card-play" aria-hidden="true">▶</span></button>`).join("");
+      grid.innerHTML = courses.filter((c) => c.group === group).sort((a,b)=>a.number-b.number).map((c) => `<button class="media-card" type="button" data-media-id="${esc(c.id)}" aria-label="打开第 ${c.number} 节 ${esc(c.title)}"><span class="media-card-index">${String(c.number).padStart(2,"0")}</span><span class="media-card-copy"><strong>${esc(c.title)}</strong>${c.titleCn && c.titleCn !== c.title ? `<span>${esc(c.titleCn)}</span>` : ""}<small>${hasPractice(c) ? `${fmt(c.duration)} · ${group === "review" ? c.words.length+" 词 · " : ""}${c.sentences.length} 句` : c.mp4 ? "在线播放" : `${fmt(c.duration)} · ${group === "rosie" ? "片尾总结" : c.sentences.length + " 段绘本句子"}`}</small></span><span class="media-card-play" aria-hidden="true">▶</span></button>`).join("");
     }
   }
 
@@ -53,6 +55,7 @@
     stopAllMedia();
     current = next;
     const isExternal = Boolean(current.mp4);
+    const practice = hasPractice(current);
     selectedLine = -1;
     rowLimit = null;
     pendingSeek = options.start ?? null;
@@ -62,9 +65,10 @@
     const siblings = courses.filter((c) => c.group === current.group).sort((a,b)=>a.number-b.number);
     const index = siblings.findIndex((c) => c.id === current.id);
     $m("#mediaView").innerHTML = `
-      <div class="content-wrap media-detail">
+      <div class="content-wrap media-detail${practice ? ' media-practice-detail' : ''}">
         <button class="back-link" type="button" data-media-back>← 返回${names[current.group]}</button>
         <header class="media-heading"><p class="eyebrow">${names[current.group]} · 第 ${current.number} 节</p><h1 id="mediaTitle">${esc(current.title)}</h1>${current.titleCn && current.titleCn !== current.title ? `<p>${esc(current.titleCn)}</p>` : ""}</header>
+        ${practice ? '<div class="practice-layout"><div class="practice-video">' : ''}
         <div class="media-player-shell" id="mediaPlayerShell" role="region" aria-label="视频播放器">
           <video id="lessonMediaVideo" ${current.poster ? `poster="${esc(current.poster)}"` : ""} preload="${isExternal ? "none" : "metadata"}" playsinline aria-label="${esc(current.title)}"></video>
           <button class="media-screen-toggle" type="button" data-media-toggle data-paused="true" aria-label="播放视频"><span>${svg("play")}</span></button>
@@ -86,9 +90,10 @@
           <label>倍速<select id="mediaPlaybackRate" aria-label="播放速度"><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label>
           ${isExternal ? `<a class="media-source-link" href="${esc(current.sourceUrl)}" target="_blank" rel="noopener noreferrer">打开猿辅导原链接</a>` : ""}
         </div>
-        <p id="mediaPlaybackStatus" class="media-playback-status" role="status">${isExternal ? "猿辅导原站视频 · 需联网播放" : `${fmt(current.duration)} · ${current.group === "rosie" ? "动画与片尾总结" : "视频与绘本句子"}`}</p>
+        <p id="mediaPlaybackStatus" class="media-playback-status" role="status">${isExternal ? "猿辅导原站视频 · 需联网播放" : `${fmt(current.duration)} · ${current.group === "rosie" ? "动画与片尾总结" : practice ? "完整课程视频" : "视频与绘本句子"}`}</p>
+        ${practice ? `</div>${practiceMarkup(current)}</div>` : ""}
         ${current.group === "rosie" ? summaryMarkup() : ""}
-        ${current.sentences?.length ? `<section class="media-text-section" aria-labelledby="mediaTextTitle">
+        ${!practice && current.sentences?.length ? `<section class="media-text-section" aria-labelledby="mediaTextTitle">
           <div class="media-text-heading"><h2 id="mediaTextTitle">${current.group === "rosie" ? "总结例句" : "绘本全文"}</h2><button type="button" id="mediaTranslationToggle" aria-controls="mediaSentenceList" aria-pressed="${showZh}" aria-label="显示中文翻译">${showZh ? "隐藏中文" : "显示中文"}</button></div>
           <p class="media-source-note">${current.group === "rosie" ? "例句据片尾整理；点击可回看总结。" : "据视频画面整理，点击句子可定位回看；中文为学习译文。"}</p>
           <ol id="mediaSentenceList" class="media-sentence-list">${current.sentences.map((line, i) => `<li class="media-sentence" data-media-line="${i}"><div class="media-sentence-copy"><p class="media-sentence-en" lang="en">${esc(line.text)}</p><p class="media-sentence-cn" data-media-cn ${showZh ? "" : "hidden"}>${esc(line.cn)}</p></div><button type="button" data-media-seek-line="${i}" aria-label="回看：${esc(line.text)}">▶<small>${fmt(line.time)}</small></button></li>`).join("")}</ol>
@@ -98,7 +103,7 @@
     const player = $m("#lessonMediaVideo");
     video = player;
     const active = (fn) => () => { if (video === player) fn(); };
-    player.addEventListener("play", active(() => { audio?.pause(); window.speechSynthesis?.cancel(); updatePlayback(); }));
+    player.addEventListener("play", active(() => { stopDrill(); audio?.pause(); window.speechSynthesis?.cancel(); updatePlayback(); }));
     player.addEventListener("pause", active(() => { savePosition(); updatePlayback(); }));
     player.addEventListener("timeupdate", active(timeUpdate));
     player.addEventListener("loadedmetadata", active(() => {
@@ -109,7 +114,7 @@
       pendingSeek = null;
       if (start === null) {
         try {
-          const saved = Number(localStorage.getItem("xiaoyuan:video-position:" + current.id));
+          const saved = Number(localStorage.getItem(positionKey()));
           if (saved > 3 && saved < player.duration - 4) start = saved;
         } catch {}
       }
@@ -146,6 +151,33 @@
     document.title = current.title + " · 小猿英语";
     if (options.play) { play(); }
     window.scrollTo({top:0,behavior:"instant"});
+  }
+
+  function practiceMarkup(c){
+    const review=c.group==='review';
+    const row=(item,index,isWord=false)=>`<li class="practice-item" data-practice-row="${item.key}">${isWord?'':`<span class="practice-number">${String(index+1).padStart(2,'0')}</span>`}<div class="practice-copy"><p lang="en">${esc(item.text)}</p>${!isWord&&item.cn?`<p class="practice-translation">${esc(item.cn)}</p>`:''}</div><div class="practice-actions"><button type="button" data-practice-say="${item.key}" aria-pressed="false" aria-label="朗读：${esc(item.text)}">${svg('play')}<span>${isWord?'':'朗读'}</span></button>${!isWord&&(item.clip||item.scene!=null)?`<button type="button" data-practice-source="${item.key}" aria-label="在原视频中回看：${esc(item.text)}">${item.clip?'原声':'画面'}</button>`:''}</div></li>`;
+    return `<section class="practice-panel" aria-label="${review?'词句复习':'绘本逐句阅读'}"><div class="practice-bar"><span id="practiceStatus" role="status" aria-live="polite">逐句朗读使用合成语音</span><button type="button" data-practice-stop disabled>停止</button></div>${review?`<section class="practice-section" aria-labelledby="practiceWordTitle"><header><h2 id="practiceWordTitle">重点单词</h2><span>${c.words.length} 词</span></header><ul class="practice-words">${c.words.map((w,i)=>row(w,i,true)).join('')}</ul></section>`:''}<section class="practice-section" aria-labelledby="practiceSentenceTitle"><header><h2 id="practiceSentenceTitle">${review?'句子练习':'绘本全文'}</h2><button type="button" data-practice-all>顺序朗读</button></header><ol class="practice-lines">${c.sentences.map((x,i)=>row(x,i)).join('')}</ol></section></section>`;
+  }
+  function drillRow(key){return current?.words?.find(x=>x.key===key)||current?.sentences?.find(x=>x.key===key);}
+  function setDrillStatus(text){const s=$m('#practiceStatus');if(s)s.textContent=text;}
+  function stopDrill(release=false){
+    drillToken++;clearInterval(drillTimer);drillTimer=0;const row=drillCue?.row;
+    drillCue=null;const stopButton=$m('[data-practice-stop]');if(stopButton)stopButton.disabled=true;if(row){const el=$m(`[data-practice-row="${row.key}"]`);el?.classList.remove('is-speaking');const btn=el?.querySelector('[data-practice-say]');if(btn){btn.setAttribute('aria-pressed','false');btn.setAttribute('aria-label','朗读：'+row.text);btn.querySelector('svg')?.remove();btn.insertAdjacentHTML('afterbegin',svg('play'));}}
+    if(drill){drill.pause();if(release){drill.removeAttribute('src');drill.load();drill=null;}}
+  }
+  function speakRow(row,queueIndex=-1){
+    if(!hasPractice(current)||!row?.speech)return;
+    stopDrill();hlsPlayPending=false;clearStartupTimer();rowLimit=null;video?.pause();audio?.pause();window.speechSynthesis?.cancel();
+    const id=++drillToken;const lesson=current;const el=$m(`[data-practice-row="${row.key}"]`);drillCue={row};el?.classList.add('is-speaking');const stopButton=$m('[data-practice-stop]');if(stopButton)stopButton.disabled=false;const btn=el?.querySelector('[data-practice-say]');if(btn){btn.setAttribute('aria-pressed','true');btn.setAttribute('aria-label','停止朗读：'+row.text);btn.querySelector('svg')?.remove();btn.insertAdjacentHTML('afterbegin',svg('pause'));}
+    if(!drill){drill=new Audio();drill.preload='metadata';drill.src=lesson.practiceAudio;}
+    const media=drill;const active=()=>drillToken===id&&current===lesson&&drill===media;
+    const fail=()=>{if(active()){stopDrill(true);setDrillStatus('朗读未加载，请重试');}};
+    if(media.error){fail();return;}
+    // Set the initial seek and request playback in the original button gesture.
+    try{media.currentTime=row.speech[0];}catch{fail();return;}
+    setDrillStatus('正在加载朗读…');
+    media.play().then(()=>{if(active())setDrillStatus('正在朗读：'+row.text);}).catch(fail);
+    drillTimer=setInterval(()=>{if(!active())return;if(!media.paused&&media.currentTime>=row.speech[1]){stopDrill();const next=queueIndex>=0&&lesson.sentences[queueIndex+1];if(next){speakRow(next,queueIndex+1);}else setDrillStatus('朗读结束');}},45);
   }
 
   function summaryMarkup() {
@@ -255,6 +287,7 @@
     if (current) open(current.id, {play: true, start: pendingSeek ?? (video?.readyState ? video.currentTime : null)});
   }
   function stop() {
+    stopDrill(true);
     clearStartupTimer();
     savePosition();
     const oldVideo = video;
@@ -272,9 +305,10 @@
     if (theatre) { exitTheatre(); }
     if (document.fullscreenElement && document.fullscreenElement === $m("#mediaPlayerShell")) { document.exitFullscreen?.().catch(()=>{}); }
   }
+  function positionKey(){return "xiaoyuan:video-position:"+current.id+(current.videoVersion ? ":"+current.videoVersion : "");}
   function savePosition() {
     if (!video || !current || video.readyState === 0 || !Number.isFinite(video.currentTime)) { return; }
-    try { localStorage.setItem("xiaoyuan:video-position:"+current.id,String(video.currentTime)); } catch {}
+    try { localStorage.setItem(positionKey(),String(video.currentTime)); } catch {}
   }
   function timeUpdate() {
     if (!video || !current) { return; }
@@ -346,7 +380,11 @@
     if ((track === "rosie" || track === "cambridge") && !document.createElement("video").canPlayType("application/vnd.apple.mpegurl")) {
       loadHls().catch(() => {});
     }
-    const card=target.closest("[data-media-id]");if(card){open(card.dataset.mediaId, {play:true});return;}
+    const card=target.closest("[data-media-id]");if(card){const c=courses.find(x=>x.id===card.dataset.mediaId);open(card.dataset.mediaId,{play:!hasPractice(c)});return;}
+    if(target.closest('[data-practice-stop]')){stopDrill();setDrillStatus('已停止朗读');return;}
+    const say=target.closest('[data-practice-say]');if(say){const row=drillRow(say.dataset.practiceSay);if(row){if(drillCue?.row===row){stopDrill();setDrillStatus('已停止朗读');}else speakRow(row);}return;}
+    const all=target.closest('[data-practice-all]');if(all){const lines=current?.sentences||[];if(lines.length)speakRow(lines[0],0);return;}
+    const source=target.closest('[data-practice-source]');if(source){const row=drillRow(source.dataset.practiceSource);if(row&&video){stopDrill();rowLimit=row.clip?.[1]??null;seek(row.clip?.[0]??row.scene,true);$m('#mediaPlayerShell')?.scrollIntoView({block:'nearest',behavior:'auto'});}return;}
     const next=target.closest("[data-media-open]");if(next&&!next.disabled){open(next.dataset.mediaOpen);return;}
     if(target.closest("[data-media-back]")){stop();showView("catalog");return;}
     if(target.closest("[data-media-toggle]")){togglePlayback();return;}
