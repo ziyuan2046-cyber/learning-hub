@@ -162,16 +162,17 @@ body.video-view-open.has-audio,body.word-focus-open.has-audio { padding-bottom:0
 .practice-lines .practice-actions { grid-column:3; align-self:center }
 .practice-lines .practice-number { align-self:start }
 
-/* Enlarged study cards are intentionally plain, high contrast and top-layer. */
-.word-focus-dialog:modal,.word-focus-stage { background:#fff; color:#000 }
-.word-focus-stage { border-color:#dedede }
-#wordFocusTitle { color:#000; font-size:clamp(57px,17.5vw,116px); line-height:1.08 }
-#wordPhonetic,#wordMeaning { color:#000; font-family:system-ui,"Segoe UI",Arial,sans-serif; overflow-wrap:anywhere }
-#wordPhonetic { font-size:clamp(24px,5.8vw,39px); line-height:1.25; font-weight:500; margin-top:10px }
-#wordMeaning { font-size:clamp(23px,5.4vw,34px); line-height:1.45 }
-.word-focus-shell header,#wordFocusCount { color:#000 }
-.word-focus-shell .study-quiet-button { color:#000; border-color:#d2d2d2; background:#fff }
-.word-focus-shell .study-quiet-button:hover { background:#f2f2f2 }
-.word-focus-shell nav [aria-disabled=true] { background:#f5f5f5; color:#666 }
-#wordFocusPlay { width:52px; min-height:50px; border-radius:12px; border-color:#191919; background:#191919; color:#fff }
-#wordFocusPlay:hover,#wordFocusPlay[aria-pressed=true],#wordFocusPlay.is-playing { background:#373737 }
+/* Only the English word sits on a white plate; the dialog retains the cool study palette. */
+.word-focus-dialog { background:#edf6fb; border-color:#bfd7e5 }
+.word-focus-stage { background:#e2eff7; border-color:#c5dce9 }
+#wordFocusTitle {
+  max-width:100%; padding:clamp(10px,2.5vw,20px) clamp(14px,4.5vw,34px);
+  border:1px solid #cfdfeb; border-radius:13px;
+  background:#fff; color:#000; font-size:clamp(57px,17.5vw,116px); line-height:1.08;
+  text-wrap:balance;
+}
+#wordPhonetic { font-family:system-ui,"Segoe UI",Arial,sans-serif; overflow-wrap:anywhere }
+#wordFocusPlay { width:50px; min-height:46px; padding-inline:0 }
+@media (max-height:560px) {
+  .word-focus-stage { min-height:190px; gap:10px; margin-block:8px; padding-block:10px }
+}
