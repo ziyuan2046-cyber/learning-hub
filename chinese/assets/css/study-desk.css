@@ -135,7 +135,7 @@ header .ver { display: block; border: 0; background: none; color: var(--sub); fo
 #refTabs .main-tab { min-height: 48px; font-size: 14px; padding: 8px; }
 #refTabs .main-tab.on { background: var(--red); border-color: var(--red); }
 #viewRef > .panel:last-child { margin-top: 18px; }
-.elem-grid { grid-template-columns: repeat(auto-fill, minmax(66px, 1fr)); gap: 8px; max-height: 660px; overflow: auto; overscroll-behavior: contain; padding: 3px; margin: 0 -3px; scrollbar-width: thin; }
+.elem-grid { grid-template-columns: repeat(auto-fill, minmax(66px, 1fr)); gap: 8px; max-height: 660px; max-height: min(660px, 60vh); max-height: min(660px, 60dvh); overflow: auto; overscroll-behavior-x: contain; padding: 3px; margin: 0 -3px; scrollbar-width: thin; }
 .elem-cell { position: relative; min-height: 92px; padding: 7px 4px; background: var(--muted); border-color: var(--line); border-radius: 9px; }
 .elem-cell .no, .elem-cell .sym { color: var(--sub); font-size: 10px; }
 .elem-cell .py { color: var(--sub); font-size: 11px; }
@@ -219,7 +219,7 @@ header .ver { display: block; border: 0; background: none; color: var(--sub); fo
  .ref-row .name-cell { font-size: 17px; }
  .ref-row .ex { gap: 3px; }
  .ref-row .ex span { font-size: 21px; min-width: 32px; padding: 5px; }
- .elem-grid { max-height: 380px; grid-template-columns: repeat(auto-fill, minmax(60px, 1fr)); }
+ .elem-grid { max-height: 380px; max-height: min(380px, 60vh); max-height: min(380px, 60dvh); grid-template-columns: repeat(auto-fill, minmax(60px, 1fr)); }
 }
 @media (max-width: 380px) {
  .wrap { padding-left: 10px; padding-right: 10px; }
