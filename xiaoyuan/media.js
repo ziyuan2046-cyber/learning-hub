@@ -10,7 +10,11 @@
     pause: '<path d="M7 5h3v14H7zM14 5h3v14h-3z" fill="currentColor"/>',
     sound: '<path d="M11 5 6 9H3v6h3l5 4V5zm4 4a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/>',
     listenAll: '<path d="M3 6h12M3 11h12M3 16h8m3-2 7 4-7 4z"/>',
-    chevron: '<path d="m6 9 6 6 6-6"/>',
+    restart: '<path d="M4 5v6h6M4.7 10a8 8 0 1 1 1.6 7.8"/>',
+    repeat: '<path d="M4 10V8a2 2 0 0 1 2-2h13m-3-3 3 3-3 3M20 14v2a2 2 0 0 1-2 2H5m3-3-3 3 3 3"/>',
+    next: '<path d="m5 5 10 7-10 7zM19 5v14"/>',
+    speed: '<path d="M4 18a9 9 0 1 1 16 0H4zm8-3 4-5"/>',
+    external: '<path d="M13 4h7v7m0-7-9 9m7 0v7H4V6h7"/>',
     expand: '<path d="M13 5h6v6M19 5l-7 7M11 19H5v-6m0 6 7-7"/>',
     fullscreen: '<path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/>',
     minimize: '<path d="M3 8h5V3m8 0v5h5M8 21v-5H3m18 0h-5v5"/>'
@@ -92,13 +96,13 @@
         <div class="media-under-player">
           <p id="mediaPlayerError" class="media-error" role="status" hidden></p>
           <button type="button" class="media-retry" data-media-retry hidden>重试视频</button>
-          <details id="mediaExtras" class="media-extras"><summary>播放设置<span aria-hidden="true">${svg("chevron")}</span></summary><div class="media-options" id="mediaOptions">
-          <button type="button" data-media-restart>重新播放</button>
-          <button type="button" data-media-repeat aria-pressed="${repeat}">重复播放</button>
-          <button type="button" data-media-autonext aria-pressed="${autoNext}">自动下一节</button>
-          <label>倍速<select id="mediaPlaybackRate" aria-label="播放速度"><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label>
-          ${isExternal ? `<a class="media-source-link" href="${esc(current.sourceUrl)}" target="_blank" rel="noopener noreferrer">打开猿辅导原链接</a>` : ""}
-          </div></details>
+          <div class="media-utilities" id="mediaOptions" role="group" aria-label="视频快捷操作">
+            <button type="button" data-media-restart aria-label="重新播放" title="重新播放">${svg("restart")}</button>
+            <button type="button" data-media-repeat aria-label="循环播放" title="循环播放" aria-pressed="${repeat}">${svg("repeat")}</button>
+            <button type="button" data-media-autonext aria-label="自动播放下一节" title="自动播放下一节" aria-pressed="${autoNext}">${svg("next")}</button>
+            <label class="media-speed">${svg("speed")}<select id="mediaPlaybackRate" aria-label="播放速度" title="播放速度"><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label>
+            ${isExternal ? `<a href="${esc(current.sourceUrl)}" aria-label="打开猿辅导原链接" title="打开猿辅导原链接" target="_blank" rel="noopener noreferrer">${svg("external")}</a>` : ""}
+          </div>
         </div>
         ${practice ? `</div>${practiceMarkup(current)}</div>` : ""}
         ${current.group === "rosie" ? summaryMarkup() : ""}
@@ -559,7 +563,6 @@
     if(target.closest("[data-media-fullscreen]")){fullscreen();return;}
     if(target.closest("[data-media-retry]")){retryPlayback();return;}
     if (target.closest("[data-media-restart]")) {
-      const extras = $m("#mediaExtras"); if (extras) { extras.open = false; extras.querySelector("summary")?.focus(); }
       rowLimit = null;
       if (video?.error || !$m("#mediaPlayerError").hidden) open(current.id, {play:true, start:0});
       else seek(0, true);
@@ -581,8 +584,6 @@
       return;
     }
     if (event.key === "Escape" && theatre) { exitTheatre(); return; }
-    const extras = $m("#mediaExtras");
-    if (event.key === "Escape" && extras?.open) { extras.open = false; extras.querySelector("summary")?.focus(); return; }
     if (currentView !== "media" || event.target.closest("input, select, textarea, button, a, summary")) { return; }
     if (event.code === "Space") { event.preventDefault(); togglePlayback(); }
     if (event.key === "ArrowRight") { event.preventDefault();rowLimit=null;seek((video?.currentTime||0)+5); }
